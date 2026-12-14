@@ -1,0 +1,133 @@
+ℹ [2989/2997] Built MathLab.Orbit (4.2s)
+info: MathLab/Orbit.lean:88:0: 'MathLab.NoMiddle.cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:89:0: 'MathLab.NoMiddle.commuting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:90:0: 'MathLab.NoMiddle.no_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2990/3005] Built MathLab.SlowEntire (4.9s)
+✔ [2991/3005] Built Questions (9.4s)
+✔ [3030/3064] Built MathLab.Windows (5.9s)
+✔ [3032/3065] Built MathLab.ThinEntire (6.7s)
+✔ [3034/3067] Built MathLab.SharpFactorial (3.0s)
+✔ [3035/3070] Built MathLab.Resolvent (4.7s)
+✔ [3037/3071] Built MathLab.DelayHigh (4.9s)
+✔ [3038/3071] Built MathLab.SparseDerivatives (4.7s)
+✔ [3039/3071] Built MathLab.LiminfPower (4.1s)
+✔ [3040/3071] Built MathLab.DelayLog (3.5s)
+✔ [3041/3073] Built MathLab.SmallPowers (5.4s)
+✔ [3042/3077] Built MathLab.RateLimit (3.9s)
+✔ [3043/3078] Built MathLab.RankOne (4.5s)
+✔ [3045/3140] Built MathLab.DelayTiming (3.2s)
+✔ [3052/3140] Built MathLab.DelayPair (5.1s)
+✔ [3053/3140] Built MathLab.ResponseJets (15s)
+✔ [3054/3140] Built MathLab.FactorialBlocks (3.0s)
+✔ [3055/3140] Built MathLab.SharpRate (4.8s)
+✔ [3056/3140] Built MathLab.DiskBounds (5.1s)
+ℹ [3057/3140] Built MathLab.LowerDichotomy (4.7s)
+info: MathLab/LowerDichotomy.lean:74:0: 'MathLab.lowerRate.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/LowerDichotomy.lean:75:0: 'MathLab.lowerRate.rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [3058/3140] Built MathLab.FiniteDisks (5.2s)
+ℹ [3059/3140] Built MathLab.FiniteValue (4.2s)
+info: MathLab/FiniteValue.lean:66:0: 'MathLab.lowerRate.finite_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [3060/3140] Built MathLab.Stability (4.9s)
+info: MathLab/Stability.lean:136:0: 'MathLab.lowerRate.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [3061/3140] Built MathLab.Exceptional (4.5s)
+info: MathLab/Exceptional.lean:114:0: 'MathLab.lowerRate.two_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [3062/3140] Built MathLab.DelayJet (3.7s)
+✔ [3063/3140] Built MathLab.DelayShift (3.9s)
+✔ [3064/3140] Built MathLab.PoleBase (4.4s)
+✔ [3065/3140] Built MathLab.DelayRotate (3.3s)
+✔ [3066/3140] Built MathLab.DelayRadius (2.8s)
+✔ [3067/3140] Built MathLab.DelayGroup (3.4s)
+✔ [3068/3140] Built MathLab.DelaySequence (3.8s)
+✔ [3069/3140] Built MathLab.DelaySource (3.7s)
+✔ [3070/3140] Built MathLab.DelayPower (3.8s)
+✔ [3071/3140] Built MathLab.PoleRatio (3.4s)
+✔ [3072/3140] Built MathLab.PoleStrip (4.1s)
+✔ [3073/3140] Built MathLab.PoleSpectrum (4.4s)
+✔ [3074/3140] Built MathLab.DelayReduction (3.5s)
+✔ [3075/3140] Built MathLab.DelayTruncate (3.2s)
+✔ [3076/3140] Built MathLab.DelayGrowth (3.4s)
+✔ [3077/3140] Built MathLab.DelayExample (4.3s)
+✔ [3078/3140] Built MathLab.PolePoly (4.3s)
+✔ [3079/3140] Built MathLab.PoleChain (4.3s)
+✔ [3080/3140] Built MathLab.PoleGrowth (3.8s)
+✔ [3081/3140] Built MathLab.PoleBackward (4.1s)
+✔ [3082/3140] Built MathLab.DelayDisks (4.7s)
+✔ [3083/3140] Built MathLab.PoleLevels (4.4s)
+✔ [3084/3140] Built MathLab.DelayNormal (4.2s)
+✔ [3085/3140] Built MathLab.PoleForward (6.0s)
+✔ [3086/3140] Built MathLab.DelayCommon (4.3s)
+✔ [3087/3140] Built MathLab.PoleReadings (4.5s)
+✔ [3088/3140] Built MathLab.DelayMoments (4.4s)
+✔ [3089/3140] Built MathLab.DelayStability (3.6s)
+✔ [3090/3140] Built MathLab.DelayBlocks (4.5s)
+✔ [3091/3140] Built MathLab.PoleClassify (3.0s)
+✔ [3092/3140] Built MathLab.PoleDimension (4.7s)
+✔ [3093/3140] Built MathLab.DelayExact (4.7s)
+✔ [3094/3140] Built MathLab.DelayPulse (4.4s)
+✔ [3095/3140] Built MathLab.PoleOffset (4.3s)
+✔ [3096/3140] Built MathLab.DelayRatio (4.2s)
+✔ [3097/3140] Built MathLab.DelayRule (4.5s)
+✔ [3098/3140] Built MathLab.PoleIntertwine (4.2s)
+✔ [3099/3140] Built MathLab.DelayIsolate (4.5s)
+✔ [3100/3140] Built MathLab.DelayExistence (3.8s)
+✔ [3101/3140] Built MathLab.PoleShorten (3.0s)
+✔ [3102/3140] Built MathLab.DelayDetected (4.2s)
+✔ [3103/3140] Built MathLab.PoleMultiplicity (4.2s)
+✔ [3104/3140] Built MathLab.DelayCoordinates (4.1s)
+✔ [3105/3140] Built MathLab.PoleList (3.4s)
+✔ [3106/3140] Built MathLab.DelayClassify (3.4s)
+✔ [3107/3140] Built MathLab.PoleAssign (3.6s)
+✔ [3108/3140] Built MathLab.PoleQuestion (3.6s)
+✔ [3109/3140] Built MathLab.PoleBalance (3.6s)
+✔ [3110/3140] Built MathLab.PoleCapacity (3.0s)
+✔ [3111/3140] Built MathLab.PoleFamily (3.5s)
+✔ [3112/3140] Built MathLab.PoleFinite (4.1s)
+✔ [3113/3140] Built MathLab.PoleVisible (4.3s)
+✔ [3114/3140] Built MathLab.PoleOutput (3.7s)
+✔ [3115/3140] Built MathLab.PoleSignals (4.2s)
+✔ [3116/3140] Built MathLab.PoleFreedom (3.7s)
+✔ [3117/3140] Built MathLab.PoleCost (3.9s)
+✔ [3118/3140] Built MathLab.PoleReplacement (3.6s)
+✔ [3119/3140] Built MathLab.PoleTrace (3.8s)
+✔ [3120/3140] Built MathLab.PolePair (5.8s)
+✔ [3121/3140] Built MathLab.PoleMatch (4.4s)
+✔ [3122/3140] Built MathLab.PoleWire (5.1s)
+✔ [3123/3140] Built MathLab.PolePrefix (4.4s)
+✔ [3124/3140] Built MathLab.PolePreserve (4.0s)
+✔ [3125/3140] Built MathLab.PoleWireRange (5.0s)
+✔ [3126/3140] Built MathLab.PoleTail (4.4s)
+✔ [3127/3140] Built MathLab.PoleDual (5.2s)
+✔ [3128/3140] Built MathLab.PoleSubspaces (4.4s)
+✔ [3129/3140] Built MathLab.PoleObservable (4.6s)
+✔ [3130/3140] Built MathLab.PoleFront (5.7s)
+✔ [3131/3140] Built MathLab.PoleDualSum (3.3s)
+✔ [3132/3140] Built MathLab.PoleCostBound (4.4s)
+✔ [3133/3140] Built MathLab.PoleDualDensity (4.2s)
+✔ [3134/3140] Built MathLab.PoleEndpoint (4.2s)
+✔ [3135/3140] Built MathLab.PoleTails (3.3s)
+✔ [3136/3140] Built MathLab.PoleTailLevels (5.8s)
+✔ [3137/3140] Built MathLab.PoleTailOrder (6.1s)
+✔ [3138/3140] Built MathLab.PoleTailCount (5.8s)
+✔ [3139/3140] Built MathLab.PoleSharp (4.8s)
+ℹ [3140/3140] Built Proof (7.8s)
+info: Proof.lean:146:0: 'Proof.finite_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:147:0: 'Proof.rank_one_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:148:0: 'Proof.same_measurement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:149:0: 'Proof.family_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:150:0: 'Proof.readings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:151:0: 'Proof.replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:152:0: 'Proof.shorter' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:153:0: 'Proof.all_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:154:0: 'Proof.trace_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:155:0: 'Proof.unique_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:156:0: 'Proof.unique_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:157:0: 'Proof.accounting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:158:0: 'Proof.square_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:159:0: 'Proof.orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:160:0: 'Proof.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:161:0: 'Proof.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:162:0: 'Proof.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:163:0: 'Proof.trace_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:164:0: 'Proof.all_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:165:0: 'Proof.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3140 jobs).

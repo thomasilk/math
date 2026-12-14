@@ -14,6 +14,7 @@ A target is a named declaration selected for checking. It may be a supporting le
 
 | Project | Targets | Modules | Nanoda | With published input |
 | --- | ---: | ---: | ---: | ---: |
+| [finite-spectra](projects/finite-spectra/) | [20](projects/finite-spectra/Proof.lean) | [104](projects/finite-spectra/checks/replay.txt) | [54,646](projects/finite-spectra/checks/nanoda.txt) |  |
 | [delayed-feedback](projects/delayed-feedback/) | [15](projects/delayed-feedback/Proof.lean) | [63](projects/delayed-feedback/checks/replay.txt) | [51,834](projects/delayed-feedback/checks/nanoda.txt) |  |
 | [lower-limit](projects/lower-limit/) | [4](projects/lower-limit/Proof.lean) | [22](projects/lower-limit/checks/replay.txt) | [51,454](projects/lower-limit/checks/nanoda.txt) |  |
 | [rank-one](projects/rank-one/) | [2](projects/rank-one/Proof.lean) | [22](projects/rank-one/checks/replay.txt) | [58,588](projects/rank-one/checks/nanoda.txt) |  |

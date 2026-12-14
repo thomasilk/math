@@ -1,0 +1,9 @@
+work/Negative.lean:256:41: error: Application type mismatch: The argument
+  hl
+has type
+  0 ∉ L
+but is expected to have type
+  0 ∉ M
+in the application
+  replace_list h hl
+Lean exit code 1

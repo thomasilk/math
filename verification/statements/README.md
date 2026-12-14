@@ -4,10 +4,11 @@
 
 A result has three parts to inspect. The proposition describes the claim. Its definitions fix the meaning of words like *rank* and *independence*. The proof establishes that claim from the given assumptions. Here you can read the type Lean reported, open the relevant definitions and jump to the proof.
 
-For instance, compare [the counterexample and the statement it refutes](rank-one.md). The first declaration gives a specific kind of operator. The second negates a universal statement. The [four lower-limit statements](lower-limit.md) and [delayed feedback](delayed-feedback.md) address the other question under additional hypotheses.
+For instance, compare [the counterexample and the statement it refutes](rank-one.md). The first declaration gives a specific kind of operator. The second negates a universal statement. For one consequence about finite spectrum, see [the rank-one existence test](finite-spectra.md). The [four lower-limit statements](lower-limit.md) and [delayed feedback](delayed-feedback.md) address the other question under additional hypotheses.
 
 | Project | Named types | Read the project |
 | --- | ---: | --- |
+| [finite-spectra](finite-spectra.md) | 20 | [Sources](../../projects/finite-spectra/) |
 | [delayed-feedback](delayed-feedback.md) | 15 | [Sources](../../projects/delayed-feedback/) |
 | [lower-limit](lower-limit.md) | 4 | [Sources](../../projects/lower-limit/) |
 | [rank-one](rank-one.md) | 2 | [Sources](../../projects/rank-one/) |

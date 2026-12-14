@@ -1,4 +1,38 @@
 {
+  "finite-spectra": {
+    "entry": "Proof",
+    "targets": [
+      "Proof.finite_lists",
+      "Proof.rank_one_test",
+      "Proof.same_measurement",
+      "Proof.family_rule",
+      "Proof.readings",
+      "Proof.replacement",
+      "Proof.shorter",
+      "Proof.all_choices",
+      "Proof.trace_difference",
+      "Proof.unique_start",
+      "Proof.unique_choice",
+      "Proof.accounting",
+      "Proof.square_zero",
+      "Proof.orbit",
+      "Proof.preservation",
+      "Proof.exponential",
+      "Proof.common",
+      "Proof.trace_test",
+      "Proof.all_sizes",
+      "Proof.boundary"
+    ],
+    "replay": [
+      "MathLab",
+      "Proof",
+      "Questions"
+    ],
+    "modules": 104,
+    "manifest": "13fae76895ecb69f98e2240a155dfc42616998b52184d61af771a284d5ce5900",
+    "declarations": 54646,
+    "check": "checks/nanoda.txt"
+  },
   "delayed-feedback": {
     "entry": "Proof",
     "targets": [

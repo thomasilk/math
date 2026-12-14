@@ -6,6 +6,18 @@ Each heading links to a runnable project. The [statement index](verification/sta
 
 ## Operators and small changes
 
+### [How many eigenvalues fit?](projects/finite-spectra/)
+
+Take a bounded quasinilpotent operator $T$ on a complex Banach space, fix a bounded scalar measurement $\xi$, and choose a vector $x$. Write $S_x w=Tw+\xi(w)x$. Keep changes $v-x$ inside some finite-dimensional subspace invariant under $S_x$. This defines the family of $x$.
+
+Suppose $S_x$ has a finite list $L$ of nonzero eigenvalues, counting multiplicities. Every list of length at most $|L|$ occurs in the same family. Adding $r>0$ extra entries is possible exactly when some vector $u$ is eventually killed by $S_x$ and $\xi(S_x^{r-1}u)\ne0$.
+
+For injective $T$ the vector for each feasible list in the family is unique. Equal lengths give the same closed subspaces shared with $T$. Shortening a list can add shared subspaces. In [one explicit family](projects/finite-spectra/Finite-spectra.pdf#page=27) any list of $n\le k$ entries leaves exactly $k-n$ shared nonzero proper closed subspaces.
+
+For every quasinilpotent $T$ on an infinite-dimensional complex Banach space, some rank-one change gives finite spectrum exactly when some rank-one change keeps spectral radius zero. This reformulates the existence condition in Tcaciuc’s questions. A separate [trace test](projects/finite-spectra/Finite-spectra.pdf#page=24) forces a common subspace under a small-power hypothesis.
+
+[Illustrated proof](projects/finite-spectra/Finite-spectra.pdf) · [Fill five slots](projects/finite-spectra/experiment/Poles.html) · [Definitions](projects/finite-spectra/Questions.lean) · [Twenty conclusions](projects/finite-spectra/Proof.lean)
+
 ### [Delayed feedback](projects/delayed-feedback/)
 
 Suppose a rank-one change $Fy=\xi(y)x$ has $F^2=0$ and $T+F$ is quasinilpotent. If $\liminf_n n\lVert T^{2n}\rVert^{1/n}=0$, one nonzero proper closed subspace works for $T$ and every $T+aF$. The [explicit separation](projects/delayed-feedback/MathLab/DelayWitness.lean) has infinite lower limit for the original sequence with $T^n$. This answers [Tcaciuc’s Question 2](https://arxiv.org/pdf/1805.03277v2#page=10) under additional assumptions.

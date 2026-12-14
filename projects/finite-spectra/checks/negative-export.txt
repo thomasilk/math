@@ -1,0 +1,8 @@
+
+thread 'thread_0' (470992) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'thread_1' (470993) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+Nanoda exit code 101

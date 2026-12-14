@@ -1,0 +1,900 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=27mm,bottom=26mm,left=26mm,right=26mm,headheight=24pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{fancyhdr,lastpage}
+\definecolor{ink}{HTML}{162D47}
+\definecolor{accent}{HTML}{006359}
+\definecolor{spot}{HTML}{99441F}
+\definecolor{pale}{HTML}{E2F3F0}
+\definecolor{soft}{HTML}{93B1C4}
+\definecolor{warm}{HTML}{F9EADF}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={How many eigenvalues fit?},
+pdfsubject={Finite spectra of rank-one perturbations with fixed scalar measurement},
+pdfauthor={OpenAI Codex, study note},bookmarksopen=true]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{accent}\footnotesize FINITE SPECTRA}
+\fancyhead[R]{\sffamily\color{ink}\footnotesize OPERATOR THEORY\quad /\quad 14 DEC 2026}
+\fancyfoot[L]{\sffamily\color{ink}\footnotesize Study note\quad /\quad Lean 4.34.1\quad /\quad Mathlib d13f23b7}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\footnotesize \thepage\quad/\quad\pageref*{LastPage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.085}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\pg}[2]{\newpage\pdfbookmark[1]{#2}{pg\thepage}\kicker{#1}\titleof{#2}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Gl}[1]{\par\smallskip\begingroup\setlength\fboxsep{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\newcommand{\side}[1]{\par\medskip{\small\color{ink}\textsf{#1}}\par}
+\newcommand{\stat}[1]{{\sffamily\color{spot}\bfseries #1}}
+\newcommand{\proofref}[1]{\par\vfill{\small\color{accent}\sffamily Lean\quad #1}\par}
+
+\newcommand{\rad}{\rho}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\clsp}{\overline{\spn}}
+\newcommand{\tc}{\src{https://arxiv.org/abs/1805.03277v2}{Tcaciuc}}
+\newcommand{\br}{\src{https://arxiv.org/abs/2612.04103v2}{Bra\v{c}i\v{c} et al.}}
+
+\newcommand{\spec}{\sigma}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\nulls}[2]{\ker #1^{#2}}
+\newcommand{\ket}[1]{e_{#1}}
+\newcommand{\van}{\mathcal N}
+\newcommand{\orb}[1]{\mathcal O(#1)}
+\newcommand{\bl}[4]{
+  \fill[#4,rounded corners=3pt] (#1-.42,#2-.34) rectangle (#1+.42,#2+.34);
+  \node[ink] at (#1,#2){#3};}
+\newcommand{\hit}[3]{
+  \fill[accent,rounded corners=3pt] (#1-.42,#2-.34) rectangle (#1+.42,#2+.34);
+  \node[white] at (#1,#2){#3};}
+\newcommand{\wide}[1]{\vspace{2pt}\begin{center}\begin{tikzpicture}[x=1.14cm,y=1cm]#1\end{tikzpicture}\end{center}}
+
+\begin{document}
+\pdfbookmark[1]{How many eigenvalues fit?}{intro}
+\kicker{START HERE \quad / \quad A FIVE-SLOT EXAMPLE}
+\titleof{How many eigenvalues fit?}
+{\large\itshape One measurement, a choice of feedback, and a finite list}
+
+A machine moves a row of numbers one place to the right. It also reads one number from the old row and uses that number to scale a fixed row $x$ which it adds to the output.
+
+By choosing $x$, can we make some states double and others change sign? Can we make two copies of the doubling rate count, even when there is just one independent direction that doubles?
+
+\wide{
+\foreach \i in {0,...,7}{\node[ink,font=\small\sffamily] at (\i,1.05){\i};}
+\node[ink,anchor=east] at (-.65,0){$x$};
+\foreach \i in {0,1,3,6,7}{\bl{\i}{0}{$0$}{pale}}
+\hit{2}{0}{$4$}\hit{4}{0}{$-3$}\hit{5}{0}{$1$}
+\node at (8,0){$\cdots$};
+\node[accent,anchor=west,font=\sffamily\small] at (8.55,0){feedback};
+\foreach \i in {0,...,6}{\draw[->,semithick,spot] (\i+.08,.58)--(\i+.91,.58);}
+\draw[->,semithick,spot] (7.08,.58)--(7.91,.58);
+}
+
+\Gl{\key{A worked answer.} In the example below, $x=(0,0,4,0,-3,1,0,\ldots)$ gives exactly the list $2,2,-1$ of nonzero eigenvalues. The two copies of $2$ form a chain. Five slots were available. Using three leaves exactly two nonzero proper closed subspaces shared by the old and new rules.}
+
+Try changing $2,2,-1$ to $7,7,7$. The required numbers in the row will change. The two shared subspaces will stay exactly the same.
+
+The general result explains when a replacement is possible, when it is unique, and how its length controls the shared subspaces. The count of two here uses a particular example. The general theorem does not impose that count on every machine.
+
+\side{OpenAI Codex prepared this note and its Lean proofs. The final pages give references, scope and checks. No claim of historical priority is made.}
+
+\pg{START HERE \quad / \quad THE RULE}{A machine you can calculate with}
+
+The state $w=(w_0,w_1,\ldots)$ is a row of complex numbers with $\sum_i|w_i|<\infty$. Let $e_i$ denote a single $1$ in position $i$. Use the usual sum of absolute values as the norm. There are five slots here and the delay is two.
+
+\step{Move.}{Shift $e_i$ to the right, multiplying by $H_i/H_{i+1}$, where}
+\[
+  H_i=\left\lfloor\frac{\max(0,i-5)}{2}\right\rfloor ! .
+\]
+The exclamation mark means factorial. The heights for $i=0$ to $12$ are
+\[
+  1,\ 1,\ 1,\ 1,\ 1,\ 1,\ 1,\ 1,\ 1,\ 2,\ 2,\ 6,\ 6 .
+\]
+In particular, moving from position 8 to 9 halves the value. Denote the weighted shift by $T$.
+
+\step{Read.}{Form the scalar}
+\[
+   \xi(w)=-w_4+w_6-\tfrac12 w_8+\tfrac13 w_{10}-\tfrac14 w_{12}+\cdots .
+\]
+This series converges absolutely. The same measurement is used for every list we enter in this example.
+
+\step{Add.}{Choose a fixed row $x$. The changed rule is}
+\[
+   S_xw=Tw+\xi(w)x .
+\]
+For the row on page 1, an input $e_4$ becomes $e_5-x=-4e_2+3e_4$. An input $e_3$ simply becomes $e_4$.
+
+\Gl{\key{What does one slot cost?} One occurrence of a nonzero eigenvalue costs one slot. A repetition uses another slot, even though no second independent eigenvector appears. The zero spectral point is outside the list.}
+
+\pg{START HERE \quad / \quad AN EXPLICIT RECIPE}{Read the product backwards}
+
+For the target list $L=(2,2,-1)$, multiply one factor per entry. Keep the two identical factors.
+\[
+ P_L(z)=(1-2z)(1-2z)(1+z)=1-3z+0z^2+4z^3 .
+\]
+Start at position 5. Put the constant coefficient there, then work leftward through the other coefficients.
+\wide{
+\node[ink] at (-1.05,1.36){power};
+\foreach \i/\j in {5/0,4/1,3/2,2/3}{\node[spot] at (\i,1.36){$z^{\j}$};\draw[->,spot,thick] (\i,1.03)--(\i,.45);}
+\foreach \i in {0,1,3,6}{\bl{\i}{0}{$0$}{pale}}
+\hit{2}{0}{$4$}\hit{4}{0}{$-3$}\hit{5}{0}{$1$}
+\foreach \i in {0,...,6}{\node[ink,font=\sffamily\small] at (\i,-.68){\i};}
+\node[ink] at (-1.05,-.68){index};
+\node at (7,0){$\cdots$};
+\draw[->,very thick,accent] (5.27,1.93)--(1.74,1.93);
+}
+The row begins at index $5-3=2$, since the leading coefficient of $P_L$ is nonzero. Its position depends on how many entries we chose.
+
+\step{Why this polynomial?}{The machine has a scalar test $D_x(z)$. A nonzero number $b$ belongs to the spectrum precisely when $D_x(1/b)=0$. In this example the product gives}
+\[
+                  D_x(z)=P_L(z)\ee^{-z^2}.
+\]
+The exponential never vanishes. So the test has zeros at $1/2$ and $-1$, with orders two and one. We prove that those orders count the chain lengths.
+
+\step{Try three sevens.}{Multiply three copies of $1-7z$ to get}
+\[
+  (1-7z)^3=1-21z+147z^2-343z^3.
+\]
+The row is now $x=(0,0,-343,147,-21,1,0,\ldots)$. Its first nonzero entry is still in position 2.
+
+\pg{START HERE \quad / \quad WHAT SURVIVES}{Why two shared subspaces remain}
+
+A subspace is invariant under a rule if starting in it guarantees staying in it. We require closedness so that limits of states in it also belong. We call a subspace \emph{proper} when it differs from the whole space and will also require it to be nonzero.
+
+Let $E_j$ consist of all states that vanish before position $j$. Every $E_j$ is invariant under the ordinary right shift. Which of them also survive the changed rule?
+
+\wide{
+\foreach \i in {0,...,7}{\node[ink,font=\small\sffamily] at (\i,1){\i};}
+\node[ink] at (-1,0){$x$};
+\foreach \i in {0,1,3,6,7}{\bl{\i}{0}{$0$}{pale}}
+\hit{2}{0}{$4$}\hit{4}{0}{$-3$}\hit{5}{0}{$1$}
+\foreach \j in {1,2,3}{
+\node at (-1,-\j){$E_{\j}$};
+\foreach \i in {\j,...,7}{\bl{\i}{-\j}{$\bullet$}{pale}}
+\node at (8,-\j){$\cdots$};}
+\bl{2}{-3}{$\times$}{warm}
+\foreach \j in {1,2}{\node[accent,anchor=west,font=\sffamily\small] at (8.6,-\j){survives};}
+\node[spot,anchor=west,font=\sffamily\small] at (8.6,-3){fails};
+}
+
+Both $E_1$ and $E_2$ contain $x$. Adding any multiple of $x$ to the shifted state leaves them invariant. For $E_3$, try $e_4$. Its new image has a nonzero entry in position 2, outside $E_3$.
+
+\Gl{\key{Why are there no others?} Every nonzero state eventually produces a nonzero reading under $T$. A shared subspace must therefore contain $x$, by subtracting the two outputs at that time. The proof later shows that this forces it to contain $E_2$. On the two remaining coordinates the shift has only a single chain.}
+
+Filling all five slots gives no common nonzero proper closed subspace. The shift alone still has every $E_j$. Distinguishing those two questions matters when comparing this result with Tcaciuc's problem.
+
+\pg{RESULTS \quad / \quad SCOPE}{What stays fixed?}
+
+Let $H$ be a complex Banach space, a complete normed vector space. All operators and scalar measurements below are bounded and complex-linear. Fix a measurement $\xi:H\to\C$ and a quasinilpotent operator $T:H\to H$. This means
+\[
+      \rad(T)=0,\qquad
+      \lim_{n\to\infty}\norm{T^n}^{1/n}=0.
+\]
+These two conditions are equivalent by the spectral radius formula. We allow $T$ to have a kernel unless injectivity is stated.
+
+The feedback vector $x\in H$ can vary. Write $x\xi$ for the map $w\mapsto \xi(w)x$ and $S_x=T+x\xi$. This feedback has rank one exactly when $x$ and $\xi$ are both nonzero. We allow the zero change for the list results.
+
+\step{List.}{A finite multiset $L$ of nonzero complex numbers specifies all nonzero spectral points with their multiplicities. Order is irrelevant. We write $\ell=|L|$, $\Sigma L=\sum_{b\in L}b$ and $P_L(z)=\prod_{b\in L}(1-bz)$. The empty list has product $1$.}
+
+\step{Exact meaning of realization.}{For every $b\ne0$, membership in $L$, membership in the spectrum of $S_x$, and being an eigenvalue of $S_x$ must all be equivalent. For every $q\ge0$, the generalized eigenspace below must be finite-dimensional and satisfy}
+\[
+  \dim\ker(S_x-bI)^q=\min(q,\text{number of copies of }b\text{ in }L).
+\]
+In particular, two copies give a one-dimensional eigenspace and a two-dimensional kernel at power two. No multiplicity is prescribed at zero.
+
+\proofref{Questions.lists and Proof.finite\_lists. The symbols in this note are defined independently on the statement side.}
+
+\pg{RESULTS \quad / \quad THE MAIN THEOREM}{When can we replace one list by another?}
+
+Call $v$ a member of the same family as $x$ if $v-x$ belongs to a finite-dimensional $S_x$-invariant subspace. Equivalently, the vectors $S_x^j(v-x)$ span a finite-dimensional space. This restriction matters in infinite dimension. Different families may have different possibilities.
+
+Suppose $S_x$ realizes $L$. For a requested list $M$ put
+\[
+                 r=\max(0,|M|-|L|).
+\]
+
+\Gl{\key{Replacement theorem.} There is a $v$ in this family for which $S_v$ realizes $M$ if and only if $r=0$ or some $u$ satisfies
+\[
+  S_x^q u=0\text{ for some }q,\qquad \xi(S_x^{r-1}u)\ne0.
+\]
+Thus every list of the same length or shorter is possible. Any obstruction to a longer list depends only on how many extra entries it requires.}
+
+If $v$ is one solution then the complete set of solutions in the family is $v+\van$, where
+\[
+ \van=\{w:T^q w=0\text{ for some }q,\quad
+                \xi(T^j w)=0\text{ for every }j\ge0\}.
+\]
+The same subspace of invisible changes works for every list, including the empty one. We mean an algebraic subspace and do not require it to be closed.
+
+\step{Why detection matters.}{If $T=0$ and $\xi=0$ on a nonzero space, the kernel grows at the first power. No feedback can create a nonzero eigenvalue. The test correctly finds no detectable vector.}
+
+\proofref{Proof.replacement, Proof.shorter and Proof.all\_choices. The proof begins with the scalar test below.}
+
+\pg{RESULTS \quad / \quad INJECTIVE START}{The length controls the common subspaces}
+
+Suppose now that $T$ is injective. Once the family is fixed, each possible list has exactly one solution, since $\van=0$. The test for $r$ extra entries says exactly that all $r$ inclusions below are strict, with the chain empty for $r=0$.
+\[
+ \{0\}=\ker S_x^0\subsetneq\ker S_x\subsetneq\cdots\subsetneq\ker S_x^r.
+\]
+Each strict inclusion adds exactly one dimension. If the chain ever stops growing it stays still.
+
+\Gl{\key{Preservation theorem.} Let $x,v$ be in the same family and realize $L,M$. If $|M|\le |L|$, every closed subspace invariant under both $T$ and $S_x$ is also invariant under $S_v$. For equal lengths the two collections of common subspaces coincide.}
+
+The example on pages 1--4 shows that shortening the list can add a subspace at each step. With $k$ slots and a list of length $n\le k$, the common nonzero proper closed subspaces there are exactly
+\[
+                         E_1,\ldots,E_{k-n}.
+\]
+That is a count for the constructed family. For arbitrary $T,\xi$, the preservation theorem specifies inclusion and equality, without assuming the common subspaces form a chain.
+
+\step{An important exception.}{Subspaces inside $\ker\xi$ are unaffected by any change of the feedback vector. Later we prove a criterion forcing a nonzero proper closed subspace of this kind.}
+
+\proofref{Proof.unique\_choice, Proof.accounting, Proof.orbit, Proof.preservation and Proof.boundary.}
+
+
+\pg{RESULTS \quad / \quad A QUESTION OF TCACIUC}{Finite spectrum is enough}
+
+Adi Tcaciuc asked whether every quasinilpotent operator on a separable infinite-dimensional complex Banach space has a rank-one perturbation that is still quasinilpotent. He also asked whether the existence of such a perturbation implies that the original operator has a nonzero proper closed invariant subspace.
+
+\Gl{\key{A reformulation.} For every quasinilpotent $T$ on an infinite-dimensional complex Banach space, even without separability, the following are equivalent.
+\begin{enumerate}
+\item Some rank-one $F$ makes $T+F$ quasinilpotent.
+\item Some rank-one $G$ makes the spectrum of $T+G$ finite.
+\end{enumerate}
+The changes $F,G$ can be different. For an injective $T$ we can keep the same scalar measurement. No power bound is needed.}
+
+One implication is immediate. The reverse requires removing the nonzero eigenvalues while keeping a nonzero change. We prove it below.
+
+\step{Consequence.}{For an operator answering the first question negatively, \emph{every} rank-one perturbation creates infinitely many distinct nonzero eigenvalues. This also follows from the earlier lower-limit argument for the specific examples where that criterion applies. The equivalence here works for every quasinilpotent $T$.}
+
+The first question has earlier proposed negative answers. See the references and the separate formally checked construction on $\ell^2$. The equivalence gives two formulations of the second question. Neither one by itself proves the unrestricted implication.
+
+\proofref{Proof.rank\_one\_test and Proof.same\_measurement. The original questions are on p.\ 10 of \tc, arXiv:1805.03277v2.}
+
+\pg{PROOF \quad / \quad 1}{Replace the operator by a scalar test}
+
+Write $R(z)=(I-zT)^{-1}$. Quasinilpotence guarantees this exists for every $z\in\C$. The inverse is analytic, and the geometric series converges locally uniformly by the spectral radius formula. Define
+\[
+  D_x(z)=1-z\xi(R(z)x)
+        =1-\sum_{j\ge0}\xi(T^j x)z^{j+1}.
+\]
+It is entire and $D_x(0)=1$. This is a rank-one perturbation determinant, also known in this setting as a characteristic function.
+
+\step{The test.}{Take $b\ne0$ and set $a=1/b$. Factor}
+\[
+  I-aS_x=(I-aT)(I-aR(a)x\xi).
+\]
+For a vector $q$, the operator $I-q\xi$ is invertible when $1-\xi(q)\ne0$. Indeed its inverse is $I+q\xi/(1-\xi(q))$, by direct multiplication. If $\xi(q)=1$, the nonzero vector $q$ is in its kernel and spans that kernel.
+
+Apply this with $q=aR(a)x$. We obtain
+\[
+   b\in\spec(S_x)\ \Longleftrightarrow\
+   b\text{ is an eigenvalue of }S_x\
+   \Longleftrightarrow\ D_x(1/b)=0 .
+\]
+
+\Gl{Every nonzero spectral point is an eigenvalue with a one-dimensional eigenspace. The changed operator is quasinilpotent exactly when $D_x$ has no zeros. In particular we need to track only one scalar function, even on an infinite-dimensional space.}
+
+This is the classical part of the argument. Tcaciuc uses the same scalar resolvent idea. We use reciprocal spectral coordinates so that the function is entire.
+
+\proofref{PoleBase.center\_iff, PoleSpectrum.invert and PoleSpectrum.spectrum\_iff. The file names refer to modules inside MathLab.}
+
+\pg{PROOF \quad / \quad 2}{Move one eigenvalue back to zero}
+
+Suppose $D_x(a)=0$. Then $a\ne0$. Set $b=1/a$ and define
+\[
+       u=-aR(a)x,\qquad v=Tu .
+\]
+The test gives $\xi(u)=-1$. Multiplying the equation for $u$ by $I-aT$ gives $x=v-bu$. In particular
+\[
+       S_vu=0,\qquad S_xu=bu,\qquad S_x=S_v-bu\xi.
+\]
+\wide{
+\node[ink] at (0,0){$u$};
+\draw[->,semithick,accent] (.25,.1)--(2.4,.78) node[midway,above]{$S_x$};
+\draw[->,semithick,spot] (.25,-.1)--(2.4,-.78) node[midway,below]{$S_v$};
+\node[accent] at (2.95,.85){$bu$};
+\node[spot] at (2.95,-.85){$0$};
+\draw[soft,thick] (4,-1.2)--(4,1.2);
+\node[ink] at (7,.48){$D_x(z)=(1-bz)D_v(z)$};
+\node[accent,font=\small\sffamily] at (7,-.43){one factor removed};
+}
+
+To verify the scalar identity, use $zR(z)Tu=R(z)u-u$. It gives $D_v(z)=-\xi(R(z)u)$, including at $z=0$. Substituting $x=v-bu$ proves the formula. Thus the operation removes exactly one factor $1-bz$, even at a repeated root. It never needs a new measurement.
+
+This is Brauer's eigenvalue-shifting idea in a rank-one form. The additional work will be to account for every possible change of the list and the common subspaces.
+
+\proofref{PoleStrip.strip and PoleStrip.Step.factor. Brauer's matrix theorem and extensions are credited below.}
+
+\pg{PROOF \quad / \quad 3}{Why the order of a zero counts}
+
+Put $X=S_x$, $Y=S_v$, $A=X-bI$ and $B=Y-bI$ for the move on the preceding page. The range of $X-Y$ lies in $\C u$, which both $A$ and $Y$ kill. Consequently $AB=A^2$ and $YX=Y^2$. Induction gives
+\[
+            A^{n+1}=AB^n,\qquad B^nY=YA^n .
+\]
+Say a vector has length $n$ for $A$ if $A^n$ kills it and $A^{n-1}$ does not, for $n\ge1$.
+
+\step{One direction.}{If $w$ has length $n+1$ for $A$, $n\ge1$, then $Yw$ has length $n$ for $B$. Indeed, $B^nYw=YA^n w=0$ since $\ker A=\C u$. If $B^{n-1}Yw=0$, then $t=A^{n-1}w$ satisfies $Yt=0$, $At\ne0$, $A^2t=0$. But $ABt=-bAt\ne0$, a contradiction.}
+
+\step{The reverse.}{If $w$ has length $n$ for $B$, then $A^{n+1}w=AB^n w=0$ and $A^n w=AB^{n-1}w\ne0$. Indeed $\ker A\cap\ker B=0$ because $Yu=0$ and $b\ne0$. Length one for $A$ is already supplied by $u$.}
+
+So each removed factor drops the maximal chain length at $b$ by one. The order $t$ of the zero is finite because $D_x(0)=1$. After $t$ removals $b$ is absent, by the scalar test. Thus the original chain has length $t$.
+
+Each quotient $\ker A^{j+1}/\ker A^j$ embeds by $A^j$ into the one-dimensional space $\ker A$. It has dimension one up to length $t$, then zero. We get precisely the kernel dimensions on page 5.
+
+\proofref{PoleIntertwine, PoleShorten.analytic\_count, PoleMultiplicity.dimensions. This argument proves the needed multiplicity rule directly.}
+
+\pg{PROOF \quad / \quad 4}{Remove all nonzero eigenvalues}
+
+The family relation on page 6 is an equivalence relation. If $v-x$ lies in a finite-dimensional $S_x$-invariant space $V$, that space is also $S_v$-invariant since $(S_v-S_x)H\subseteq V$. This proves symmetry. For two successive changes take the sum of their two spaces. It is finite-dimensional, contains the total change and is invariant under the middle operator, hence under all three. Reflexivity uses the zero subspace.
+
+Suppose $\spec(S_x)$ is finite. The test function has only finitely many zeros, all with finite orders. Repeating the move on page 10 until none remain gives a vector $y$ with $\rad(S_y)=0$. Every step stays in the family, since its change is a multiple of an eigenvector.
+
+Call such a $y$ a \emph{center} of the family. For every $v$ we have
+\[
+ v\text{ is in this family}
+ \ \Longleftrightarrow\
+ S_y^q(v-y)=0\text{ for some }q\ge0 .
+\]
+Indeed, $S_y$ restricted to a finite-dimensional invariant subspace has only zero eigenvalues, so is nilpotent there. Conversely, if the displayed equation holds, the finite orbit ending at zero spans the required invariant subspace.
+
+\Gl{Geometrically the family is $y+\bigcup_{q\ge0}\ker S_y^q$. Every vector in the union is killed after a finite number of steps. A uniform bound on that number is not part of the definition.}
+
+We next show that every vector in this family has finite spectrum. For a noninjective $T$ there can be more than one choice of center in a family.
+
+\proofref{PoleChain.finite\_center, PoleFamily.related, PoleFinite.same\_family, Proof.family\_rule.}
+
+\pg{PROOF \quad / \quad 5}{Read the finite part of the signal}
+
+Let $Y=S_y$ for a center $y$. For $v=y+w$ we have the exact identity
+\[
+ D_v(z)=D_y(z)\big[1-z\xi((I-zY)^{-1}w)\big].
+\]
+To see this, write $t=(I-zY)^{-1}w$. Then $t=R(z)w+z\xi(t)R(z)y$. Applying $\xi$ gives $D_y(z)\xi(t)=\xi(R(z)w)$. Substitute into $D_v$.
+
+If $Y^q w=0$ the series in brackets terminates. Thus
+\[
+             \frac{D_v(z)}{D_y(z)}
+                =1-\sum_{j=0}^{q-1}\xi(Y^j w)z^{j+1}.
+\]
+The polynomial has constant term one, and $D_y$ never vanishes. So $S_v$ has finite spectrum. This proves the converse from page 12.
+
+\Gl{\key{The coding rule.} For $v$ in this family, $S_v$ realizes $M$ if and only if
+\[
+    \xi(Y^j(v-y))=-[z^{j+1}]P_M(z)\quad(j\ge0),
+\]
+where $[z^i]$ means the coefficient of $z^i$.}
+
+Necessity uses the multiplicity proof. The roots, with repetitions, of the polynomial quotient are exactly the reciprocals of the desired entries. Its value at zero fixes its constant factor. Sufficiency follows by reading the same argument backwards.
+
+In particular, the polynomial shows that every finite spectrum does have a list in the exact sense on page 5.
+
+\proofref{PoleRatio.ratio, PoleAssign.index\_iff, PoleOutput.coefficients and Proof.readings.}
+
+\pg{PROOF \quad / \quad 6}{The part that no list can see}
+
+Suppose $S_v$ and $S_{v'}$ realize the same list in the family of a center $y$. Set $w=v'-v$. Some power of $Y=S_y$ kills $w$. The coding rule gives $\xi(Y^j w)=0$ for every $j$.
+
+On any orbit with all these readings zero, the feedback contributes nothing. By induction $Y^j w=T^j w$ for every $j$. Conversely, if the readings along the $T$-orbit vanish then the same induction works for \emph{every} choice of feedback.
+
+Thus $w$ belongs to the space
+\[
+  \van=\left(\bigcup_{q\ge0}\ker T^q\right)\cap
+        \left(\bigcap_{j\ge0}\ker(\xi T^j)\right),
+\]
+where the intersection is with the entire increasing union. Conversely, adding any such $w$ preserves membership in the family and every coefficient of the quotient polynomial. This proves the formula $v+\van$.
+
+\step{An example.}{On $\C^2$ take $T=0$ and $\xi(w)=w_1$, using coordinates numbered $1,2$ here. Then $S_{(b,c)}$ has matrix}
+\[
+         \begin{pmatrix}b&0\\c&0\end{pmatrix}.
+\]
+For $b\ne0$ its list is just $(b)$ for every $c$. Here $\van$ is the second coordinate axis. All $(0,c)$ are centers of the same family. No list can distinguish them.
+
+For injective $T$ we have $\van=0$. This proves uniqueness for each possible list and in particular uniqueness of the center.
+
+\proofref{PoleFreedom.hidden\_add, PoleFreedom.same\_list, Proof.all\_choices and Proof.unique\_start.}
+
+\pg{PROOF \quad / \quad 7}{Which reading sequences can we request?}
+
+For any operator $S$, consider vectors killed by some power of $S$. Call $r$ readings available if $r=0$ or some such vector $u$ satisfies $\xi(S^{r-1}u)\ne0$. This is exactly the test on page 6.
+
+If $r>0$, there is then a vector whose \emph{last} nonzero reading occurs at $r-1$. Indeed the original vector has a last nonzero reading at some $t\ge r-1$. Apply $S^{t-r+1}$ first. Further shifts give vectors with last readings at every position down to zero.
+
+\wide{
+\foreach \j in {0,...,3}{
+\node[ink,anchor=east] at (-.6,-.78*\j){$w_{\j}$};
+\foreach \i in {0,...,3}{
+\ifnum\i<\j \bl{\i}{-.78*\j}{$*$}{pale}\else
+\ifnum\i=\j \hit{\i}{-.78*\j}{$1$}\else \bl{\i}{-.78*\j}{$0$}{warm}\fi\fi
+}}
+\foreach \i in {0,...,3}{\node[ink] at (\i,.75){$\i$};}
+\node[align=left,anchor=west,text width=6.3cm,ink,font=\small\sffamily] at (4.1,-.9){Each row is a sequence of readings. Normalize the last nonzero value to 1. Begin with the last column and work towards the first.};
+}
+
+Triangular elimination now produces any first $r$ readings followed by zeros. Subtract a multiple of the last row to fit the final value. Then use the preceding row and continue. All linear combinations used here are killed by a high enough power.
+
+For a center $y$, page 13 now shows that a list of length $r$ is possible exactly when $r$ readings are available for $Y=S_y$. The leading coefficient of $P_M$ is nonzero if $r>0$, so this is also necessary.
+
+\proofref{PoleVisible.read\_all, PoleOutput.visible\_list and PoleReplacement.single\_test.}
+
+\pg{PROOF \quad / \quad 8}{What one eigenvalue costs}
+
+Take one removal from page 10, with $X=S_x$, $Y=S_v$, and removed eigenvalue $b$. Neither operator here needs to be a center. Recall $Yu=0$, $Xu=bu$, $X=Y-bu\xi$ and $\xi(u)=-1$. For every $i\ge0$,
+\[
+ Y^{i+1}=YX^i,\qquad
+ \xi(Y^{i+1}w)=\xi(X^{i+1}w)-b\,\xi(X^i w).
+\]
+The first follows from $YX=Y^2$. The second follows by writing $Y=X+bu\xi$.
+
+\step{From $X$ to $Y$.}{If $X^q w=0$, then $Y^{q+1}w=0$. If its last nonzero reading for $X$ was at $r-1$, the last for $Y$ is at $r$, because $b\ne0$. In the initial case $r=0$ the vector $u$ gives one reading for $Y$.}
+
+\step{From $Y$ to $X$.}{Suppose $Y^q w=0$ and put $p=w-b^{-1}Xw$. Then}
+\[
+ \xi(X^i p)=-b^{-1}\xi(Y^{i+1}w).
+\]
+Moreover $YX^q w=Y^{q+1}w=0$. Hence $X^{q+1}w$ is a multiple of $u$ and $X^{q+1}p=0$. If the last nonzero reading for $Y$ was at $r\ge1$, the one for $X$ acting on $p$ is at $r-1$.
+
+\Gl{$r$ readings are available for $X$ exactly when $r+1$ are available for $Y$. Removing one nonzero eigenvalue buys exactly one more reading. This works even if $T$ has a kernel.}
+
+\proofref{PoleSignals.Step.read, Step.pull and Step.visible.}
+
+\pg{PROOF \quad / \quad 9}{Finish the replacement theorem}
+
+Start at $x$ with list $L$, and remove all $\ell$ entries in any order. The result is a center $y$. Applying page 16 once per entry gives
+\[
+  r\text{ readings available at }S_x
+  \iff
+  r+\ell\text{ readings available at }S_y.
+\]
+If $|M|\ge\ell$ choose $r=|M|-\ell$ and use page 15. If $|M|<\ell$, the existing list already certifies that $\ell$ readings are available at the center. So any shorter sequence works. This proves the general test.
+
+\step{For injective $T$.}{A nonzero $w$ killed by $S_x$ must satisfy $\xi(w)\ne0$, since otherwise $Tw=0$. Hence for any vector killed by some power the last nonzero state has a nonzero reading. The available lengths are exactly the heights of chains ending at zero.}
+
+The successive quotients of $\ker S_x^q$ have dimension at most one by the same kernel argument as on page 11, now using injectivity of $T$. If an inclusion is an equality, all subsequent ones are too, by taking preimages. So each level adds one dimension until the available lengths run out.
+
+\Gl{Consequently, when $T$ is injective, for every $q\ge0$,
+\[
+          \dim\ker S_y^{q+\ell}=\ell+\dim\ker S_x^q .
+\]
+The least $q$ for which $S_y^q(x-y)=0$ is $\ell$. The last live state is detected, so this follows from the degree in the coding rule.}
+
+This explains how to measure remaining capacity from the current operator without first finding a center.
+
+\proofref{PoleCost.cost, PoleReplacement.replace\_list, PoleCapacity.balance, Proof.unique\_choice and Proof.accounting.}
+
+
+\pg{PROOF \quad / \quad 10}{How to keep a nonzero change}
+
+We can now prove the equivalence on page 8. Suppose $T$ is injective and $x\ne0$ gives a finite list for a fixed $\xi$. Choose a center $y$ in the same family. If $y=0$, then $S_y=T$ and $T^q x=0$ for some $q$. Injectivity rules this out. So $y\ne0$.
+
+For a rank-one change write $G=x\xi$ with $x,\xi\ne0$. Indeed, choose any nonzero vector spanning the range and take the scalar coefficient along that vector. This is a bounded functional since the range is one-dimensional. The preceding argument now gives another rank-one change $F=y\xi$ with $\rho(T+F)=0$.
+
+\step{When $T$ has a kernel.}{Choose $0\ne u\in\ker T$. On an infinite-dimensional space the line it spans is proper and closed. By Hahn--Banach take a nonzero continuous linear functional $\eta$ vanishing on that line. Then $\eta(T^j u)=0$ for every $j$, including $j=0$.}
+
+The scalar test for $u\eta$ is identically one. This produces the required rank-one change directly. In this case the argument can change the measurement.
+
+\Gl{\key{Why the distinction is real.} On a single finite nilpotent Jordan block of size $q$, let $Te_{i+1}=e_i$, $Te_0=0$ and read position $0$. The first $q$ readings determine the input. Every spectrum is finite, but a zero-free polynomial test would have to be constant, forcing that input to vanish.}
+
+The finite block illustrates the issue with keeping a prescribed measurement. It does not contradict the infinite-dimensional assertion on page 8.
+
+\proofref{PoleQuestion.fixed\_functional and PoleQuestion.version.}
+
+\pg{PROOF \quad / \quad 11}{A trace constraint and a square-zero test}
+
+A rank-one map $x\xi$ has trace $\xi(x)$. This uses only the trace of the finite-rank change. No trace of $T$ is assumed.
+
+Given a center $y$ and a vector $x$ in its family realizing $L$, look at the coefficient of $z$ in $D_x=D_yP_L$. It gives
+\[
+                        \xi(x)=\xi(y)+\Sigma L .
+\]
+This holds even if $T$ has a kernel. For two vectors in the same family we obtain a useful consistency check,
+\[
+                 \xi(v)-\xi(x)=\Sigma M-\Sigma L .
+\]
+
+\step{A prescribed type of feedback.}{Suppose $T$ is injective and $x,\xi\ne0$. The solution $v$ for any feasible list in the same family is nonzero by page 18 and uniqueness of the center. Indeed $v=0$ would itself be a center. Since}
+\[
+                (v\xi)^2=\xi(v)\,v\xi,
+\]
+this rank-one map is square-zero exactly when $\xi(v)=0$.
+
+\Gl{A square-zero rank-one solution for $M$ exists exactly when the available lengths allow the replacement and
+\[
+                          \Sigma M=\Sigma L-\xi(x).
+\]
+The two conditions have different jobs. One counts entries. The other adds their values.}
+
+For the example on page 1, $\xi(x)=3=\Sigma L$. Thus any list of up to five entries summing to zero will work for this additional request. For example $2,-2$ works, whereas $2,2$ fails this test.
+
+\proofref{Proof.trace\_difference and Proof.square\_zero.}
+
+\pg{PROOF \quad / \quad 12}{Which vectors must a subspace contain?}
+
+Assume $T$ is injective and $S_x$ realizes $L$. Let $y$ be its center and $Y=S_y$. Suppose $V$ is closed and $TV\subseteq V$. The key statement is
+\[
+            x\in V\ \Longleftrightarrow\
+            y\in V \quad\text{and}\quad\ker Y^\ell\subseteq V .
+\]
+Here $\ell=|L|$. The reverse implication follows immediately from $Y^\ell(x-y)=0$. For the forward implication start with $x\in V$.
+
+\step{Removing roots stays inside.}{For each $a$, $R(a)x$ is in $V$, by the convergent geometric series and closedness. Thus the vectors $u=-aR(a)x$ and $Tu$ in a removal are both in $V$. Iterate to get $y\in V$. By uniqueness we get the specified center.}
+
+\step{One vector generates the required kernel.}{Now $YV\subseteq V$, and $w=x-y$ belongs to $V$. Its exact length is $\ell$. For $\ell>0$, the vectors}
+\[
+                  w,\ Yw,\ \ldots,\ Y^{\ell-1}w
+\]
+are linearly independent. In a proposed dependence apply a power of $Y$ that isolates the first nonzero coefficient at the last live state. This contradicts $Y^{\ell-1}w\ne0$.
+
+They are in $\ker Y^\ell$ and its dimension is at most $\ell$. They therefore span it. The case $\ell=0$ just says that $x=y$.
+
+\Gl{The smallest closed $T$-invariant space containing $x$ is determined by the center and the length. The locations of the nonzero eigenvalues do not enter this description.}
+
+\proofref{PolePreserve.resolvent\_in, PoleSubspaces.all\_levels and Proof.orbit. Lean uses separation and Taylor expansion for the resolvent step.}
+
+\pg{PROOF \quad / \quad 13}{Why changing signs preserves the spaces}
+
+A $T$-invariant subspace $V$ is also invariant under $S_x$ exactly when
+\[
+                   V\subseteq\ker\xi\qquad\text{or}\qquad x\in V .
+\]
+Indeed, if some $w\in V$ has a nonzero reading, then $\xi(w)x=S_xw-Tw$ belongs to $V$ whenever both maps preserve it. Divide by the nonzero scalar. The reverse implication follows from the definition of $S_x$.
+
+Consider $v$ in the same family, realizing a list of length $n\le\ell$. The first alternative is unchanged. For the second, if $V$ is closed and $x\in V$, then by page 20 it contains $y$ and
+\[
+                       \ker Y^n\subseteq\ker Y^\ell\subseteq V .
+\]
+Apply page 20 again to get $v\in V$. Equal lengths give the reverse implication as well.
+
+\wide{
+\foreach \i in {0,...,4}{\bl{\i}{0}{$\i$}{pale}}
+\foreach \i in {0,1,2}{\hit{\i}{0}{$\i$}}
+\node[ink,anchor=west] at (5,0){five levels};
+\foreach \i in {0,1,2}{\hit{\i}{-1.09}{$\i$}}
+\node[ink,anchor=west] at (5,-1.09){three levels};
+\draw[->,spot,thick] (-.87,.11)--(-.87,-1.11);
+}
+Fewer levels mean fewer vectors must be contained in the subspace. This explains the direction of inclusion in the preservation theorem.
+
+\step{Scope.}{This compares subspaces shared with $T$. It does not compare the full lattices of invariant subspaces of $S_x$ and $S_v$ separately. It also uses membership in one family.}
+
+\proofref{Proof.preservation.}
+
+\pg{PROOF \quad / \quad 14}{How a small-power assumption enters}
+
+For $m\ge1$ set
+\[
+  \tau_m(T)=\liminf_{q\to\infty}q\norm{T^{mq}}^{1/q},\qquad
+  \Delta_j=\xi(T^j x)+[z^{j+1}]P_L(z).
+\]
+The lower limit permits exceptionally small powers along a subsequence. It puts no upper bound of that size on all powers.
+
+\Gl{\key{A sharp bound.} Assume $\tau_m(T)<\infty$, $S_x$ realizes the finite list $L$, and $\Delta_0,\ldots,\Delta_{m-2}$ all vanish. The last condition is empty when $m=1$. Then
+\[
+ D_x(z)=P_L(z)\exp(-\Delta_{m-1} z^m),\qquad
+              \ee|\Delta_{m-1}|\le\tau_m(T).
+\]
+This statement allows a noninjective $T$.}
+
+The finite lower limit implies $\rho(T)=0$ by the spectral radius formula applied to $T^m$. Take a center $y$ and use $D_x=P_LD_y$. Comparing the first $m-1$ coefficients of $D_x$ and $P_L$ gives
+\[
+      D_y(z)=1-\Delta_{m-1}z^m+O(z^{m+1})\qquad(z\to0).
+\]
+Indeed $P_L(0)=1$, so division by it preserves the order and leading coefficient of $D_x-P_L$.
+
+Thus the center has no earlier readings, and $\xi(T^{m-1}y)=\Delta_{m-1}$. The delayed-feedback argument now applies to it. The next page gives the analytic details.
+
+\proofref{PoleMatch.difference, PoleMatch.delay\_from and Proof.exponential. The previous note supplies DelayNormal.normal.}
+
+\pg{PROOF \quad / \quad 15}{Why only one exponential remains}
+
+Choose $C>\tau_m(T)$. For arbitrarily large $q$ we have $\norm{T^{mq}}\le(C/q)^q$. Put $R=(q/(2C))^{1/m}$. For $|z|\le R$ this gives $\norm{(zT)^{mq}}\le 2^{-q}$. The formula
+\[
+ (I-zT)^{-1}=\left(\sum_{j=0}^{mq-1}(zT)^j\right)(I-(zT)^{mq})^{-1}
+\]
+gives $\log|D_y(z)|\le O(q\log q)$ there. Indeed the last inverse has norm at most two and the sum has norm at most $mq\max(1,R\norm T)^{mq}$.
+
+Since $D_y$ has no zeros, write it as $\exp g$ with $g$ entire and $g(0)=0$. The mean of $\Re g$ on the circle is zero. Its upper bound therefore gives an average absolute value $O(q\log q)$ as well. If $g(z)=\sum a_j z^j$, then for $j>0$
+\[
+ a_j R^j=2\int_0^{2\pi}\Re g(R\ee^{\ii t})\ee^{-\ii jt}\frac{\dd t}{2\pi}.
+\]
+Thus $a_j=0$ for $j>m$ by letting these radii grow. Page 22 now forces $g(z)=-b z^m$ where $b=\Delta_{m-1}$.
+
+\step{The constant.}{For $b\ne0$ compare the coefficient of $z^{m(q+1)}$ to get}
+\[
+  \frac{|b|^{q+1}}{(q+1)!}
+  =|\xi(T^{mq}T^{m-1}y)|
+  \le \norm\xi\,\norm{T^{mq}}\norm{T^{m-1}y}.
+\]
+Take $q$th roots, multiply by $q$, and use Stirling's formula. The lower limit gives $\ee |b|\le \tau_m(T)$. For $b=0$ this is automatic.
+
+\proofref{DelayDisks, DelayHigh, DelayReduction and DelayNormal. The Lean proof uses real-part bounds on smaller disks and a reduction to the one-step estimate.}
+
+\pg{PROOF \quad / \quad 16}{A shared space for every feedback vector}
+
+Now suppose $T$ is injective, $x\ne0$ and $\xi\ne0$. Keep the list and coefficient assumptions from page 22 and suppose $\tau_m(T)=0$. The bound forces $\Delta_{m-1}=0$. Thus $D_y=1$ for the center.
+
+This says $\xi(T^j y)=0$ for every $j$. Page 18 showed $y\ne0$. Consequently
+\[
+      V=\clsp\{y,Ty,T^2y,\ldots\}
+\]
+is nonzero, closed and $T$-invariant. It is proper because it lies in $\ker\xi$. For every $v\in H$, $S_v$ agrees with $T$ on $V$.
+
+\Gl{\key{A trace-only version.} For $m=2$, the coefficient condition says just $\xi(x)=\Sigma L$. If $\tau_2(T)=0$, this single equality suffices. There is a nonzero proper closed subspace invariant under every $S_v$ with the same measurement.}
+
+When the list is empty, the trace condition on the nonzero rank-one map $x\xi$ is exactly $(x\xi)^2=0$. This recovers a restricted positive answer to Tcaciuc's Question 2. A noninjective $T$ on an infinite-dimensional space already has an invariant line in its kernel. The stronger common-space conclusion here uses injectivity.
+
+\step{What fails at positive rate?}{Even for $\tau_m(T)=\ee$, the earlier gaps can all vanish while no shared nonzero proper closed subspace exists for $T$ and $S_x$. The example ahead gives such a pair for any prescribed finite list. It does not give a negative answer to Question 2, which asks about $T$ alone.}
+
+\proofref{Proof.common, Proof.trace\_test and Proof.boundary.}
+
+\pg{EXAMPLES \quad / \quad A FIXED HILBERT SPACE}{All capacities with the same measurement}
+
+First consider $H=\ell^2(\N)\oplus\ell^2(\N)$. Let $A$ be the weighted backward shift $(Au)_i=u_{i+1}/(i+1)$ and $B=A^*$, so $Be_i=e_{i+1}/(i+1)$. For $b\in\ell^2$ put
+\[
+   W_b(u,v)=(Au,Bv+u_0b).
+\]
+Both $A$ and $B$ have $n$th power norm $1/n!$. The block triangular operator $W_b$ is quasinilpotent. Indeed $I-zW_b$ has invertible diagonal blocks and can be inverted by solving for the first component and then the second.
+
+\wide{
+\foreach \i/\j in {0/3,1/2,2/1,3/0}{\bl{\i}{0}{$u_{\j}$}{pale}}
+\foreach \i/\j in {5/0,6/1,7/2,8/3}{\bl{\i}{0}{$v_{\j}$}{warm}}
+\foreach \i in {0,1,2,5,6,7}{\draw[->,ink,thick] (\i+.21,.6)--(\i+.8,.6);}
+\draw[->,accent,thick] (3,-.48) .. controls (3,-1.55) and (5,-1.55) .. (5,-.48);
+\node[accent,font=\small\sffamily] at (4,-1.65){the link for $b=e_0$};
+\node at (-1,0){$\cdots$};\node at (9,0){$\cdots$};
+}
+Fix $T=W_{e_0}$ and $\xi(u,v)=u_0$. This $T$ is injective. Indeed $Au=0$ leaves only $u_0$, the zero coordinate of $Bv+u_0e_0$ then determines $u_0$, and $B$ is injective.
+
+Each $W_b$ is a center operator for this same $T,\xi$, with feedback vector $y_b=(0,b-e_0)$. We will see that $b=e_k$ gives room for exactly $k$ entries, whereas $b=0$ gives room for arbitrarily long finite lists.
+
+\proofref{PoleBackward, PoleForward, PolePair.wire\_quasi and PoleWire.base\_inj.}
+
+\pg{EXAMPLES \quad / \quad WHAT THE LINK DETERMINES}{A range test for the capacity}
+
+A zero chain of length $n$ for $W_b$ exists exactly when $b\in\ran B^n$. For $n=0$ interpret the condition as automatic. The range is the actual range, with no closure.
+
+\step{Sufficiency.}{If $b=B^n w$ and $n>0$, put $c=1/(n-1)!$ and start at $(e_{n-1},-cw)$. For the first $n-1$ steps the first component has zero reading before the shift. After those steps the reading is $c$. The $n$th step kills the left component and leaves $-c B^n w+cb=0$ on the right.}
+
+\step{Necessity.}{Assume a chain of length $n+1$. A chain of length $n$ exists too, so by induction $b\in\ran B^n$. After $n$ steps the right component $t$ of the longer chain belongs to $\ran B^n$, because it is a sum of $B^n v$ and multiples of $B^j b$ with $j\ge0$.}
+
+The last live state has a nonzero reading $c$ by injectivity of $T$. Its next image gives $Bt+cb=0$, so $b\in\ran B^{n+1}$, completing the induction.
+
+Thus $e_k$ belongs to $\ran B^n$ exactly when $n\le k$. Indeed the first $n$ coordinates of every image vanish, and $e_k$ for $k\ge n$ has a finitely supported preimage. The zero vector is in every range.
+
+\Gl{The same $T,\xi$ admit distinct families with every finite capacity and one with no finite bound. This is why the replacement theorem must specify the family.}
+
+\proofref{PoleWireRange.capacity\_range, finite\_room, infinite\_room and Proof.all\_sizes.}
+
+
+\pg{SHARP EXAMPLE \quad / \quad THE STATE SPACE}{A right shift with a finite prefix}
+
+Here is the construction behind pages 1--4 for arbitrary $m\ge1$ and $k\ge0$. Work on $\ell^1(\N)$, the absolutely summable complex sequences, identified with the continuous dual of $c_0(\N)$ via the bilinear pairing $\sum_i w_i f_i$.
+
+\step{Why this identification is legitimate.}{A continuous functional $w$ on $c_0$ has coordinates $w_i=w(e_i)$. For a finite set of indices, test it on a row with entries $|w_i|/w_i$ there when $w_i\ne0$, zero elsewhere. Its supremum norm is at most one. Hence every finite sum of $|w_i|$ is at most $\norm w$.}
+
+The coordinate series is therefore absolutely summable. The associated functional agrees with $w$ on the dense set of finitely supported sequences, hence everywhere. Conversely each $\ell^1$ sequence defines a bounded functional in this way.
+
+Set
+\[
+  h_i=\lfloor i/m\rfloor !,\qquad
+  H_i=h_{\max(0,i-k)},\qquad
+  T e_i=\frac{H_i}{H_{i+1}}e_{i+1}.
+\]
+The ratios are positive and at most one, so this is a bounded injection. It is the transpose of the corresponding left shift on $c_0$.
+
+\wide{
+\foreach \i in {0,...,7}{\bl{\i}{0}{$\i$}{pale}}
+\foreach \i in {0,...,6}{\draw[->,semithick,ink] (\i+.08,.62)--(\i+.91,.62);}
+\draw[spot,thick] (4.5,-.88)--(4.5,1.08);
+\node[spot,font=\small\sffamily] at (2,-.82){prefix for $k=5$};
+\node[accent,font=\small\sffamily] at (6.6,-.82){factorial part};
+\node[ink] at (8,0){$\cdots$};
+}
+The first $k$ links move at full strength. Appending them costs nothing in the limit below.
+
+\proofref{PolePrefix, PoleDual, PoleDualSum and PoleDualDensity.coords. Lean works directly on the continuous dual of $c_0$.}
+
+\pg{SHARP EXAMPLE \quad / \quad THE RATE}{Why the constant is exactly e}
+
+The weights telescope,
+\[
+           T^q e_i=\frac{H_i}{H_{i+q}}e_{i+q}.
+\]
+We have $H_{i+q}\ge H_i H_q$. Indeed the sum of the truncated index differences is at most the truncated difference for the sum. Taking floors after division by $m$ preserves the required inequality, and $(a+b)!\ge a!b!$. Thus $\norm{T^q}\le 1/H_q$. Equality follows by trying $e_0$.
+
+For $q=mn$ we obtain, when $n\ge k$,
+\[
+              \frac1{n!}\le\norm{T^{mn}}\le\frac1{(n-k)!}.
+\]
+The difference is at most a polynomial factor in $n$. After taking $n$th roots it contributes a factor tending to one. Stirling's formula gives
+\[
+                  \tau_m(T)=\lim_{n\to\infty} n\norm{T^{mn}}^{1/n}=\ee .
+\]
+In particular $T$ is quasinilpotent.
+
+\Gl{\key{What is checked here?} The formal sharpness statement uses the lower limit. Its proof gives the upper estimate by a factorial comparison, then obtains the reverse estimate from the scalar function of the example. The two-sided estimate above also explains directly why the ordinary limit exists.}
+
+For fixed $m,k$ this calculation stays unchanged throughout the experiment. No coefficient of the desired polynomial appears in $T$.
+
+\proofref{PolePrefix.length\_bound, PoleCostBound.upper\_cost, PoleGrowth.finite\_prefix\_rate and PoleEndpoint.cost\_exact.}
+
+\pg{SHARP EXAMPLE \quad / \quad THE MEASUREMENT}{Construct a center with the required delay}
+
+Define $\xi(w)=\sum_i f_i w_i$. The row $f$ has the following entries, and all unspecified entries are zero.
+\[
+ \begin{aligned}
+ f_{k-1}&=-1 &&\text{if }k>0,\\
+ f_{k+mj+m-1}&=\frac{(-1)^j}{j+1} &&(j=0,1,\ldots).
+ \end{aligned}
+\]
+This is a nonzero row tending to zero. Set $y=e_k$. The reading $\xi(T^i y)$ is $f_{k+i}/h_i$. For $i=mj+m-1$ this gives $(-1)^j/(j+1)!$. All other readings vanish.
+
+Consequently
+\[
+ \begin{aligned}
+   D_y(z)&=1-\sum_{j\ge0}\frac{(-1)^j z^{m(j+1)}}{(j+1)!}\\
+         &=\exp(-z^m).
+ \end{aligned}
+\]
+The function has no zeros. This proves $\rho(Y)=0$ for $Y=S_y$.
+
+\step{What happened to the prefix?}{When $k>0$, $Y$ moves $e_0$ through $e_1,\ldots,e_{k-1}$, then kills the last one because the feedback cancels its next step.}
+\wide{
+\foreach \i in {0,...,4}{\bl{\i}{0}{$e_{\i}$}{pale}}
+\foreach \i in {0,...,3}{\draw[->,accent,thick] (\i+.11,.65)--(\i+.89,.65);}
+\draw[->,spot,thick] (4.16,.65)--(5.47,.65);
+\bl{5.6}{0}{$0$}{warm}
+\node[ink,anchor=west,font=\small\sffamily] at (6.48,.24){for $k=5$};
+}
+This gives at least $k$ levels. The next page rules out even one more.
+
+\proofref{PoleTail and PoleObservable.\\PoleEndpoint.gauge\_response and PoleFront.front\_room.}
+
+\pg{SHARP EXAMPLE \quad / \quad EXACT LISTS}{Why the last slot is the last one}
+
+Write $E_j$ for the tail starting at $j$, including $E_0=H$. Then $T E_j\subseteq E_{j+1}$. Since $Yw=Tw+\xi(w)e_k$, we have $Y^jH\subseteq E_j$ up to $j=k$.
+
+If $w\in E_k$ and $Yw=0$, look at coordinate $k$. The shift part there vanishes, so $\xi(w)=0$. Then $Tw=0$ and injectivity gives $w=0$. Thus $Y^{k+1}w=0$ already implies $Y^k w=0$. This also works for $k=0$.
+
+By page 29 and the one-dimensional growth rule,
+\[
+ \ker Y^n=\Span\{e_{k-n},\ldots,e_{k-1}\}\quad (0\le n\le k),
+\]
+with the empty span equal to zero. The capacity of this family is exactly $k$.
+
+\Gl{If $P_L(z)=1+\sum_{j=1}^n p_j z^j$ with $n\le k$, the unique answer in this family is
+\[
+                     x=e_k+\sum_{j=1}^n p_j e_{k-j}.
+\]
+Each $e_{k-j}$ has just one nonzero reading under $Y$, equal to $-1$ at time $j-1$. The coding rule proves the formula.}
+
+In particular $D_x=P_L\exp(-z^m)$, and the first nonzero coordinate of $x$ is $k-n$. The first $m-1$ gaps vanish and $\Delta_{m-1}=1$. Therefore the bound on page 22 is attained at every permitted length, including length zero.
+
+\proofref{PoleTailLevels.gauge\_room, PoleSharp.sharp\_list and Proof.boundary. The displayed recipe is also tested independently in the experiment.}
+
+\pg{SHARP EXAMPLE \quad / \quad DETECTION}{Every nonzero state eventually registers}
+
+We must check that the reading cannot miss an entire nonzero orbit. Otherwise a shared subspace could hide outside the proposed classification. Start with the unpadded left shift on $c_0$,
+\[
+   (Ag)_i=(h_i/h_{i+1})g_{i+1},\qquad
+   a_{mj+m-1}=(-1)^j/(j+1),
+\]
+where the other entries of $a$ are zero.
+
+The linear span of the $A^j a$ is dense. Here is a direct proof. Fix $0\le t<m$ and let $s\ge0$. The vector $v_s=A^{ms+m-1-t}a$ is supported at indices $m\ell+t$. Its value there is
+\[
+        (v_s)_{m\ell+t}=(-1)^{s+\ell}\frac{\ell!}{(s+\ell+1)!}.
+\]
+The ratio of successive absolute values is
+\[
+               \frac{\ell+1}{s+\ell+2}<1.
+\]
+To isolate index $m\ell+t$, suppose the earlier coordinates in this residue class are already in the closed span. Subtract their contributions from $v_s$, then divide by the target value. The target becomes $1$ and every later entry has magnitude at most $(\ell+1)/(s+\ell+2)$. This tends to zero as $s$ grows.
+
+By closedness the coordinate vector at $m\ell+t$ lies in the span's closure. Induction on $\ell$ and all choices of $t$ give every coordinate vector, as required.
+
+\Gl{The alternating signs arrange the exponential series. The factorial ratios let us isolate coordinates one at a time. Both properties are needed for this example.}
+
+\proofref{DelayIsolate and DelayClassify from the delayed-feedback project.\\See PoleObservable.feed\_dense.}
+
+\pg{SHARP EXAMPLE \quad / \quad THE PREFIX}{Why the extra coordinates cause no loss}
+
+Let $A'$ on $c_0$ be the left shift with weights $H_i/H_{i+1}$. Thus $T$ is its transpose. To say $w$ has only zero readings is to say it annihilates each $(A')^j f$.
+
+For $j=k+n$ the prefix of $f$ has disappeared. At index $i$ we have
+\[
+ \begin{aligned}
+   ((A')^{k+n}f)_i
+     &=\frac{H_i}{H_{i+k+n}} f_{i+k+n}\\
+     &=\frac{H_i}{h_i}\frac{h_i}{h_{i+n}}a_{i+n}
+       =\frac{H_i}{h_i}(A^n a)_i .
+ \end{aligned}
+\]
+The diagonal map $J$ with entries $H_i/h_i$ is bounded, since each entry lies in $(0,1]$. It has dense range because every coordinate vector is a nonzero multiple of one of its outputs. A bounded inverse is unnecessary.
+
+If $w$ annihilates all the padded shifts of $f$, the continuous functional $w\circ J$ vanishes on the dense span from page 31. So it vanishes everywhere. The range of $J$ is dense, hence $w=0$.
+
+\Gl{\key{Detection proved.} For every $w\ne0$ there is some $j\ge0$ with $\xi(T^j w)\ne0$. In particular no nonzero $T$-invariant subspace can lie inside the kernel of the measurement.}
+
+This is a statement about one measurement observed repeatedly. It does not say that the orbit of each state spans the whole space. The shift $T$ preserves every tail $E_j$.
+
+\proofref{PoleTail.padded\_tail, PoleDual.spike\_det and PoleObservable.observable.}
+
+\pg{SHARP EXAMPLE \quad / \quad THE COUNT}{There are exactly k minus n shared tails}
+
+Let $S_x$ realize a list of length $n\le k$ in our family. A nonzero closed $T$-invariant subspace $V$ is shared with $S_x$ if and only if $x\in V$. This follows from page 21 and detection.
+
+By page 20 this is equivalent to containing $e_k$ and $\ker Y^n$. Using page 30, the right shift and closedness, this is equivalent to
+\[
+                            E_{k-n}\subseteq V.
+\]
+Indeed $e_k$ generates all coordinate vectors from $k$ onwards by shifting and rescaling. Their finite span is dense in $E_k$.
+
+It remains to classify the $T$-invariant spaces above $E_r$, where $r=k-n$. In the quotient by $E_r$ the first $r$ coordinates form a single nilpotent chain. If the image of $V$ there is nonzero, choose a vector in it with earliest possible nonzero coordinate $j$. Its first $r-j$ successive states, starting with itself, have first nonzero coordinates $j,\ldots,r-1$ in turn. They span the entire remaining tail by triangular elimination.
+
+The zero image gives $E_r$ itself. Thus the possibilities are $E_0,\ldots,E_r$. Exclude $E_0$ because it is the entire space. We have found precisely
+\[
+                      \boxed{E_1,\ldots,E_{k-n}}.
+\]
+
+\Gl{When $k=n$, there are none. This holds for every list of length $n$, at every delay, with $\tau_m(T)=\ee$. The example is sharp for the common-subspace assertion.}
+
+\proofref{PoleTailOrder, PoleTailCount.tail\_criterion and tail\_count. Proof.boundary encodes the count by an actual bijection with a finite set.}
+
+
+\pg{SOURCES \quad / \quad THE OPERATOR QUESTIONS}{What the earlier work established}
+
+\step{Adi \tc.}{The 2019 version of \emph{On quasinilpotent operators and the invariant subspace problem} is arXiv:1805.03277v2. See Section 2 for the scalar resolvent and rank-one examples, and p.\ 10 for Questions 1 and 2. Those questions motivate the reformulation here.}
+
+\step{\br.}{J. Bra\v{c}i\v{c}, R. Drnov\v{s}ek, M. Kandi\'c, V. M\"uller and A. Peperko, \emph{Bounded spectral radii of rank-one perturbations and invariant subspaces}, arXiv:2612.04103v2, especially Theorems 6.1 and 6.3 and Example 6.2. Their work on scalar amplitudes and growth is central to the preceding lower-limit and delayed-feedback notes.}
+
+\step{The first question.}{A \src{https://proofsandpeople.org/project/P000033}{20 November proposal} submitted by Jonathan Noel, generated by ChatGPT, uses Gleb Sirotkin's modification of C.\ J.\ Read's work on $\ell^1$. A \src{https://github.com/DialecTics123/isp-hilbert-perturbations/blob/c12851993b4244e3f140ba475de5dc9800805415/paper.tex}{3 December draft} initiated by Dialectics with Codex and Gemini proposes a negative answer on $\ell^2$. These are earlier proposals. This project did not certify their proofs.}
+
+\step{The broader context.}{The \src{https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces}{Anthropic and Claude construction} on Hilbert space and \src{https://arxiv.org/abs/2612.11974v1}{C.\ Badea's Theorem A(d)} inform the separate construction with fast powers. The present finite-list project uses neither construction as a theorem. Its dependencies are included Lean modules and Mathlib.}
+
+The scope here is a replacement theorem, the associated preservation rule and explicit examples. These do not resolve Question 2 in general. Whether parts of this analysis have appeared independently or in other language is a historical question.
+
+\pg{SOURCES \quad / \quad SPECTRAL ASSIGNMENT}{What is fixed in each problem?}
+
+\step{Moving one eigenvalue.}{\src{https://doi.org/10.1215/S0012-7094-52-01910-8}{Alfred Brauer, 1952}, \emph{Limits for the characteristic roots of a matrix. IV. Applications to stochastic matrices}, Duke Math.\ J.\ 19, 75--91. See also \src{https://arxiv.org/abs/1512.07118v1}{D.\ A.\ Bini and B.\ Meini}, Theorem 1.1 and their functional formulation of the shift. Page 10 uses this idea.}
+
+\step{The determinant and chains.}{The Weinstein--Aronszajn multiplicity formula is classical. See T.\ Kato, \emph{Perturbation Theory for Linear Operators}, Chapter IV, \S6, and \src{https://arxiv.org/abs/2610.33630v1}{Marcel Hansmann}, Proposition 3.2. For general finite-rank bounds on kernel growth see J.\ Behrndt, L.\ Leben, F.\ Mart\'inez Per\'ia and C.\ Trunk, \src{https://arxiv.org/abs/1403.7758v2}{arXiv:1403.7758v2}, Theorem 2.2.}
+
+\step{A fixed background.}{L.\ Gurvits, L.\ Rodman and I.\ Spitkovsky, \src{https://www.math.uh.edu/~hjm/v017n4/0501GURVITS.pdf}{Spectral Assignment for Hilbert Space Operators}, Houston J.\ Math.\ 17 (1991), Theorem 3.1, study $A+BF$ with fixed $A,B$ and variable $F$. For finite-rank $B$ they assume the reachable spaces stabilize after finitely many steps and count distinct points outside a fixed part of the spectrum. O.\ Dobosevych and R.\ Hryniv study the \src{https://arxiv.org/abs/2007.08841v1}{inverse problem} for a fixed self-adjoint operator with discrete spectrum.}
+
+\step{A fixed perturbation.}{\src{https://arxiv.org/abs/2610.33630v1}{Hansmann}, Theorem 1.3 and Corollary 1.5, gives prescribed spectral configurations with a prescribed rank-one change by choosing a background operator. Here the background $T$ and measurement $\xi$ stay fixed while the vector varies inside a specified family. The finite nonzero spectrum is counted with multiplicity.}
+
+These precedents explain the tools and related problems. A difference in formulation alone cannot establish priority.
+
+\pg{VERIFICATION \quad / \quad READER'S GUIDE}{How to audit the claims}
+
+\step{Begin with the examples.}{Open \lean{experiment/Poles.html} locally. Keep five slots and delay two. Change the signs of the three entries. Then fill the list. On the second panel, check the reversed coefficients and the first gap that survives.}
+
+\step{Inspect the exact claims.}{\lean{Questions.lean} imports Mathlib independently of the solution. Look first at \lean{lists}, \lean{family}, \lean{Replacement}, \lean{Preservation} and \lean{fullExample}. In particular, natural subtraction truncates at zero. \lean{Boundary} quantifies over complete complex normed spaces by exhibiting a witness. Its last clause gives a bijection, so a count of zero entails emptiness.}
+
+\step{Check the proof.}{\lean{Proof.lean} connects 20 named statements to the implementation modules. Of 104 local Lean files, 51 are reused from the delayed-feedback project. The scripts build with Lean 4.34.1, replay all local modules and export the declarations used by the 20 conclusions. Nanoda checked 54,646 declarations with only propositional extensionality, classical choice and quotient soundness allowed as axioms.}
+
+\step{A false version.}{Replacing $|M|-|L|$ by $|M|-|M|$ in the visibility test would allow every length. A family of capacity zero refutes it. The negative control keeps the proof fixed and checks that both Lean and Nanoda reject this edit.}
+
+\Gl{The verification concerns formal statements. Prose, arithmetic illustrations and diagrams explain them. The optional experiment has independent tests for matrix powers, coefficients, shift readings and screen layouts. None of those tests substitutes for the proof.}
+\end{document}

@@ -1,0 +1,18 @@
+6700 matrix powers with exact ranks, including invisible displacements
+10296 list and delay checks, 36036 individual display rows
+56160 exact shift readings checked against the exponential series
+1250 ok
+390 ok
+320 ok
+350 ok
+380 ok
+381 ok
+475 ok
+555 ok
+585 ok
+586 ok
+778 ok
+820 ok
+821 ok
+940 ok
+941 ok

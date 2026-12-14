@@ -8,6 +8,7 @@ Counts include dependencies. A check of an implication keeps its hypotheses. The
 
 | Project | Local replay | Declarations checked | Published input supplied |
 | --- | ---: | ---: | ---: |
+| [finite-spectra](finite-spectra.txt) | 104 | 54,646 |  |
 | [delayed-feedback](delayed-feedback.txt) | 63 | 51,834 |  |
 | [lower-limit](lower-limit.txt) | 22 | 51,454 |  |
 | [rank-one](rank-one.txt) | 22 | 58,588 |  |
