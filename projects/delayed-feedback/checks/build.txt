@@ -1,0 +1,87 @@
+ℹ [2985/2993] Built MathLab.Orbit (5.0s)
+info: MathLab/Orbit.lean:88:0: 'MathLab.NoMiddle.cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:89:0: 'MathLab.NoMiddle.commuting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:90:0: 'MathLab.NoMiddle.no_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2986/3001] Built MathLab.SlowEntire (5.7s)
+✔ [2987/3001] Built Questions (7.7s)
+✔ [3028/3069] Built MathLab.Windows (4.2s)
+✔ [3029/3069] Built MathLab.ThinEntire (4.8s)
+✔ [3030/3069] Built MathLab.SharpFactorial (4.0s)
+✔ [3031/3070] Built MathLab.Resolvent (5.5s)
+✔ [3032/3070] Built MathLab.DelayHigh (5.2s)
+✔ [3033/3070] Built MathLab.SparseDerivatives (4.3s)
+✔ [3034/3070] Built MathLab.LiminfPower (4.4s)
+✔ [3035/3074] Built MathLab.DelayLog (6.1s)
+✔ [3036/3074] Built MathLab.SmallPowers (7.5s)
+✔ [3037/3074] Built MathLab.DelayTiming (4.5s)
+✔ [3039/3088] Built MathLab.RateLimit (5.8s)
+✔ [3040/3088] Built MathLab.RankOne (6.0s)
+✔ [3041/3088] Built MathLab.ResponseJets (18s)
+✔ [3042/3088] Built MathLab.DelayPair (4.1s)
+✔ [3043/3088] Built MathLab.FactorialBlocks (3.0s)
+✔ [3044/3088] Built MathLab.SharpRate (4.7s)
+✔ [3045/3088] Built MathLab.DiskBounds (5.8s)
+ℹ [3046/3088] Built MathLab.LowerDichotomy (4.2s)
+info: MathLab/LowerDichotomy.lean:74:0: 'MathLab.lowerRate.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/LowerDichotomy.lean:75:0: 'MathLab.lowerRate.rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [3047/3088] Built MathLab.FiniteDisks (4.4s)
+ℹ [3048/3088] Built MathLab.FiniteValue (4.1s)
+info: MathLab/FiniteValue.lean:66:0: 'MathLab.lowerRate.finite_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [3049/3088] Built MathLab.Stability (4.5s)
+info: MathLab/Stability.lean:136:0: 'MathLab.lowerRate.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [3050/3088] Built MathLab.Exceptional (5.5s)
+info: MathLab/Exceptional.lean:114:0: 'MathLab.lowerRate.two_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [3051/3088] Built MathLab.DelayJet (4.3s)
+✔ [3052/3088] Built MathLab.DelayShift (4.3s)
+✔ [3053/3088] Built MathLab.DelayGroup (4.7s)
+✔ [3054/3088] Built MathLab.DelayRadius (3.0s)
+✔ [3055/3088] Built MathLab.DelayRotate (3.2s)
+✔ [3056/3088] Built MathLab.DelaySequence (3.2s)
+✔ [3057/3088] Built MathLab.DelaySource (3.8s)
+✔ [3058/3088] Built MathLab.DelayPower (3.0s)
+✔ [3059/3088] Built MathLab.DelayLadder (3.9s)
+✔ [3060/3088] Built MathLab.DelayGrowth (3.8s)
+✔ [3061/3088] Built MathLab.DelayReduction (3.5s)
+✔ [3062/3088] Built MathLab.DelayUnbounded (5.0s)
+✔ [3063/3088] Built MathLab.DelayTruncate (4.9s)
+✔ [3064/3088] Built MathLab.DelaySmaller (5.4s)
+✔ [3065/3088] Built MathLab.DelayExample (5.4s)
+✔ [3066/3088] Built MathLab.DelayDisks (6.8s)
+✔ [3067/3088] Built MathLab.DelayNormal (3.9s)
+✔ [3068/3088] Built MathLab.DelayMoments (4.0s)
+✔ [3069/3088] Built MathLab.DelayCommon (5.1s)
+✔ [3070/3088] Built MathLab.DelayStability (4.6s)
+✔ [3071/3088] Built MathLab.DelayCriterion (4.6s)
+✔ [3072/3088] Built MathLab.DelayBlocks (5.5s)
+✔ [3073/3088] Built MathLab.DelayExact (6.5s)
+✔ [3074/3088] Built MathLab.DelayWitness (7.8s)
+✔ [3075/3088] Built MathLab.DelayPulse (7.0s)
+✔ [3076/3088] Built MathLab.DelayRatio (4.7s)
+✔ [3077/3088] Built MathLab.DelayKernel (4.2s)
+✔ [3078/3088] Built MathLab.DelayBoundary (5.2s)
+✔ [3079/3088] Built MathLab.DelayRule (5.1s)
+✔ [3080/3088] Built MathLab.DelayBinary (4.3s)
+✔ [3081/3088] Built MathLab.DelayIsolate (5.4s)
+✔ [3082/3088] Built MathLab.DelayExistence (5.0s)
+✔ [3083/3088] Built MathLab.DelayDetected (4.0s)
+✔ [3084/3088] Built MathLab.DelayPeriodic (4.1s)
+✔ [3085/3088] Built MathLab.DelayCoordinates (4.0s)
+✔ [3086/3088] Built MathLab.DelayClassify (3.7s)
+✔ [3087/3088] Built MathLab.DelayCount (5.3s)
+ℹ [3088/3088] Built Proof (8.8s)
+info: Proof.lean:188:0: 'Proof.binary_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:189:0: 'Proof.moment_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:190:0: 'Proof.lengths_from_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:191:0: 'Proof.higher_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:192:0: 'Proof.rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:193:0: 'Proof.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:194:0: 'Proof.one_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:195:0: 'Proof.square_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:196:0: 'Proof.square_conclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:197:0: 'Proof.full_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:198:0: 'Proof.which_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:199:0: 'Proof.shift_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:200:0: 'Proof.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:201:0: 'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:202:0: 'Proof.all_spaces' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3088 jobs).

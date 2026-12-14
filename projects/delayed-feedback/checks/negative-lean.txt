@@ -1,0 +1,7 @@
+work/Negative.lean:285:2: error: Type mismatch
+  lengths h hr hz (Quasi.iff_radius_zero.mpr hp) hn
+has type
+  shareAt T F r ↔ share T F ∨ 1 < r.gcd (d + 1)
+but is expected to have type
+  shareAt T F r ↔ share T F ∨ 0 < r.gcd d.succ
+Lean exit code 1

@@ -27,11 +27,12 @@ This is a special case of a problem studied by [Andrew Frohmader](https://arxiv.
 
 [Read the illustrated proof, pp. 12–15](projects/partial-views/What-can-a-measurement-hide.pdf) · [See the precise maximum in Lean](projects/partial-views/MathLab/InfoThirtyTwo.lean#L86) · [Try other budgets offline](projects/partial-views/experiment/Measure.html)
 
-## Five more ways in
+## Six more ways in
 
 | Question | Result |
 | --- | --- |
 | [Can every edge of a tetrahedron use a different wave test?](projects/weighted-waves/) | Yes. Any six powers work and a fifth point is impossible. Mixing two powers separately for each pair lets infinitely many points pass. [Try the six edges](projects/weighted-waves/experiment/Waves.html). |
+| [Why can four ticks preserve something that five cannot?](projects/delayed-feedback/) | In a family of shifts with feedback every sixth step, the greatest common divisor decides the answer. [Try the switch](projects/delayed-feedback/experiment/Delay.html). |
 | [Can a few unusually small powers control every rank-one change?](projects/lower-limit/) | A lower limit suffices in a criterion for operators. This covers an oscillating case singled out by Bračič and coauthors. |
 | [How much can two calculations have in common?](projects/overlap/) | The calculations starting with the real logarithms of 6 and 2, and of 15 and 5, share precisely the numbers algebraic over $\mathbb Q(\log 3)$ after algebraic closure. The argument uses OpenAI’s discrepancy theorem. |
 | [How much can five buttons light?](projects/sharp-translates/) | Exact bounds for choosing moved copies of a subspace, even when some inputs are forbidden. [Try the button puzzle](projects/sharp-translates/experiment/Reach.html) or compare the [earlier estimate](projects/few-translates/). |

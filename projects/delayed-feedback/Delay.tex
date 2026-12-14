@@ -1,0 +1,861 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=27mm,bottom=26mm,left=26mm,right=26mm,headheight=24pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{fancyhdr,lastpage}
+\definecolor{ink}{HTML}{162D47}
+\definecolor{accent}{HTML}{006359}
+\definecolor{spot}{HTML}{99441F}
+\definecolor{pale}{HTML}{E2F3F0}
+\definecolor{soft}{HTML}{93B1C4}
+\definecolor{warm}{HTML}{F9EADF}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Delayed feedback},
+pdfsubject={Rank-one perturbations, a lower-limit criterion and invariant subspaces of products},
+pdfauthor={OpenAI Codex, study note},bookmarksopen=true]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{accent}\footnotesize DELAYED FEEDBACK}
+\fancyhead[R]{\sffamily\color{ink}\footnotesize OPERATOR THEORY\quad /\quad 14 DEC 2026}
+\fancyfoot[L]{\sffamily\color{ink}\footnotesize Study note\quad /\quad Lean 4.34.1\quad /\quad Mathlib d13f23b7}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\footnotesize \thepage\quad/\quad\pageref*{LastPage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.085}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\pg}[2]{\newpage\pdfbookmark[1]{#2}{pg\thepage}\kicker{#1}\titleof{#2}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Gl}[1]{\par\smallskip\begingroup\setlength\fboxsep{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\newcommand{\side}[1]{\par\medskip{\small\color{ink}\textsf{#1}}\par}
+\newcommand{\stat}[1]{{\sffamily\color{spot}\bfseries #1}}
+\newcommand{\proofref}[1]{\par\vfill{\small\color{accent}\sffamily Lean\quad #1}\par}
+
+\newcommand{\rad}{\rho}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\clsp}{\overline{\spn}}
+\newcommand{\tc}{\src{https://arxiv.org/abs/1805.03277v2}{Tcaciuc}}
+\newcommand{\br}{\src{https://arxiv.org/abs/2612.04103v2}{Bra\v{c}i\v{c} et al.}}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\offone}[1]{\fill[accent] (#1,0) circle (.29);\node[text=white] at (#1,0){\sffamily\bfseries #1};}
+\newcommand{\offtwo}[1]{\fill[warm] (#1,0) circle (.29);\draw[spot,line width=.9pt] (#1,0) circle (.29);\node[text=spot] at (#1,0){\sffamily\bfseries #1};}
+\begin{document}
+\pdfbookmark[1]{Delayed feedback}{intro}
+\kicker{START HERE \quad / \quad TWO SWITCH SETTINGS}
+\titleof{Delayed feedback}
+{\large\itshape What can four steps preserve that five steps cannot?}
+
+Imagine a row of numbered positions. Every tick moves the contents one place to the left. Some moves shrink the contents. At position zero a switch decides whether to erase the arriving value or feed multiples of it back into positions $5,11,17,\ldots$ on the next tick.
+
+\begin{center}
+\begin{tikzpicture}[x=1.09cm,y=1cm]
+\foreach \x in {1,...,11}{\draw[->,semithick,ink] (\x-.31,0)--(\x-.67,0);}
+\foreach \x in {0,2,4,6,8,10}{\offone{\x}}
+\foreach \x in {1,3,5,7,9,11}{\offtwo{\x}}
+\draw[->,very thick,spot] (0,.34) .. controls (1,1.55) and (4,1.55) .. (5,.34);
+\draw[->,very thick,spot] (0,.34) .. controls (2,2.7) and (9,2.7) .. (11,.34);
+\node[above,spot,fill=white,inner sep=2pt] at (5.5,2.04) {\sffamily\small feedback when the switch is on};
+\node[below,ink] at (5.5,-.5) {\small\sffamily Each arrow changes parity. Every path of even length preserves it.};
+\end{tikzpicture}
+\end{center}
+
+Start with values only at even positions. One tick sends all surviving values to odd positions. The next sends them back to even positions. This holds whatever the switch does. So four ticks always preserve the space of even-position inputs.
+
+\Gl{\key{What about five ticks?} For the exact weights on page 2, no nonzero proper closed linear subspace survives \emph{every} five-tick sequence. This rules out even a space described by infinitely many equations mixing positions.}
+
+The six-step return time is the clue. Six and four share the factor two. Six and five share no factor greater than one. This note proves exactly when this arithmetic predicts a shared subspace, and counts all such subspaces for one family.
+
+\side{OpenAI Codex prepared this study note and the accompanying Lean proofs. The question about a single operator without extra assumptions remains unresolved here. See the final pages for provenance and scope.}
+
+\pg{START HERE \quad / \quad THE EXAMPLE}{What exactly does the switch do?}
+
+Write the state as a list $y=(y_0,y_1,\ldots)$ of complex numbers tending to zero. This space is called $c_0$. Measure the size of the list by the largest absolute value, or equivalently $\norm y_\infty=\sup_i|y_i|$.
+
+\step{Ordinary step.}{Move the value at position $i+1$ to $i$. Divide it by $j$ if it crosses from position $6j$ to $6j-1$. Otherwise leave its size unchanged. The ordinary step is a linear map $T$.}
+\[
+  Ty=(y_1,y_2,y_3,y_4,y_5,y_6,\ldots,y_{11},y_{12}/2,y_{13},\ldots).
+\]
+
+\step{Feedback.}{Read only $y_0$. Write it at position 5, write $-y_0/2$ at 11, $y_0/3$ at 17, and so on. The resulting list $Fy$ is always a multiple of the same list $x$, so this map has rank one.}
+\[
+  x=(0,0,0,0,0,1,\;0,0,0,0,0,-1/2,\;\ldots),\qquad Fy=y_0x.
+\]
+At each step choose $T$ or $T+F$. Both use the old list as input. We can even choose $T+aF$ with any complex number $a$ at each step.
+
+\step{Count the surviving spaces.}{A subspace survives a block of length $r$ if every input in it lands back inside it after every sequence of $r$ steps. The number in the last column includes the zero space and the entire space.}
+\begin{center}
+\begin{tabular}{cclc}
+\toprule
+$r$ & $\gcd(r,6)$ & positions can be chosen by & count\\
+\midrule
+$1,5,7$ & $1$ & all or none & $2$\\
+$2,4,8$ & $2$ & even and odd & $4$\\
+$3,9$ & $3$ & remainder modulo 3 & $8$\\
+$6,12$ & $6$ & remainder modulo 6 & $64$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\Gl{An invariant subspace for $T$ alone is easy to find. Lists supported at zero are killed by $T$. The stronger demand that both $T$ and $T+F$ preserve the same space changes the answer.}
+
+\proofref{Theorems \lean{sharp}, \lean{all\_spaces} and \lean{binary\_test}.}
+
+\pg{THE QUESTION \quad / \quad ONE OPERATOR}{Can one successful change be enough?}
+
+Let $X$ be a complex Banach space, a normed vector space where Cauchy sequences have limits. Let $T\in\bb(X)$ be a bounded linear operator. Its powers record repeated applications. The spectral radius is
+\[
+  \rad(T)=\lim_{n\to\infty}\norm{T^n}^{1/n}
+\]
+by Gelfand's formula. An operator of spectral radius zero is called \emph{quasinilpotent}. Its powers eventually decay faster than any fixed geometric rate. They need never become exactly zero.
+
+For us an invariant subspace is a linear subspace $M$ with $T M\subseteq M$. We are interested in \key{closed} spaces, so that limits of vectors in $M$ remain in $M$. A \key{nontrivial} one has $M\ne\{0\}$ and $M\ne X$.
+
+\Gl{\key{Tcaciuc's Question 2.} In the infinite-dimensional setting, suppose $\rad(T)=0$ and there is a bounded rank-one operator $F$ for which $\rad(T+F)=0$. Must $T$ have a nontrivial closed invariant subspace? See \tc, p. 10.}
+
+A rank-one change uses a single measurement and a single output direction. For $x\ne0$ and a nonzero bounded complex-linear functional $\xi$ write
+\[
+       F=x\otimes\xi,\qquad Fy=\xi(y)x.
+\]
+Every bounded rank-one operator can be written this way. Two questions that sound close have different logical content.
+
+\step{Does $T$ have a subspace?}{We give a positive answer under an extra decay condition tied to the first possible return time. This is a restricted case of Question 2.}
+
+\step{Do both operators preserve the same subspace?}{We prove this stronger conclusion under the same decay condition. We also give examples where weaker decay suffices for whole blocks, yet fails for a single step.}
+
+\side{Question 1 in the same paper asks if such an $F$ always exists. Its negative answer is a separate project. A negative answer to Question 1 alone does not settle Question 2.}
+
+\pg{NOTATION \quad / \quad A SINGLE RETURN}{What can the measurement see?}
+
+Send one unit of feedback into the system. After $j$ ordinary steps the state is $T^j x$. The reading is
+\[
+              b_j=\xi(T^j x),\qquad FT^jF=b_j F.
+\]
+The product identity follows by applying both sides to an arbitrary input. In particular $b_j$ is independent of the choice of factorization of $F$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+\foreach \i/\lab in {0/{y},1/{Fy},2/{T^j Fy},3/{FT^jFy}}{
+ \node[fill=pale,draw=accent,rounded corners=3pt,minimum width=2.2cm,minimum height=1.04cm] (p\i) at (3.45*\i,0) {$\lab$};}
+\draw[->,thick,spot] (p0)--node[above]{$F$}(p1);
+\draw[->,thick,spot] (p1)--node[above]{$T^j$}(p2);
+\draw[->,thick,spot] (p2)--node[above]{$F$}(p3);
+\node[below=7pt,text=accent] at (p3.south) {$b_j Fy$};
+\end{tikzpicture}
+\end{center}
+
+Say that a return is \key{delayed until at least step $m$} if $m\ge1$ and
+\[
+      b_j=0\quad (0\le j<m-1).
+      \tag{D}
+\]
+We count the first feedback step. The first reading allowed to be nonzero is $b=b_{m-1}$. It can also be zero. For $m=1$ the condition is empty. For $m=2$ it says exactly $F^2=0$.
+
+To measure decay at that scale use the extended nonnegative real number
+\[
+    \tau_m(T)=\liminf_{n\to\infty} n\norm{T^{mn}}^{1/n}.
+\]
+It is the lower limit for the operator $T^m$. Take an $n$th root here, even though the operator has been applied $mn$ times.
+
+\Gl{If $\tau_m<\infty$, arbitrarily large $n$ have $\norm{T^{mn}}\le (C/n)^n$ for some fixed $C$. If $\tau_m=0$, this works for each $C>0$. No bound on how far apart the successful indices are is required.}
+
+\proofref{\lean{Questions.tau}, \lean{Questions.delayed}, \lean{DelayPair} (product identity).}
+
+\pg{RESULTS \quad / \quad THE SUBSPACE TEST}{One step or a whole block?}
+
+Throughout this page, $F$ has rank one, (D) holds and $\rad(T+F)=0$. Both assumptions on $\tau_m$ below imply $\rad(T)=0$.
+
+\step{Theorem A. One step.}{If $\tau_m(T)=0$, there is a nontrivial closed subspace $M$ with}
+\[
+      \ran F\subseteq M\subseteq\ker F,\qquad TM\subseteq M.
+\]
+Every map $T+aF$ agrees with $T$ on $M$. In particular the following are equivalent for any fixed $T$ with $\tau_m(T)=0$.
+\begin{enumerate}
+\item $T$ has a nontrivial closed invariant subspace.
+\item Some rank-one $F$ satisfies (D) and $\rad(T+F)=0$.
+\end{enumerate}
+
+\Gl{\key{The case $m=2$.} Suppose $\liminf_n n\norm{T^{2n}}^{1/n}=0$. A single square-zero rank-one change keeping the spectral radius zero suffices. The example on page 19 has $\tau_1=\infty$ and $\tau_2=0$.}
+
+\step{Theorem B. Blocks.}{Assume only $\tau_m(T)<\infty$. For $m\ge2$ there is a nontrivial closed $M$ between $\ran F$ and $\ker F$ preserved by $T^m$ and by \emph{every} product of $m$ maps $T+a_i F$. Each scalar can be chosen independently.}
+
+More generally, for any $r\ge1$ a nontrivial closed subspace preserved by all products of length $r$ exists exactly when at least one of the following holds.
+\begin{itemize}
+\item $T$ and $T+F$ already share a nontrivial closed invariant subspace.
+\item $\gcd(r,m)>1$.
+\end{itemize}
+
+Here one space must work for all words of the chosen length. The space may depend on the length. For this test one may restrict every $a_i$ to zero or one.
+
+\proofref{\lean{one\_test}, \lean{one\_step}, \lean{square\_test}, \lean{square\_conclusion}, \lean{full\_block}, \lean{which\_lengths}.}
+
+\pg{RESULTS \quad / \quad THE SCALAR TEST}{All the readings are forced}
+
+Form the response $\Phi$ and the set of allowable constant settings $K$ by
+\[
+  \Phi(z)=z\,\xi\big((I-zT)^{-1}x\big),\qquad
+  K=\{a\in\C:\rad(T+aF)=0\}.
+\]
+\key{Theorem C.} Suppose $\tau_m(T)<\infty$ and (D) holds. Then $\rad(T)=0$. With $b=\xi(T^{m-1}x)$,
+\[
+  \rad(T+F)=0
+  \quad\Longleftrightarrow\quad
+  \Phi(z)=1-\exp(-b z^m)\quad\text{for all }z\in\C.
+\]
+When these statements hold,
+\[
+          \ee |b|\le \tau_m(T),\qquad
+          K=\begin{cases}
+             \C& b=0,\\
+             \{0,1\}& b\ne0 .
+          \end{cases}
+\]
+
+\step{If $b=0$,}{all the readings $b_j$ vanish. The orbit of $x$ is invisible to $\xi$, and this gives a common subspace at one step.}
+
+\step{If $b\ne0$,}{the return times $j+1$ with $b_j\ne0$ are precisely $m,2m,3m,\ldots$ . This is what makes a greatest common divisor appear in Theorem B.}
+
+\Gl{\key{Theorem D.} For every $m\ge1$ there is an example on $c_0$ with $b=1$ and $\tau_m=\ee$. It has no common nontrivial closed subspace at one step. The entire collection of closed subspaces invariant under all words of length $r$ has exactly $2^{\gcd(r,m)}$ members. They are the spaces supported on any selection of residue classes.}
+
+The first part of the proof uses complex analysis. The second uses just linearity and arithmetic of times. The final part proves the count using explicit estimates on sequences.
+
+\proofref{\lean{rigidity}, \lean{sharp}, \lean{all\_spaces}. The count includes the two trivial spaces.}
+
+\pg{PROOF OF C \quad / \quad STEP 1}{From an operator to one scalar}
+
+Choose $C>\tau_m(T)$ with $C>0$. Along an unbounded sequence $q$ we have $\norm{T^{mq}}^{1/q}<C/q$. Taking the $m$th root shows $\rad(T)=0$ by Gelfand's formula. For every $z\in\C$, the root test gives
+\[
+      U(z)=(I-zT)^{-1}=\sum_{j\ge0}z^jT^j,\qquad
+      \Phi(z)=\sum_{j\ge0} b_j z^{j+1}.
+\]
+Both converge uniformly on compact disks. This proves that the scalar response is entire, meaning complex differentiable everywhere.
+
+\step{Test one setting $a$.}{Factor the operator as}
+\[
+ \begin{split}
+   I-z(T+aF)&=(I-zT)(I-R),\\
+   Ry&=za\,\xi(y)U(z)x.
+ \end{split}
+\]
+Since $R^2=a\Phi(z)R$, for $a\Phi(z)\ne1$ the inverse of $I-R$ is
+\[
+             I+\frac{R}{1-a\Phi(z)} .
+\]
+When $a\Phi(z)=1$, the nonzero vector $U(z)x$ is fixed by $R$, so $I-R$ has a kernel. The equality cannot hold at $z=0$.
+
+A bounded operator has spectral radius zero exactly when every nonzero complex number is outside its spectrum. Testing $1/z$ therefore gives
+\[
+       a\in K\quad\Longleftrightarrow\quad
+       a\Phi(z)\ne 1\quad\text{for every }z.
+       \tag{1}
+\]
+\Gl{In particular, $\rad(T+F)=0$ says that the entire function $f=1-\Phi$ never vanishes. We also know $f(0)=1$. These two facts let us take a logarithm.}
+
+\side{This scalar test goes back to earlier work. See \tc, Lemma 2.1 and Theorem 2.3, and \br, equations (6.1)--(6.2).}
+\proofref{\lean{Resolvent}, \lean{ResponseJets}, \lean{Exceptional}, \lean{DelayRadius}.}
+
+\pg{PROOF OF C \quad / \quad STEP 2}{One small power controls a whole disk}
+
+Use the same indices $q$ as on page 7, and set
+\[
+     N=mq,\qquad R^m=\frac{q}{2C},\qquad A=\max(1,\norm T).
+\]
+Then $R\to\infty$ along the chosen indices. For all $|z|\le R$,
+\[
+   \norm{(zT)^N}\le R^{mq}\norm{T^{mq}}
+        \le \left(\frac{q}{2C}\right)^q\left(\frac Cq\right)^q
+        =2^{-q}.
+\]
+Regroup the geometric series in blocks of $N$ terms. For $R\ge1$,
+\[
+ U(z)=(I-(zT)^N)^{-1}\sum_{j=0}^{N-1}(zT)^j,\qquad
+ \norm{U(z)}\le 2N(AR)^N .
+\]
+The factor 2 bounds the inverse by a geometric series with ratio at most $1/2$. So
+\[
+ \max_{|z|\le R}|f(z)|\le 1+2R\norm{\xi}\norm{x}N(AR)^N .
+\]
+As $N=2mCR^m$, the log of the right side is $O(R^m\log R)$. For every $\varepsilon>0$ this gives arbitrarily large radii on which
+\[
+     \log |f(z)|\le \varepsilon R^{m+1}\qquad(|z|\le R).
+     \tag{2}
+\]
+We use the log here when $f$ never vanishes.
+
+\Gl{\key{Why the lower limit is enough.} Choose one disk on which a fixed derivative can be estimated. A larger gap before the next good disk does not spoil that estimate. We never need a growth estimate for all radii.}
+
+The Lean proof bounds a fixed polynomial by one term of an exponential series to obtain (2) with explicit constants.
+
+\proofref{\lean{DiskBounds}, \lean{RateLimit}, \lean{DelayGrowth}, \lean{DelayDisks}.}
+
+\pg{PROOF OF C \quad / \quad STEP 3}{A logarithm with only one term}
+
+Assume $1\in K$. The function $f=1-\Phi$ is entire and never zero. Integrate $f'/f$ from zero to $z$ in the complex plane. This gives an entire $h$ with $h(0)=0$. Differentiating $f\ee^{-h}$ shows it is constant, so $f=\ee^h$ and $\operatorname{Re}h=\log|f|$.
+
+Apply Borel--Carath\'eodory to (2) on the disk of radius $R$. On $|z|\le R/2$ it gives
+\[
+   |h(z)|\le
+    \frac{2|z|}{R-|z|}\,\varepsilon R^{m+1}
+    \le 2\varepsilon R^{m+1}.
+\]
+Cauchy's estimate on the half-size circle yields, for each $k\ge m+1$,
+\[
+  |h^{(k)}(0)|\le k!\,2^{k+1}\varepsilon R^{m+1-k}
+              \le k!\,2^{k+1}\varepsilon
+\]
+when $R\ge1$. Since $\varepsilon$ was arbitrary, all these derivatives vanish. Thus $h$ is a polynomial of degree at most $m$.
+
+\step{Use the delay.}{At zero condition (D) gives}
+\[
+           f(z)=1-bz^m+O(z^{m+1}).
+\]
+The logarithm has the same first possible nonconstant coefficient, since $\log(1+u)=u+O(u^2)$ and $2m\ge m+1$. Hence $h(z)=-bz^m$ identically. Lean gets the same coefficient by differentiating $f'=fh'$.
+
+\Gl{We have proved the forward implication of Theorem C. The converse is immediate from (1), because $\exp(-bz^m)$ can never be zero.}
+
+\proofref{\lean{SlowEntire}, \lean{DelayHigh}, \lean{DelayLog}, \lean{DelayJet}.}
+
+\pg{PROOF OF C \quad / \quad STEP 4}{The constant and the return times}
+
+Comparing the coefficients of $1-\exp(-bz^m)$ gives
+\[
+  b_j=
+  \begin{cases}
+   \displaystyle\frac{(-1)^{k-1}b^k}{k!} & j+1=mk,\quad k\ge1,\\[6pt]
+   0 & m\nmid j+1.
+  \end{cases}
+  \tag{3}
+\]
+In particular, either every reading vanishes or all the indicated multiples occur. Suppose $b\ne0$. At $k=q+1$,
+\[
+  \frac{|b|^{q+1}}{(q+1)!}
+  =|\xi(T^{mq}T^{m-1}x)|
+  \le \norm{\xi}\norm{T^{mq}}\norm{T^{m-1}x}.
+\]
+Taking $q$th roots, multiplying by $q$, and using Stirling's formula gives
+\[
+        \tau_m(T)\ge \ee |b|,\qquad
+        \frac{q}{((q+1)!)^{1/q}}\longrightarrow\ee.
+\]
+The other case $b=0$ satisfies the bound as well.
+
+\step{Which amplitudes work?}{For $b=0$, $\Phi$ vanishes identically, giving $K=\C$. Otherwise $0,1\in K$, and any $a\ne0,1$ has $1-1/a\ne0$. Choose a complex logarithm of this number and an $m$th root solving}
+\[
+                z^m=-\log(1-1/a)/b.
+\]
+Then $a\Phi(z)=1$, ruling out $a$ by (1).
+
+\Gl{\key{Formal route.} Group the Taylor series by remainders modulo $m$. The only surviving part is the response of $T^m$ with input $T^{m-1}x$ at $w=z^m$. It equals $1-\exp(-bw)$. The earlier lower-limit theorem in this collection gives the same bound $\ee |b|\le\tau_m$.}
+
+\proofref{\lean{DelayRotate}, \lean{DelayGroup}, \lean{DelayReduction},\par\hspace{3em}\lean{DelayNormal}, \lean{DelayMoments}, \lean{DelayStability}.}
+
+\pg{PROOF OF A \quad / \quad STEP 1}{When the response goes silent}
+
+Suppose the readings $b_j$ all vanish. Put
+\[
+           M=\clsp\{x,Tx,T^2 x,\ldots\}.
+\]
+This is the closure of the finite linear combinations of the indicated vectors. There are four facts to check.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+ \fill[pale] (-.15,0) rectangle (11.85,2.4);
+ \node[anchor=west,accent] at (.1,2.0) {$\ker\xi$};
+ \draw[accent,thick,rounded corners=5pt,fill=white] (1.45,.31) rectangle (10.4,1.8);
+ \node[ink] at (9.85,1.48){$M$};
+ \node (x) at (2.5,1) {$x$};
+ \node (y) at (4.4,1) {$Tx$};
+ \node (z) at (6.6,1) {$T^2 x$};
+ \node (w) at (8.75,1) {$\cdots$};
+ \foreach \a/\b in {x/y,y/z,z/w}\draw[->,spot,thick] (\a)--node[above]{$T$}(\b);
+ \node (u) at (2.5,-.7){$v$};
+ \draw[->,thick,spot] (u)--node[right,fill=white]{$F$} (x);
+ \node[anchor=west,ink] at (3.4,-.7){\small choose $v$ with $\xi(v)=1$};
+\end{tikzpicture}
+\end{center}
+
+\step{Nonzero.}{$x$ is nonzero and belongs to $M$. In fact $\ran F=\C x$.}
+\step{Invariant.}{$T$ sends each generator to the next one. Linearity handles finite sums and continuity handles their limits.}
+\step{Proper.}{The continuous functional $\xi$ kills every generator. Its kernel is closed and proper, so $M\subseteq\ker \xi\ne X$.}
+\step{Shared.}{Since $F$ vanishes on $M$, every $T+aF$ acts there exactly as $T$ does.}
+
+If $\tau_m=0$, the inequality $\ee|b|\le\tau_m$ forces $b=0$. Formula (3) then kills \emph{all} readings. This proves the claimed forward conclusion for every admissible $F$.
+
+\Gl{A single successful change matters because it gives a zero-free function. Decay bounds the degree of its logarithm. Delay removes all lower terms. Zero lower limit removes the last term.}
+
+\proofref{\lean{DelayCommon}, \lean{one\_step}, \lean{square\_conclusion}.}
+
+\pg{PROOF OF A \quad / \quad STEP 2}{Building a change from a subspace}
+
+Conversely, suppose $M$ is closed, nonzero, proper and invariant under $T$. Choose $0\ne x\in M$. The quotient $X/M$ has a nonzero vector. By Hahn--Banach there is a bounded functional on $X/M$ nonzero at that vector. Compose with the quotient map to obtain a nonzero bounded $\xi$ annihilating $M$.
+
+The operator $Fy=\xi(y)x$ has rank one. Since $T^j x\in M$ for every $j$,
+\[
+           b_j=0,\qquad FT^jF=0\qquad (j\ge0).
+\]
+In particular it fits any required delay. When $\rad(T)=0$, (1) gives $\rad(T+aF)=0$ for every $a$. This direction is the classical construction in \tc, Theorem 2.3. Together with page 11 it proves Theorem A.
+
+\step{Why this covers a larger class.}{If $\tau_m(T)<\infty$ and $k>m$, then $\tau_k(T)=0$. Indeed, along indices $n$ on which the first factor stays bounded,}
+\[
+ n\norm{T^{kn}}^{1/n}\le
+ \underbrace{n\norm{T^{mn}}^{1/n}}_{\text{bounded}}\,
+ \underbrace{\norm{T^{(k-m)n}}^{1/n}}_{\longrightarrow\,0}.
+\]
+The second factor tends to zero by $\rad(T)=0$. Taking the lower limit proves the assertion. There can therefore be at most one finite strictly positive value in the sequence $\tau_1,\tau_2,\ldots$ .
+
+\Gl{\key{A trade-off.} Going to longer blocks weakens the required decay. It also asks for more initial readings to vanish. For square-zero $F$ the change from $\tau_1=0$ to $\tau_2=0$ asks nothing further about $F$.}
+
+\side{In dimension one a rank-one map cannot have square zero. The equivalences remain valid, with both sides false in the square-zero test.}
+
+\proofref{\lean{DelayPair}, \lean{DelayCriterion}, \lean{higher\_powers}.}
+
+\pg{PROOF OF B \quad / \quad THE EASY DIRECTION}{What survives a common factor?}
+
+Let $g\ge2$ divide $m$. By (3), a reading $b_i$ can be nonzero only if $g\mid i+1$. Consider the space
+\[
+    M_g=\{y:\xi(T^{gk+j}y)=0\text{ for all }k\ge0,\ 0\le j<g-1\}.
+\]
+This is closed as an intersection of kernels of bounded functionals. We have $x\in M_g$ by (3), and $M_g\subseteq\ker\xi$ by $k=j=0$. In particular $M_g$ is nontrivial, contains $\ran F$, and is killed by $F$. Shifting $k$ by one shows $T^g M_g\subseteq M_g$.
+
+\step{Run a block of $g$ steps.}{Start with $y\in M_g$. The first $g-1$ readings vanish, so the first $g-1$ states are $Ty,\ldots,T^{g-1}y$. At the last step the result is}
+\[
+        T^g y+a_{g-1}\xi(T^{g-1}y)x\ \in M_g.
+\]
+Only the last setting can affect this output. All the previous ones were arbitrary.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+\node[draw=accent,fill=pale,rounded corners=2pt] (a) at (0,0){$y\in M_3$};
+\node (b) at (3,0){$Ty$};
+\node (c) at (5.8,0){$T^2y$};
+\node[draw=accent,fill=pale,rounded corners=2pt] (d) at (10.3,0){$T^3y+c x\in M_3$};
+\draw[->,thick,ink] (a)--node[above]{$T$}(b);
+\draw[->,thick,ink] (b)--node[above]{$T$}(c);
+\draw[->,thick,spot] (c)--node[above]{$T+a_2 F$}(d);
+\node[text=ink] at (5.35,-.84) {\small Example $g=3$ \qquad $c=a_2\xi(T^2y)$};
+\end{tikzpicture}
+\end{center}
+
+Take $g=m$ when $m\ge2$ to obtain the full-block statement. If $g$ divides both $r$ and $m$, concatenate $r/g$ such blocks. This proves existence whenever $\gcd(r,m)>1$.
+
+If there is a subspace shared by $T$ and $T+F$, their difference $F$ preserves it, so every word of every length does too. What remains is the converse when the two lengths are coprime.
+
+\proofref{\lean{DelayBlocks}, \lean{DelayExistence}, \lean{full\_block}.}
+
+\pg{PROOF OF B \quad / \quad TWO SETTINGS}{Turn feedback on just once}
+
+We first prove a general result about products. Here $T,F$ may be arbitrary bounded operators. Write
+\[
+ W_r(a)y=(T+a_{r-1}F)\cdots(T+a_1F)(T+a_0 F)y .
+\]
+The rightmost factor acts first. The expression is affine in each $a_i$ separately. Since
+\[
+              T+a_i F=(1-a_i)T+a_i(T+F),
+\]
+expansion expresses every output as a linear combination of outputs with all $a_i\in\{0,1\}$. Thus for a linear subspace the binary tests suffice. The coefficients in this linear combination can be complex.
+
+\step{Now take $F=x\otimes\xi$.}{Assume $M$ is preserved by every length-$r$ word. Concatenation gives the same property for every multiple of $r$. Fix $y\in M$. In a run of $k+j+1$ steps turn on feedback only at step $k+1$. Subtract the result of leaving it off throughout.}
+\[
+   T^j(T+F)T^k y-T^{k+j+1}y
+         =T^j F T^k y=\xi(T^k y)\,T^j x.
+\]
+If $r\mid k+j+1$ then both outputs lie in $M$. Whenever the reading is nonzero we can divide to obtain
+\[
+ y\in M,\quad \xi(T^k y)\ne0,\quad r\mid k+j+1
+        \quad\Longrightarrow\quad T^j x\in M.
+        \tag{4}
+\]
+
+\Gl{\key{An example.} For $r=4$ and $k=1$ the first available $j$ is 2. If the second reading is nonzero, every shared four-step subspace containing the input must contain $T^2x$. A second pulse will let us fill in more positions.}
+
+We have not used a spectral assumption in this calculation. Closedness is also unnecessary at this stage.
+
+\proofref{\lean{DelayBinary}, \lean{DelayPulse}.}
+
+\pg{PROOF OF B \quad / \quad TWO PULSES}{Why the greatest common divisor appears}
+
+Assume $m,r\ge1$ and the readings on the feedback vector have exact support
+\[
+       \xi(T^i x)\ne0\quad\Longleftrightarrow\quad m\mid i+1.
+       \tag{P}
+\]
+Put $g=\gcd(r,m)$. For every $y\in M$ with $\xi(T^k y)\ne0$, we claim
+\[
+        g\mid k+j+1\quad\Longrightarrow\quad T^j x\in M.
+        \tag{5}
+\]
+This improves (4) from multiples of $r$ to multiples of $g$.
+
+Choose $a,b'\ge0$ so that
+\[
+  r\mid k+a+1,\qquad m\mid a+b'+1,\qquad r\mid b'+j+1.
+  \tag{6}
+\]
+Indeed, choose a multiple $A$ of $r$ with $A\ge k+1$. Find a multiple $B$ of $r$ congruent to $k+j+1$ modulo $m$. The Chinese remainder theorem allows this precisely because $g\mid k+j+1$. Adding multiples of $rm$ we may arrange $B\ge A+j+1$. Now put $a=A-k-1$ and $b'=B-A-j-1$. Then $a+b'+1=B-(k+j+1)$, as required.
+
+Apply (4) to get $T^a x\in M$. By (P) this vector has nonzero reading at time $b'$. A second application of (4) gives $T^j x\in M$.
+
+\Gl{\key{Check by hand.} Let $r=4,m=6,k=1,j=0$. We want $x$ itself, which (4) cannot force directly since $4\nmid2$. Take $A=4,B=8$. Then $a=2,b'=3$. First obtain $T^2 x$. Its third iterate is $T^5x$ with nonzero reading. The next pulse yields $x$.}
+
+This is the necessity part of an exact test for an individual subspace, which we finish on the next page.
+
+\proofref{\lean{DelayTiming}, \lean{DelayRule}.}
+
+\pg{PROOF OF B \quad / \quad SUFFICIENCY}{A test for each individual space}
+
+\key{Moment criterion.} Assume (P). A linear subspace $M$ survives \emph{every} word of length $r$ if and only if $T^r M\subseteq M$ and (5) holds for every $y\in M$ and every $k,j\ge0$. This result requires no completeness or decay assumptions.
+
+Necessity follows from the all-off word and page 15. To prove sufficiency fix $y\in M$, choose settings $a_0,\dots,a_{r-1}$, and write $u_0=y$ and $u_{n+1}=Tu_n+a_n\xi(u_n)x$. Repeated substitution gives
+\[
+  u_n=T^ny+\sum_{p=0}^{n-1}a_p\,\xi(u_p)T^{n-1-p}x.
+  \tag{7}
+\]
+The empty sum for $n=0$ is zero.
+
+\step{Trace a nonzero reading.}{If $\xi(u_n)\ne0$ there is some $k\le n$ with $\xi(T^k y)\ne0$ and $k\equiv n\bmod m$. Indeed, if $\xi(T^ny)\ne0$ take $k=n$. Otherwise (7) gives some $p<n$ with both $\xi(u_p)\ne0$ and $\xi(T^{n-1-p}x)\ne0$. Thus $m\mid n-p$ by (P). Repeat with $p$. This process ends because indices strictly decrease.}
+
+\step{Use the trace at the end of the block.}{In (7) at $n=r$, the first term belongs to $M$ by hypothesis. For each nonzero summand let $j=r-1-p$. Use the previous paragraph at $p$ to find $k$ with a nonzero reading and $k\equiv p\bmod m$. Then}
+\[
+               k+j+1=k+r-p\equiv0\pmod{g}.
+\]
+Condition (5) puts $T^jx$ in $M$. All summands are therefore in $M$.
+
+\Gl{The test separates ordinary evolution, controlled by $T^r$, from everything that a feedback pulse can add. It applies even to spaces which are not closed.}
+
+\proofref{\lean{moment\_rule}. The formal induction follows the same readings through partial products.}
+
+\pg{PROOF OF B \quad / \quad THE HARD DIRECTION}{What if the two lengths are coprime?}
+
+Suppose there is a nontrivial closed $M$ surviving every length-$r$ word and $\gcd(r,m)=1$. Under Theorem B's hypotheses there are two possibilities. If $b=0$, page 11 already gives a common subspace at one step. If $b\ne0$, (3) gives the support condition (P).
+
+Pick $0\ne y\in M$. Only two cases remain.
+
+\step{Case 1. No reading sees $y$.}{Suppose $\xi(T^k y)=0$ for every $k\ge0$. Then}
+\[
+             V=\clsp\{y,Ty,T^2y,\ldots\}
+\]
+is nonzero, invariant under $T$ and contained in $\ker\xi$. It is proper since $\xi\ne0$, and $F$ kills it. Thus $V$ is shared by $T$ and $T+F$.
+
+\step{Case 2. A reading sees $y$.}{Choose $k$ with $\xi(T^k y)\ne0$. Every integer $k+j+1$ is divisible by $g=1$. Now (5) puts $T^jx$ in $M$ for every $j\ge0$. Hence}
+\[
+             V=\clsp\{x,Tx,T^2 x,\ldots\}\ \subseteq M .
+\]
+This time $V$ contains $\ran F$. It is nonzero and proper because $x\ne0$ and $M$ is closed and proper. It is $T$-invariant and $F$ sends everything into it. Again $V$ is shared by $T$ and $T+F$.
+
+\Gl{\key{What the conclusion means.} We have found a common subspace at one step. It need not be the original $M$. The existence assertion and the criterion for a particular $M$ are different theorems.}
+
+This completes Theorem B. The argument for (P) by itself gives the same greatest-common-divisor criterion without any spectral hypotheses.
+
+\proofref{\lean{lengths\_from\_moments}, \lean{which\_lengths}.}
+
+\pg{EXAMPLES \quad / \quad EXACT NORMS}{An adjustable weighted shift}
+
+We now construct all the examples. On $c_0$ let $e_i$ denote the list with a single 1 at position $i$. Use positive integers $m,p$ and put
+\[
+  h_i=\big(\lfloor i/m\rfloor!\big)^p,\qquad
+  (Ty)_i=\frac{h_i}{h_{i+1}}y_{i+1}.
+  \tag{8}
+\]
+Weights are positive and at most one, so this maps $c_0$ into itself and has norm at most one. A step crossing from $mj$ to $mj-1$ divides by $j^p$. All other steps simply move the value left.
+
+\begin{center}
+\begin{tikzpicture}[x=1.38cm,y=1cm,>=stealth]
+\foreach \x in {0,...,9}{\node[fill=pale,draw=accent,circle,inner sep=3pt] (a\x) at (\x,0){\small$\x$};}
+\foreach \x/\y/\z in {1/0/1,2/1/1,3/2/1,4/3/1,5/4/1,6/5/{1/4},7/6/1,8/7/1,9/8/{1/9}}{
+\draw[->,thick,ink] (a\x)--node[above,spot]{$\scriptstyle\z$}(a\y);}
+\node[ink] at (4.5,-.87){\small The first nine moves for $m=3,\ p=2$};
+\end{tikzpicture}
+\end{center}
+
+Multiplying successive weights cancels every intermediate height. Thus
+\[
+    (T^ny)_i=\frac{h_i}{h_{i+n}}y_{i+n},
+    \qquad
+    \boxed{\norm{T^n}=\frac1{h_n}}.
+    \tag{9}
+\]
+For the upper bound observe that $\lfloor(i+n)/m\rfloor$ is at least $\lfloor i/m\rfloor+\lfloor n/m\rfloor$ and $(a+b)!\ge a!b!$. Hence $h_{i+n}\ge h_i h_n$. For equality take $y=e_n$ and read position zero. The same calculation gives
+\[
+              \xi(T^ny)=y_n/h_n,\qquad \xi(y)=y_0.
+              \tag{10}
+\]
+
+\Gl{Every coordinate is visible to the same measurement, provided one waits the right number of steps. This fact will rule out extra shared subspaces.}
+
+\proofref{\lean{DelayShift}, \lean{DelayPower}. The family is inspired by the weighted shifts of \tc\ and \br.}
+
+\pg{EXAMPLES \quad / \quad STRICT SEPARATION}{Where the lower limit changes}
+
+For the operator in (8) and every integer $k\ge1$ the exact values are
+\[
+ \tau_k(T)=
+    \begin{cases}
+     \infty & kp<m,\\
+     p\,\ee & kp=m,\\
+     0 & kp>m .
+    \end{cases}
+    \tag{11}
+\]
+One quick derivation uses $q=\lfloor kn/m\rfloor$ and Stirling's formula. The logarithm of the $n$th reading for $T^k$ is
+\[
+ \begin{aligned}
+ \log n-\frac pn\log(q!)
+ &=\log n-\frac{pq}n(\log q-1)+o(1)\\
+ &=\left(1-\frac{pk}m\right)\log n
+     +\frac{pk}m\big(1-\log(k/m)\big)+o(1).
+ \end{aligned}
+\]
+Indeed $q/n=k/m+O(1/n)$, so even after multiplication by $\log n$ the rounding error tends to zero. At $kp=m$ the limit of the logarithm is $1+\log p$.
+
+\step{An operator that separates the two tests.}{Take $m=3,p=2$ in (8). Then}
+\[
+        \tau_1(T)=\infty,\qquad \tau_2(T)=0.
+\]
+Let $Fy=y_1 e_0$. This has rank one and $F^2=0$. Since $Te_0=0$ and the reading at position 1 vanishes on $e_0$, every response coefficient for this $F$ is zero. Thus $\rad(T+F)=0$ by (1).
+
+\Gl{The square test applies and the earlier $\tau_1=0$ test cannot. Here $\C e_0$ is already an obvious invariant subspace. The example proves strict separation of hypotheses, without claiming that the subspace itself is hard to find.}
+
+Lean verifies the lower limits directly by factorial inequalities. At equality it compares each term with the preceding multiple of $p$ and uses page 21's equality example at $m=1$. The argument above proves an ordinary limit too.
+
+\proofref{\lean{shift\_rates}, \lean{separation}, \lean{DelayBoundary}.}
+
+\pg{PROOF OF D \quad / \quad THE MODEL}{An example for every delay}
+
+Fix $m\ge1$, set $p=1$ in (8), and use $\xi(y)=y_0$. Define a vector $x$ and feedback $F$ by
+\[
+ x_i=
+ \begin{cases}
+ \displaystyle\frac{(-1)^q}{q+1}&i=mq+m-1,\quad q\ge0,\\[4pt]
+ 0&\text{otherwise},
+ \end{cases}
+ \qquad Fy=y_0x.
+\]
+The vector belongs to $c_0$ and $x_{m-1}=1$. Together with $\xi(e_0)=1$ this gives rank one. Reading successive shifts using (10) gives
+\[
+ b_i=\xi(T^i x)=
+ \begin{cases}
+ \displaystyle\frac{(-1)^q}{(q+1)!}&i=mq+m-1,\\[4pt]
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+In particular $FT^jF=0$ for $j<m-1$ and $FT^{m-1}F=F$.
+
+\begin{center}
+\begin{tikzpicture}[x=.69cm,y=1cm,>=stealth]
+\draw[->,soft,thick] (-.7,0)--(18.9,0);
+\foreach \i in {1,...,18}{\fill[ink] (\i,0) circle (.04);}
+\foreach \i/\val/\h in {3/{1}/1.3,6/{-1/2}/-.65,9/{1/6}/.28,12/{-1/24}/-.15,15/{1/120}/.08,18/{-1/720}/-.06}{
+\draw[spot,line width=2pt] (\i,0)--(\i,\h);
+\ifdim\h pt>0pt
+\node[above,spot] at (\i,\h) {\small$\val$};
+\node[below] at (\i,0){\small$\i$};
+\else
+\node[below,spot] at (\i,\h) {\small$\val$};
+\node[above] at (\i,0){\small$\i$};
+\fi}
+\end{tikzpicture}
+\par{\small\itshape Nonzero readings for $m=3$, labelled by return time $i+1$.\\ Short bars enlarged for visibility.}
+\end{center}
+
+Summing the exponential series gives
+\[
+          \Phi(z)=z^m-\frac{z^{2m}}{2!}+\frac{z^{3m}}{3!}-\cdots
+                 =1-\exp(-z^m).
+\]
+Thus $\rad(T+F)=0$ and exactly $a=0,1$ are allowed. The first allowed measurement equals $1$ in every delay.
+
+\proofref{\lean{DelaySource}, \lean{DelayExample}, \lean{DelaySequence}, \lean{DelayExact}.}
+
+\pg{PROOF OF D \quad / \quad SHARPNESS}{The bound is attained}
+
+For the example on page 20 the exact norm formula (9) reduces to
+\[
+           \norm{T^{mn}}=\frac1{n!}.
+\]
+We can check the bound independently of (11). The positive series for $\ee^n$ contains $n^n/n!$ as one term, so
+\[
+             n\norm{T^{mn}}^{1/n}\le\ee .
+\]
+This suffices for $\rad(T)=0$ and for the use of (1). By page 20, $\rad(T+F)=0$ and $b=1$. The lower bound from Theorem C is therefore also $\ee$, and
+\[
+             \boxed{\tau_m(T)=\ee=\ee|b|}.
+\]
+
+Any proposed larger universal constant in front of $|b|$ fails already on these examples. No finite-dimensional example could do this. In finite dimension spectral radius zero makes $T$ nilpotent, so $\tau_m=0$.
+
+\step{The two invariant-subspace questions.}{For this $T$ the vector $e_0$ is killed and $Te_1\ne0$. Thus $\ker T$ is closed, nonzero and proper. What will fail is the existence of a nontrivial \emph{shared} subspace for $T$ and $T+F$.}
+
+\step{Why it is enough to reason about coordinates.}{In $c_0$ any list is the uniform limit of its truncations. If a closed linear subspace contains all $e_i$ at positions where a given list is nonzero, it must contain that list. We will force those coordinate vectors one at a time.}
+
+\Gl{An observation of a single nonzero coordinate has a strong consequence. It forces the subspace to contain \emph{all} coordinate vectors in the same residue class. Pages 22--23 prove this step.}
+
+\proofref{\lean{DelayExact}, \lean{DelayKernel}, \lean{DelayTruncate}.}
+
+\pg{PROOF OF D \quad / \quad COORDINATES}{From one reading to a whole family}
+
+Fix the block length $r\ge1$, let $g=\gcd(r,m)$, and suppose $M$ is closed and preserved by all length-$r$ words. If $y\in M$ and $y_k\ne0$, equation (10) gives $\xi(T^k y)\ne0$.
+
+Choose $t$ with $0\le t<m$ and $t\equiv k\pmod g$. For every $s\ge0$ put
+\[
+              v_s=T^{ms+m-1-t}x.
+\]
+We have $k+(ms+m-1-t)+1=m(s+1)+k-t$, a multiple of $g$. Equation (5) therefore places every $v_s$ in $M$.
+
+\step{Where can $v_s$ be nonzero?}{The vector $x$ is supported at positions $m-1\bmod m$. The power in the display shifts those positions to $t\bmod m$. At every surviving position $i=m\ell+t$, formula (9) gives}
+\[
+  (v_s)_{m\ell+t}
+    =\frac{\ell!}{(\ell+s)!}\,\frac{(-1)^{\ell+s}}{\ell+s+1},
+   \qquad
+   A_s(\ell):=|(v_s)_{m\ell+t}|=\frac{\ell!}{(\ell+s+1)!}.
+\]
+At successive positions within this class, the ratio simplifies to
+\[
+           \frac{A_s(\ell+1)}{A_s(\ell)}
+                =\frac{\ell+1}{\ell+s+2}\le1.
+\]
+For fixed $\ell$ this ratio tends to zero as $s$ grows.
+
+\Gl{\key{What to do with this ratio.} Remove all earlier positions. Divide the resulting list by the value at position $m\ell+t$. Every later value then has size at most $(\ell+1)/(\ell+s+2)$. The list approaches a single coordinate vector.}
+
+The remaining issue is permission to remove the earlier positions while staying in $M$. Induction supplies it.
+
+\proofref{\lean{DelayDetected}, \lean{DelayRatio}.}
+
+\pg{PROOF OF D \quad / \quad A LIMIT}{Isolating a single coordinate}
+
+We prove $e_{m\ell+t}\in M$ for each $\ell=0,1,\ldots$ in order. Fix $\ell$ and suppose the assertion already holds at earlier positions of this residue class. Call the target index $i=m\ell+t$.
+
+From $v_s$ subtract its coordinates strictly before $i$. They are linear combinations of earlier coordinate vectors already in $M$. When $\ell=0$ there is nothing to subtract. Divide the result by $(v_s)_i\ne0$, keeping the complex sign. This gives
+\[
+ w_s=\frac{1}{(v_s)_i}\left(v_s-\sum_{h<\ell}(v_s)_{mh+t}\,e_{mh+t}\right)\in M.
+\]
+All earlier coordinates now vanish and the target coordinate is exactly 1. Every later coordinate is at most the next ratio in absolute value, since $A_s$ is decreasing. Thus
+\[
+    \norm{w_s-e_i}_\infty\le\frac{\ell+1}{\ell+s+2}\longrightarrow0.
+\]
+Closedness yields $e_i\in M$ and completes the induction.
+
+\begin{center}
+\begin{tikzpicture}[x=1.5cm,y=1cm]
+\foreach \x/\v in {0/0,1/0,2/1,3/-.428571,4/.214286,5/-.119048,6/.071429}{
+\draw[soft] (\x,0)--(\x,1.35);
+\draw[accent,ultra thick] (\x,0)--(\x,\v);
+\fill[accent] (\x,\v) circle (.048);
+\node[below] at (\x,-.55){\small$\x$};}
+\draw[ink,thin] (-.45,0)--(6.45,0);
+\node[spot,above] at (2,1.04){\small target};
+\node[below,ink] at (3,-1.05){\small Within one class, $\ell=2,\ s=3$. The next magnitude is $3/7$.};
+\end{tikzpicture}
+\end{center}
+
+As $t$ runs over residues congruent to $k$ modulo $g$, the positions $m\ell+t$ are precisely the nonnegative indices in the class of $k$ modulo $g$. We have isolated every coordinate vector in that class.
+
+\proofref{\lean{DelayIsolate}, \lean{DelayCoordinates}.}
+
+\pg{PROOF OF D \quad / \quad COUNTING}{There are no other shared spaces}
+
+For a subset $S\subseteq\{0,\ldots,g-1\}$ let
+\[
+      E_S=\{y\in c_0:y_i\ne0\ \Longrightarrow\ i\bmod g\in S\}.
+\]
+It is a closed subspace, as it is specified by zero conditions on individual coordinates.
+
+\step{Every $E_S$ works.}{Each move of $T$ reduces the position by one. The only position triggering feedback is zero, and each feedback position is $-1\bmod m$, hence $-1\bmod g$. Therefore a step $T+aF$ takes $E_S$ into $E_{S-1}$, subtracting one from all residues modulo $g$. After $r$ steps we are back in $E_S$ because $g\mid r$.}
+
+\step{Conversely, take a closed $M$ surviving every length-$r$ word.}{Let $S$ contain exactly the residues that occur at a nonzero coordinate of some element of $M$. Then $M\subseteq E_S$. By pages 22--23 every coordinate vector in $E_S$ belongs to $M$. Finite truncation followed by closure gives $E_S\subseteq M$.}
+
+Different $S$ give different spaces, as witnessed by coordinate vectors. Thus there are $2^g$ spaces in total, $2^g-2$ of them nontrivial. Taking $r=1$ proves there is no nontrivial closed invariant subspace shared by $T$ and $T+F$.
+
+\begin{center}
+\begin{tikzpicture}[x=.9cm,y=.72cm]
+\foreach \x in {0,...,11}{\node[ink] at (\x,1) {\small$\x$};}
+\foreach \x in {0,2,4,6,8,10}{\fill[accent] (\x,0) circle (.18);}
+\foreach \x in {1,3,5,7,9,11}{\draw[spot,thick] (\x,0) circle (.18);}
+\foreach \x in {0,...,11}{\fill[accent] (\x,-1) circle (.18);}
+\node[anchor=west,ink] at (11.7,0){\small $r=4$};
+\node[anchor=west,ink] at (11.7,-1){\small $r=5$};
+\end{tikzpicture}
+\par{\small\itshape For $m=6$, a value at position zero forces every filled position.}
+\end{center}
+
+The parity observation on the first page proved existence by inspection. The argument here rules out every other possibility, including spaces defined by coupled conditions on the coordinates.
+
+\proofref{\lean{DelayClassify}, \lean{DelayCount}, \lean{all\_spaces}.}
+
+\pg{DISCUSSION \quad / \quad WHAT TO TRY NEXT}{What the test decides}
+
+The arithmetic can be used without the analytic argument whenever the nonzero readings are already known. Given a pair $T,F=x\otimes\xi$ with the exact return pattern (P), first check whether $x$ is cyclic and whether the readings distinguish every nonzero input.
+
+\step{If $x$ is not cyclic,}{the closed linear span of its iterates is proper and contains $\ran F$. It is a nontrivial common invariant subspace.}
+
+\step{If some nonzero input has only zero readings,}{its own closed orbit span is proper and killed by $F$. This also works for every block length.}
+
+\step{If neither occurs,}{any nonzero common invariant subspace would contain a vector $y$ with $\xi(T^k y)\ne0$ for some $k$. Applying $FT^k$ puts $x$ into it, so cyclicity forces the whole space. Theorem B's arithmetic test now decides each block length.}
+
+\Gl{\key{A quick exercise.} Suppose the return times are $12,24,36,\ldots$, the input is cyclic and every nonzero state is detected. Which of the lengths $5,8,15$ admits a common nontrivial closed invariant subspace?}
+
+The gcds are $1,4,3$, respectively. The last two lengths work. For a general pair these gcds decide existence only. The exact count $2^g$ was proved for the specific $c_0$ examples on page 20.
+
+\step{Where the argument stops.}{A subspace invariant under every two-step product is in particular invariant under $T^2$. There is no step here turning that fact alone into invariance under $T$. Our examples have an obvious invariant subspace for $T$ itself. They cannot answer Tcaciuc's Question 2 negatively.}
+
+The unrestricted Question 2 does not impose (D) for any $m>1$, or guarantee a usable bound on $\tau_m(T)$. Its resolution is outside this note.
+
+\pg{SOURCES \quad / \quad WHAT WAS USED}{Attribution and scope}
+
+\key{Adi Tcaciuc.} \emph{On quasinilpotent operators and the invariant subspace problem}, J. Math. Anal. Appl. 477 (2019), 187--195. See \src{https://arxiv.org/abs/1805.03277v2}{arXiv 1805.03277v2}, Lemma 2.1, Theorem 2.3, Proposition 2.4, the weighted shift in section 2 and the questions on p. 10. The scalar resolvent idea, the construction from an invariant subspace and an example with two admissible settings precede this work.
+
+\key{J. Bra\v{c}i\v{c}, R. Drnov\v{s}ek, M. Kandi\'c, V. M\"uller and A. Peperko.} \emph{Bounded spectral radii of rank-one perturbations and invariant subspaces}, \src{https://arxiv.org/abs/2612.04103v2}{arXiv 2612.04103v2}. See section 6, particularly Example 6.2, Theorem 6.3 and Example 6.4. Theorem 6.3 uses the upper limit for $m=1$. The shifts there and in Tcaciuc use the forward direction. Here we use a backward shift on $c_0$, and we repeat the weights in blocks.
+
+\key{The lower-limit argument.} An earlier note in this collection, \emph{A lower-limit criterion for rank-one perturbations}, derives a sharper $m=1$ statement for values with finite preimages. Twenty Lean files from that project are reused here, including the scalar test, the selected-index estimates and the order-one sharp bound.
+
+\key{A classical analogy.} The gcd phenomenon for powers of a finite irreducible Boolean matrix is classical. See R. A. Brualdi and H. J. Ryser, \emph{Combinatorial Matrix Theory} (1991), as recorded in S. Sergeev, \src{https://arxiv.org/abs/0903.3960v6}{Proposition 3.2}. We use a two-pulse argument for linear subspaces and a separate approximation proof on $c_0$. A graph of allowed positions alone would leave open the possibility of subspaces defined by linear relations.
+
+\Gl{\key{Contribution here.} This note develops the delayed lower-limit criterion, the exact rule for products and the examples with a complete count. These descriptions concern the content of this project. They make no claim to historical priority.}
+
+\side{OpenAI Codex prepared the arguments, code, experiments and exposition for an independent study. This is not an announcement by the cited authors. No independent human peer review is claimed.}
+
+\pg{VERIFICATION \quad / \quad READER'S GUIDE}{What the check establishes}
+
+Start with \lean{Questions.lean}. It imports only Mathlib. Check the exponents in $\tau_m$, the definition of rank one, the direction of the products, and the quantifiers over subspaces and settings. Then see \lean{Proof.lean}. Its 15 conclusions connect these statements to the proof modules.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.285\linewidth}p{.655\linewidth}@{}}
+\toprule
+Topic & Named conclusions in namespace \lean{Proof} \\
+\midrule
+Response and rates & \lean{rigidity}, \lean{higher\_powers}\\[4pt]
+One-step criterion & \lean{one\_step}, \lean{one\_test}, \lean{square\_test}, \lean{square\_conclusion}\\[4pt]
+All products & \lean{full\_block}, \lean{which\_lengths}, \lean{binary\_test}\\[4pt]
+Moments alone & \lean{moment\_rule}, \lean{lengths\_from\_moments}\\[4pt]
+Explicit shifts & \lean{shift\_rates}, \lean{separation}, \lean{sharp}, \lean{all\_spaces}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{Build and replay.}{Lean 4.34.1 built 63 project modules. Lean's replay tool checked each on its imported dependencies. The final statements print only propositional extensionality, classical choice and the quotient soundness axiom.}
+
+\step{Separate kernel.}{The named exports, together with the dependencies they use, passed Nanoda. It checked 51,834 declarations. The project includes build records, file hashes, a dependency manifest and reproduction commands.}
+
+\step{A deliberately false alteration.}{In the product criterion we changed $1<\gcd(r,m)$ to $0<\gcd(r,m)$, leaving the proof fixed. This would predict a nontrivial shared subspace even at $r=1$ in the examples. Lean rejected the modified statement. Nanoda rejected the corresponding edit to the export.}
+
+\Gl{The machine checks the formal statements. The diagrams, prose, worked exercise and optional interactive experiment are teaching aids. Checking the match between the mathematical question and its formal wording remains a human responsibility.}
+\end{document}

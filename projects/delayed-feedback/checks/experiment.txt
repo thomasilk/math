@@ -1,0 +1,18 @@
+36864 timing tests, 28063 possible, 8801 obstructed
+8080 signed tail entries agree with exact factorial ratios, largest relative difference 5.961961215909932e-16
+All 144 delay and block choices passed, including 1080 position masks
+1250 ok
+390 ok
+320 ok
+350 ok
+380 ok
+381 ok
+475 ok
+555 ok
+585 ok
+586 ok
+778 ok
+820 ok
+821 ok
+940 ok
+941 ok

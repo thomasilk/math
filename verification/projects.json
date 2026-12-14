@@ -1,4 +1,33 @@
 {
+  "delayed-feedback": {
+    "entry": "Proof",
+    "targets": [
+      "Proof.binary_test",
+      "Proof.moment_rule",
+      "Proof.lengths_from_moments",
+      "Proof.higher_powers",
+      "Proof.rigidity",
+      "Proof.one_step",
+      "Proof.one_test",
+      "Proof.square_test",
+      "Proof.square_conclusion",
+      "Proof.full_block",
+      "Proof.which_lengths",
+      "Proof.shift_rates",
+      "Proof.separation",
+      "Proof.sharp",
+      "Proof.all_spaces"
+    ],
+    "replay": [
+      "MathLab",
+      "Proof",
+      "Questions"
+    ],
+    "modules": 63,
+    "manifest": "e082bc4967c6344f727998c1e6553f2142f3968afed46e204607cd020bc01ad3",
+    "declarations": 51834,
+    "check": "checks/nanoda.txt"
+  },
   "lower-limit": {
     "entry": "Proof",
     "targets": [

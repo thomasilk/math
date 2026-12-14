@@ -6,6 +6,16 @@ Each heading links to a runnable project. The [statement index](verification/sta
 
 ## Operators and small changes
 
+### [Delayed feedback](projects/delayed-feedback/)
+
+Suppose a rank-one change $Fy=\xi(y)x$ has $F^2=0$ and $T+F$ is quasinilpotent. If $\liminf_n n\lVert T^{2n}\rVert^{1/n}=0$, one nonzero proper closed subspace works for $T$ and every $T+aF$. The [explicit separation](projects/delayed-feedback/MathLab/DelayWitness.lean) has infinite lower limit for the original sequence with $T^n$. This answers [Tcaciuc’s Question 2](https://arxiv.org/pdf/1805.03277v2#page=10) under additional assumptions.
+
+For positive integers $m$, assume instead $FT^jF=0$ whenever $0\le j<m-1$ and $\tau_m=\liminf_n n\lVert T^{mn}\rVert^{1/n}<\infty$. Retain the rank and quasinilpotence hypotheses. The response is $1-\exp(-bz^m)$ with $b=\xi(T^{m-1}x)$ and $e|b|\le \tau_m$. If the two operators have no common nontrivial closed invariant subspace, a nontrivial closed one survives **all** products of $r\ge1$ maps $T+a_iF$ exactly when $\gcd(r,m)>1$.
+
+For every $m$, the bound is attained by a shift on $c_0$ with exactly $2^{\gcd(r,m)}$ shared closed spaces for length $r$, including zero and the whole space. The shift alone has an invariant subspace. This distinction matters for the unrestricted question.
+
+[Illustrated proof](projects/delayed-feedback/Delayed-feedback.pdf) · [Try four and five ticks](projects/delayed-feedback/experiment/Delay.html) · [Definitions](projects/delayed-feedback/Questions.lean) · [Fifteen conclusions](projects/delayed-feedback/Proof.lean)
+
 ### [A lower-limit criterion](projects/lower-limit/)
 
 Apply an operator $T$ repeatedly and record $b_n=n\lVert T^n\rVert^{1/n}$. What happens if the readings occasionally dip very low, even as the peaks grow without bound?
