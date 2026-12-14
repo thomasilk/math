@@ -11,6 +11,7 @@ For instance, compare [the counterexample and the statement it refutes](rank-one
 | [lower-limit](lower-limit.md) | 4 | [Sources](../../projects/lower-limit/) |
 | [rank-one](rank-one.md) | 2 | [Sources](../../projects/rank-one/) |
 | [few-translates](few-translates.md) | 7 | [Sources](../../projects/few-translates/) |
+| [sharp-translates](sharp-translates.md) | 22 | [Sources](../../projects/sharp-translates/) |
 | [common-multiples](common-multiples.md) | 8 | [Sources](../../projects/common-multiples/) |
 | [cosine-window](cosine-window.md) | 6 | [Sources](../../projects/cosine-window/) |
 | [fourth-powers](fourth-powers.md) | 5 | [Sources](../../projects/fourth-powers/) |

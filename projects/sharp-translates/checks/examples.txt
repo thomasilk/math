@@ -1,0 +1,26 @@
+1899 actions on two blocks. 89653 overlaps. 40960 unions.
+49398 exact finite comparisons. 3942 strict improvements of the effective rank.
+350 two-block cyclic models. 3285 coverage comparisons.
+1,000 rational budgets. 19,500 exact entries checked.
+h=1       t=  1 normalized minimum=0.500000000
+h=3/2     t=  1 normalized minimum=0.750000000
+h=8/5     t=  2 normalized minimum=0.782222222
+h=9/5     t=  5 normalized minimum=0.831930000
+h=19/10   t= 12 normalized minimum=0.849839565
+h=199/100 t=132 normalized minimum=0.863299423
+D=15 n=6 a=5/6 c=2/3 m=3/4 p=2/5 r=2/3 old=16/27
+t=1 lower=4 exact=4
+t=2 lower=32/5 exact=7
+t=3 lower=196/25 exact=9
+t=4 lower=1088/125 exact=10
+t=5 lower=5764/625 exact=10
+b   common bound   exact loss  twice the budget   b^4 times double loss
+  2          n/a     0.702895         0.700937     11.21498
+  3          n/a     0.232160         0.208680     16.90306
+  5          n/a    0.0473156        0.0302227     18.88916
+ 10      0.00875   0.00682699       0.00192240     19.22402
+ 20    0.0021875   0.00136630      0.000120299     19.24784
+ 50      0.00035  0.000202996    0.00000307998     19.24986
+100    0.0000875 0.0000501874       1.92500e-7     19.24997
+1000      8.75e-7   5.00019e-7      1.92500e-11     19.25000
+10000      8.75e-9   5.00000e-9      1.92500e-15     19.25000

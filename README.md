@@ -33,7 +33,7 @@ This is a special case of a problem studied by [Andrew Frohmader](https://arxiv.
 | --- | --- |
 | [Can a few unusually small powers control every rank-one change?](projects/lower-limit/) | A lower limit suffices in a criterion for operators. This covers an oscillating case singled out by Bračič and coauthors. |
 | [How much can two calculations have in common?](projects/overlap/) | The calculations starting with the real logarithms of 6 and 2, and of 15 and 5, share precisely the numbers algebraic over $\mathbb Q(\log 3)$ after algebraic closure. The argument uses OpenAI’s discrepancy theorem. |
-| [How many moved copies fill a space?](projects/few-translates/) | A quantitative selection bound with two optimal constants for an abstract class of finite-dimensional problems inspired by the shorter Riemann proof. |
+| [How much can five buttons light?](projects/sharp-translates/) | Exact bounds for choosing moved copies of a subspace, even when some inputs are forbidden. [Try the button puzzle](projects/sharp-translates/experiment/Reach.html) or compare the [earlier estimate](projects/few-translates/). |
 | [Can a statement about zeta zeros be written with whole numbers?](projects/common-multiples/) | An inequality for least common multiples, starting at 4, is equivalent to the Riemann hypothesis. The proof here proves the equivalence. |
 
 The [full guide to the results](RESULTS.md) includes the hypotheses, scope of verification, earlier work and links to the statements. Each directory under [projects](projects/) is a separate Lake project. Its README gives the route through the proof. Download the HTML experiments and open them locally to use them.

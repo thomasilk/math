@@ -32,6 +32,22 @@ This verifies a negative answer to [Tcaciuc’s Question 1](https://arxiv.org/pd
 
 ## Dimensions, arithmetic and test functions
 
+### [The exact cost of choosing moved copies](projects/sharp-translates/)
+
+Imagine a button for each number from one to five. A button lights the pairs containing its number. Two presses light seven pairs. What if the lamps are independent directions in a vector space, and the moves can rotate those directions into each other?
+
+A finite group acts by unitary maps preserving a target of dimension $D$. Under [three bounds](projects/sharp-translates/Questions.lean#L43) on strength, unavailable inputs and mean squared overlap, let $p=n/D$ be the input ratio. Write $r$ for the [smaller positive root](projects/sharp-translates/Questions.lean#L29) of $r(1-r)(m-a^2)=(c-ar)^2$ and $z=\max(r,cp)$. With at most $t$ moves the exact worst fraction guaranteed is
+
+$$
+z\left[1-\left(1-\frac{cp}{z}\right)^t\right].
+$$
+
+For every larger proposed guarantee, [finite cyclic examples](projects/sharp-translates/Questions.lean#L66) defeat it at exactly the same ratio. When we charge per input dimension and allow the ratio to vary, a [finite test](projects/sharp-translates/Questions.lean#L189) handles budgets where the last whole move matters.
+
+Keeping the two original error estimates separate in the selection problem below gives a further result. At budget $2D\log(1+2b^2)$ and $b\ge2$, at most a fraction $77/(4b^4)$ need be missed. The coefficient is asymptotically best under the three bounds. Sharpness in this abstract class leaves open what is possible in the particular arithmetic spaces that motivated it.
+
+[Illustrated proof](projects/sharp-translates/What-a-translate-can-reach.pdf) · [Formal conclusions](projects/sharp-translates/Proof.lean) · [Offline experiment](projects/sharp-translates/experiment/Reach.html) · [Exact sample calculations](projects/sharp-translates/experiments.py)
+
 ### [How many moved copies fill a space?](projects/few-translates/)
 
 Imagine using several imperfect views to recover the directions of a space of dimension $D$. A near-isometry estimate prevents the loss of too many directions. An average overlap estimate prevents the different views from repeatedly finding only the same ones. Both tolerances are $1/(8b^2)$, with $b\ge 2$. At most a fraction $b^{-8}$ of the source dimensions may be forbidden.

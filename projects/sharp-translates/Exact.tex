@@ -1,0 +1,737 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=27mm,bottom=26mm,left=26mm,right=26mm,headheight=24pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{fancyhdr,lastpage}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\definecolor{soft}{HTML}{9DBEB7}
+\definecolor{warm}{HTML}{F9EADF}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={What a translate can reach},
+pdfsubject={Exact worst-case coverage in a finite unitary selection problem},
+pdfauthor={OpenAI Codex, study note},bookmarksopen=true]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{accent}\footnotesize WHAT A TRANSLATE CAN REACH}
+\fancyhead[R]{\sffamily\color{ink}\footnotesize FINITE GEOMETRY\quad /\quad 14 DEC 2026}
+\fancyfoot[L]{\sffamily\color{ink}\footnotesize Study note\quad /\quad Lean 4.34.1\quad /\quad Mathlib d13f23b7}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\footnotesize \thepage\quad/\quad\pageref*{LastPage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.085}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\pg}[2]{\newpage\pdfbookmark[1]{#2}{pg\thepage}\kicker{#1}\titleof{#2}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\rhrepo}{https://github.com/leanprover-community/riemann-hypothesis/blob/6286ac8609d92973a2d35a9afb83bdc22e6fbe86/src}
+\newcommand{\go}[2]{\src{\rhrepo/#1}{#2}}
+\newcommand{\smref}[2]{\go{New/Spanning/SecondMoment/#1}{#2}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\hs}[1]{\norm{#1}_{\rm HS}}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\mc}[1]{\mathcal{#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\gloss}[1]{\par\smallskip\begingroup\setlength\fboxsep{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\begin{document}
+\pdfbookmark[1]{What a translate can reach}{intro}
+\kicker{A COUNTING PUZZLE \quad / \quad START HERE}
+\titleof{What a translate can reach}
+{\large\itshape Exact guarantees for choosing a few moved copies}
+
+Write down the ten pairs of the numbers 1 to 5. A button marked 1 lights up every pair containing 1. Button 2 does the same for 2. How many different pairs can you light with two buttons?
+
+\begin{center}
+\begin{tikzpicture}[x=1.35cm,y=1cm]
+\foreach \x/\lab in {0/12,1/13,2/14,3/15,4/23,5/24,6/25,7/34,8/35,9/45}{
+  \draw[ink!40,rounded corners=3pt] (\x-.405,-.47) rectangle (\x+.405,.47);
+  \node[ink] at (\x,0) {\large $\lab$};}
+\foreach \x/\lab in {0/12,1/13,2/14,3/15}{
+  \fill[accent,rounded corners=3pt] (\x-.405,-.47) rectangle (\x+.405,.47);
+  \node[white] at (\x,0) {\large $\lab$};}
+\foreach \x/\lab in {4/23,5/24,6/25}{
+  \fill[spot,rounded corners=3pt] (\x-.405,-.47) rectangle (\x+.405,.47);
+  \node[white] at (\x,0) {\large $\lab$};}
+\node[accent,font=\small\sffamily] at (1.5,-.88) {4 from button 1};
+\node[spot,font=\small\sffamily] at (5,-.88) {3 more from 2};
+\node[ink,font=\small\sffamily] at (8,-.88) {3 unlit};
+\end{tikzpicture}
+\end{center}
+
+The answer is \key{seven}. Each button lights four pairs. Any two buttons share exactly one pair. Repeating a button cannot help.
+
+Now give each light its own independent direction in space. One press gives you a four-dimensional subspace. Pressing two buttons gives you seven independent directions. You have just solved a small problem about the dimension of a sum of subspaces.
+
+\gloss{\key{What if the directions are mixed together?} Imagine that you know only the total strength of a measurement, how much the moved copies overlap on average, and how much of the input you are allowed to use. How many directions can you guarantee?}
+
+This note gives the exact answer when only those bounds and the ratio of dimensions are specified. The examples that approach the limit use the very same button game, with more labels and two kinds of lights. The proof that every system does at least this well also covers rotations that mix the coordinates.
+
+\step{Reading routes.}{Pages 2--6 state the results and explain the meaning of the quantities. Pages 7--16 prove them. Pages 17--19 apply them to estimates used in work by Levent Alpöge, Claude and collaborators. Pages 20--21 turn the small-budget test into a finite calculation. The final pages map the statements to Lean and credit the sources.}
+
+{\small\itshape Developed with OpenAI Codex. The results are presented for review without a claim of historical priority.}
+
+\pg{MOTIVATION \quad / \quad THE HIDDEN MEASUREMENT}{A sixth input and five extra lights}
+Equip each button with six input wires. Four go to the pairs on page 1. The fifth lights a private lamp marked with that button's number. The sixth goes nowhere. The fifteen output directions are the ten pairs and the five private lamps.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.75cm]
+\foreach \i/\label in {0/12,1/13,2/14,3/15,4/1}{
+  \ifnum\i<4 \def\cc{accent}\else\def\cc{spot}\fi
+  \fill[\cc] (0,-\i) circle (.115);
+  \draw[\cc,thick,->] (.17,-\i)--(3.55,-\i);
+  \draw[thick,\cc,rounded corners=2pt] (3.77,-\i-.4) rectangle (4.72,-\i+.4);
+  \node[\cc] at (4.245,-\i) {$\label$};}
+\fill[ink!55] (0,-5) circle (.115);
+\draw[ink!50,dashed,thick] (.17,-5)--(2.73,-5);
+\node[ink!75] at (2.91,-5) {$\times$};
+\draw[accent,thick] (5.05,.34) -- (5.3,.34)--(5.3,-3.34)--(5.05,-3.34);
+\node[anchor=west,align=left,text width=6.9cm,accent] at (5.62,-1.47) {These four outputs can be used. The four wires see distinct pairs.};
+\node[anchor=west,text width=6.9cm,spot] at (5.62,-4) {The fifth wire is forbidden.};
+\node[anchor=west,text width=6.9cm,ink] at (5.62,-5) {The sixth wire is disconnected.};
+\end{tikzpicture}
+\end{center}
+
+The overlap measurement was taken with the fifth wire still connected. But only wires 1 through 4 and 6 are available to us. No selection can recover a private lamp. At most ten directions can ever be reached.
+
+\step{The extra clue.}{The fifth wire contributes to the measured overlap. If we charge that entire overlap to the four useful wires, they appear more repetitive than they can actually be. Keeping track of what happened before and after the restriction recovers information.}
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Number of buttons & 0 & 1 & 2 & 3 & 4 & 5\\
+\midrule
+This example & 0 & 4 & 7 & 9 & 10 & 10\\
+Universal bound & 0 & 4 & 6.40 & 7.84 & 8.70 & 9.22\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The lower row uses only the summary measurements, with decimals rounded for display. Dimensions are integers. Thus the bound of $6.40$ already forces seven directions. At three presses, the summary gives eight after rounding up. Knowing this particular wiring gives nine.
+
+\step{One caveat.}{The exact guarantee is a fraction valid across all sizes with the same input-to-output ratio. A particular small system can do better.}
+
+
+\pg{STATEMENT \quad / \quad THE INFORMATION WE KEEP}{What the measurements say}
+
+Let $S,E$ be finite-dimensional complex inner product spaces. Write $n>0$ for the dimension of $S$. An orthogonal projection $P$ on $E$ specifies our target, its range, of dimension $D>0$. A finite group $G$ moves $E$ by unitary maps $\rho_g$ that commute with $P$. Thus moving then projecting has the same effect as projecting then moving.
+
+A linear map $B:S\to E$ describes one copy. Only a fixed subspace $R$ of the input is allowed. A set of moves $J\subset G$ reaches the space
+\[
+ V_J=\sum_{g\in J}P\rho_g B(R),\qquad
+ \text{coverage}=\frac{\dim V_J}{D},\qquad p=\frac nD .
+\]
+For a matrix $C$, the squared Hilbert--Schmidt norm $\hs{C}^2$ is the sum of the squared absolute values of its entries in orthonormal bases. Equivalently, it is the sum of the squared lengths of the outputs of an orthonormal input basis. Write $\Pi_U$ for orthogonal projection onto $U$.
+
+\step{Assume three bounds.}{Take real $0<c\le a\le1$ and $m\ge a^2$. The group average below gives every element equal weight.}
+\begin{align}
+  \hs{PB\Pi_U}^2 &\ge \dim U-(1-a)n
+      && \text{for every }U\subseteq S, \label{eq:mass}\\
+  n-\dim R &\le (a-c)n, \label{eq:cost}\\
+  D\,\EE_{g\in G}\hs{B^*\rho_g B}^2 &\le m n^2 . \label{eq:energy}
+\end{align}
+
+In \eqref{eq:mass}, $U$ runs over linear subspaces. Even if we choose the weakest directions, at most $(1-a)n$ units of strength can be missing. Bound \eqref{eq:cost} allows at most $(a-c)n$ forbidden inputs. In \eqref{eq:energy} each entry measures the inner product of one column of $B$ with a moved column. The full map contributes, including directions lost on projection or restriction.
+
+\gloss{\key{What is known?} The bounds can have slack. They require no pointwise upper bound on the singular values of $B$ and no independence between its moved copies. They force $ap\le1$, as we will see on page 7.}
+
+\pg{RESULT 1 \quad / \quad A FIXED NUMBER OF MOVES}{How many directions can we reach?}
+
+First compute two numbers from the three bounds. Write $v=m-a^2$ and set
+\[
+  r=\frac{2c^2}{v+2ac+\sqrt{v(v+4c(a-c))}},\qquad
+  z=\max\{r,cp\}.
+\]
+The number $r$ is the smallest positive root of
+\[
+             r(1-r)v=(c-ar)^2.
+\]
+To see this, multiply out, solve the quadratic and rationalize the smaller root. When $v=0$ the root is $c/a$. When $v>0$ we have $0<r<c/a$. If $a=c$ the other root is then $1$ and the smaller one is $c^2/m$.
+
+\gloss{\key{Fixed-count theorem.} For any integer $t\ge0$, at most $t$ distinct moves suffice for coverage at least
+\[
+              \boxed{\quad z\bigl[1-(1-cp/z)^t\bigr].\quad}
+\]
+For each rational $p>0$ with $ap\le1$, every larger guarantee fails in some finite example with exactly this ratio, even for cyclic groups.}
+
+At $t=0$ the expression is zero, including when $cp=z$. At $t=1$ it is $cp$, the part contributed by just one copy. When $cp\ge r$ there need be no gain from more moves. In the other case, the formula is what we would get if each move independently reached a fraction $cp/r$ of a region of size $rD$. Independence is a useful way to remember the formula.
+
+\step{The fifteen lights.}{Here $D=15$, $n=6$, $p=2/5$, $a=5/6$ and $c=2/3$. The five moves are cyclic shifts of the labels. Two copies of the full map share five lights if the shifts agree and one otherwise. Thus the average squared overlap is $(5+4)/5=9/5$, giving $m=15(9/5)/36=3/4$.}
+
+The formula gives $r=2/3$ and $cp=4/15$. In dimensions the guarantee is $10[1-(3/5)^t]$, the second row on page 2. Using only $c^2/m=16/27$ in place of $r$ would give fewer than nine effective directions even in the limit. The fifth wire explains the difference.
+
+
+\pg{RESULT 2 \quad / \quad PAYING BY DIMENSION}{When a fraction of a move matters}
+
+Suppose the full input dimension $n$ is the price of each move, even if some inputs are forbidden. With total budget $LD$ we can pay for $\lfloor L/p\rfloor$ moves. Now $p$ may vary across examples. We want a guarantee $w$ that works for \emph{every} system satisfying the three bounds.
+
+\gloss{\key{Budget theorem.} Write $h=Lc/r$, where $L\ge0$. If $La<1$, exactly the guarantees $w\le0$ work. If $La\ge1$, then $w$ works precisely when, for every integer $t\ge0$ with $h<t+1$,
+\[
+    w \ \le\ r\left[1-\left(1-\frac{h}{t+1}\right)^t\right].
+\]
+Whenever the test fails, some finite cyclic example defeats $w$.}
+
+Each price interval with room for exactly $t$ moves has a worst end. If we could just barely afford $t+1$ moves, then lose the tiniest amount of funding, only $t$ remain. That drop explains the denominator $t+1$.
+
+\step{The simple formula.}{As $t\to\infty$ the right side tends to}
+\[
+                   r\bigl(1-e^{-h}\bigr).
+\]
+For $L>0$, this limiting value is the exact guarantee if and only if
+\[
+                        La\ge1\quad\text{and}\quad h\ge2.
+\]
+There are two separate hazards. The first is being unable to pay for even one copy. The second is losing a useful last copy to rounding. Page 16 explains why the second hazard disappears at $2$. See pages 20--21 for a finite test below that value.
+
+\step{A half versus sixty-three percent.}{Take $a=c=m=L=1$. Then $r=h=1$. The smooth formula suggests $1-e^{-1}\approx0.632$. The test with $t=1$ allows at most $1/2$. For instance let $D=100$, $n=51$ and embed the input isometrically into 51 coordinates. Rotate the 100 coordinates cyclically. Average overlap is $51^2/100$, exactly as required. You can buy one move, covering just $51\%$. Taking $n/D$ closer to $1/2$ from above makes this approach $50\%$.}
+
+\pg{APPLICATION \quad / \quad PREVIEW}{Keeping two errors separate}
+
+The problem arose while reading a selection step in the shorter proof of the Riemann hypothesis. In that step, the bounds on measurement strength and average overlap were both weakened to make a later calculation shorter. What could one recover by keeping the smaller errors until the end?
+
+Write $b\ge2$ for a real parameter and $x=1/b^4$. Take
+\[
+         a=1-5x,\qquad c=a-x^2,\qquad m=1+9x .
+\]
+For every $L\ge2$, the exact worst fraction missed under the three bounds is
+\[
+       \Delta(b,L)=1-r+r e^{-Lc/r}.
+\]
+Here the worst fraction means the supremum over all systems of the fraction still missed after an \emph{optimal} choice of affordable moves. A finite system need not attain the supremum.
+
+\gloss{\key{Simple estimate.} For $b,L\ge2$ the missed fraction is at most
+\[
+                 \frac{19}{b^4}+e^{-L}.
+\]
+If $L=L(b)$ grows to infinity at any rate, then
+$\displaystyle b^4\bigl(\Delta(b,L)-e^{-L}\bigr)\longrightarrow 19$.}
+
+\step{One budget and twice that budget.}{Put $L_0=\log(1+2b^2)$, with the natural logarithm. As $b$ grows,}
+\begin{align*}
+ \Delta(b,L_0)&=\frac1{2b^2}+\frac{75/4+o(1)}{b^4},\\
+ \Delta(b,2L_0)&=\frac{77/4+o(1)}{b^4}\ \le\ \frac{77}{4b^4}.
+\end{align*}
+Here $o(1)$ denotes a quantity tending to zero. The inequality for the double budget holds for \emph{every} $b\ge2$. Both limiting coefficients are forced by examples for the abstract problem.
+
+\step{Scope.}{The arithmetic application has additional structure. Its particular spaces might do better. No assertion here changes the exponent $1/2$ in the Riemann hypothesis. Pages 17--19 separate the comparison with the source from the theorems in Lean.}
+
+
+\pg{PROOF \quad / \quad 1 OF 10}{Cap each direction at one}
+
+One very loud direction can dominate a sum of squares. It still counts as a single dimension. To count dimensions, allow no direction to contribute more than one.
+
+For $g\in G$, set $C_g=P\rho_g B=\rho_g PB$. Consider the map $C_g$ restricted to $R$. Write the squared singular values of this restriction, including zeroes, as $d_1,\ldots,d_{\dim R}$. For each positive $d_i$ choose its corresponding orthonormal output direction $u_i$. Form
+\[
+             X_g=\sum_{i:\,d_i>0}\min(1,d_i)\,u_i u_i^* .
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1.2cm,y=1cm]
+\foreach \x/\y in {0/1.82,1/1.32,2/1,3/.58,4/.27,5/0}{
+  \fill[spot!35] (\x-.32,0) rectangle (\x+.32,\y);
+  \fill[accent] (\x-.32,0) rectangle (\x+.32,{min(1,\y)});
+  \draw[ink,thin] (\x-.32,0) -- (\x+.32,0);}
+\draw[ink,densely dashed] (-.7,1)--(5.58,1);
+\node[left,ink] at (-.7,1) {$1$};
+\node[right,spot] at (6,1.52) {excess removed};
+\node[right,accent] at (6,.51) {strength kept};
+\end{tikzpicture}
+\end{center}
+
+The matrices $X_g$ are positive contractions. This means $0\le X_g\le I$ in the order on Hermitian matrices, where $A\le B$ means $B-A$ is positive semidefinite. Their ranges are the desired subspaces $C_g(R)$. Also
+\[
+                    X_g\le C_g\Pi_R C_g^*\le C_g C_g^* .
+\]
+
+\step{How much do we keep?}{Let $U\subset R$ span the input singular directions for which $d_i<1$. Since $\rho_g$ preserves lengths, \eqref{eq:mass} says that their squared singular values sum to at least $\dim U-(1-a)n$. Every other direction contributes one after capping. Thus}
+\[
+               \tr X_g\ge\dim R-(1-a)n\ge cn.
+\]
+Zeros have already been included. They cannot silently consume more than the permitted loss.
+
+\gloss{\key{A necessary size bound.} Run the same argument with all inputs allowed. Capping then leaves trace at least $an$. The result acts on at most $D$ dimensions and has eigenvalues at most one. Hence $an\le D$, or $ap\le1$.}
+
+\pg{PROOF \quad / \quad 2 OF 10}{Two averages, two jobs}
+
+Work inside the target except when computing the full overlap. Define
+\[
+         A=\EE_g X_g,\qquad Y=\EE_g C_g C_g^*,\qquad
+         s=\tr A,\quad u=\tr(A^2).
+\]
+$A$ records the useful directions after restriction and capping. $Y$ retains the original strengths. The previous page and \eqref{eq:mass} give
+\[
+  0\le A\le Y,\qquad A\le I,\qquad
+  s\ge cn,\qquad \tr Y\ge an.
+\]
+A positive contraction has eigenvalues in $[0,1]$. Thus $0<u\le s$. The ratio $s^2/u$ counts how many directions are effectively occupied. For example, $k$ equal positive eigenvalues give exactly $k$. Unequal strengths reduce the ratio for a fixed number of positive eigenvalues.
+
+\step{Why does \eqref{eq:energy} bound $Y$?}{First retain the entire output space $E$ and put $H=\EE_g \rho_g BB^*\rho_g^*$. Expanding the square and cyclically moving factors around the trace gives}
+\begin{align*}
+ \tr(H^2)
+  &=\EE_{g,j}\tr\!\left(B^*\rho_g^*\rho_j B B^*\rho_j^*\rho_g B\right)\\
+  &=\EE_{g,j}\hs{B^*\rho_{g^{-1}j} B}^2
+   =\EE_k\hs{B^*\rho_k B}^2.
+\end{align*}
+For each $g$, the element $g^{-1}j$ runs once through the group as $j$ varies. In coordinates adapted to the projection $P$, $Y=PHP$ keeps a principal block of $H$. Its sum of squared entries can only decrease. Therefore
+\[
+                         D\tr(Y^2)\le m n^2.
+\]
+Cauchy--Schwarz on the eigenvalues of $Y$ gives $(an)^2\le(\tr Y)^2\le D\tr(Y^2)$. This also explains the restriction $m\ge a^2$.
+
+\gloss{\key{A first estimate.} Since $A\le Y$ and both are positive, $u\le \tr(Y^2)$. This gives $s^2/u\ge c^2D/m$. It discards the information $\tr Y\ge an$. Recovering that information is the purpose of the next page.}
+
+\pg{PROOF \quad / \quad 3 OF 10}{Recover what the forbidden inputs cost}
+
+We claim $s^2/u\ge rD$. First suppose $m>a^2$, so $r<c/a\le1$. Define
+\[
+ \beta=\frac{a-c}{1-r},\qquad \alpha=a-\beta,\qquad
+ Z=\frac{\alpha n}{s}A+\frac{\beta n}{D}I .
+\]
+Here $I$ is the identity on the target. Then $\alpha>0$, $\beta\ge0$, and $c=\alpha+r\beta$. The equation on page 4 gives
+\[
+ m=\frac{c^2}{r}+\frac{(a-c)^2}{1-r},\qquad
+ r(m-\beta^2)=\alpha(2c-\alpha)>0.
+\]
+One can read the first equality as the cost of spreading strength $c$ over a region of size $r$ and the remaining strength $a-c$ over its complement.
+
+\step{Compare $Y$ with $Z$.}{Since $\tr(A(Y-A))\ge0$, we have $\tr(AY)\ge u$. The sign follows by writing the trace as $\tr(A^{1/2}(Y-A)A^{1/2})$. Expanding the nonnegative square $\tr((Y-Z)^2)$ gives}
+\begin{align*}
+ m&\ge\frac{D}{n^2}\tr(Y^2)
+    \ge\frac{D}{n^2}\bigl(2\tr(YZ)-\tr(Z^2)\bigr)\\
+  &\ge\alpha(2s/n-\alpha)\frac{Du}{s^2}
+     +2\beta a-2\alpha\beta-\beta^2\\
+  &\ge\alpha(2c-\alpha)\frac{Du}{s^2}+\beta^2.
+\end{align*}
+Cancel the positive coefficient using the identity above to obtain the claim.
+
+\step{If $m=a^2$.}{Cauchy--Schwarz on page 8 is then an equality. Hence $Y=apI$. As $A\le Y$, $u\le ap\,s$. Therefore $s^2/u\ge cn/(ap)=(c/a)D=rD$. This also covers $a=c$ and $r=1$. The formal proof approaches the endpoint by lower bounds.}
+
+\gloss{\key{The combined estimate.} We also know $s^2/u\ge s\ge cn$. Consequently
+$\displaystyle s^2/u\ge\max\{rD,cn\}=zD$. This is where the two alternatives in the maximum come from.}
+
+
+\pg{PROOF \quad / \quad 4 OF 10}{Count what remains invisible}
+
+Draw moves independently and uniformly, allowing repetitions. A direction is still invisible exactly when it is orthogonal to the span already reached. Suppose $V$ is the invisible subspace now and $Q$ its projection. After drawing $g$, let $Q_g$ project onto $V\cap\ker X_g$.
+
+\step{One move.}{On that intersection, $Q(I-X_g)Q$ acts as the identity. It is positive semidefinite on the orthogonal complement. Thus}
+\[
+      Q_g\le Q(I-X_g)Q,\qquad
+      \EE_g Q_g\le QFQ,\qquad F=I-A.
+\]
+We need to iterate a trace bound without assuming that $F$ commutes with the projections. For every integer $j\ge0$,
+\begin{equation}
+             \tr(QFQF^j)\le\tr(QF^{j+1}). \label{eq:trace}
+\end{equation}
+
+\step{The key sign.}{In an eigenbasis of $F$, let $f_i\ge0$ be its eigenvalues and $q_{ik}$ the entries of $Q$. Because $Q^2=Q=Q^*$, we have $q_{ii}=\sum_k|q_{ik}|^2$. Twice the right side of \eqref{eq:trace} minus twice the left side is}
+\[
+           \sum_{i,k}|q_{ik}|^2(f_i-f_k)(f_i^j-f_k^j).
+\]
+Each summand is nonnegative, since raising nonnegative numbers to the same power preserves their order.
+
+\step{Induction.}{From any starting $V$, the expected invisible dimension after $t$ further moves is at most $\tr(QF^t)$. At $t=0$ this is $\dim V$. For $t=j+1$, first draw $g$ and apply the induction hypothesis from the smaller space. The expectation is at most}
+\[
+       \tr((\EE_g Q_g)F^j)
+            \le\tr(QFQF^j)\le \tr(QF^{j+1}).
+\]
+The middle step uses positivity of $F^j$ and the same trace sign as on page 9.
+
+\gloss{\key{Start with the whole target.} Taking $Q=I$ gives an expected covered dimension of at least $\tr(I-(I-A)^t)$. All the rotations now enter through a single average matrix.}
+
+\pg{PROOF \quad / \quad 5 OF 10}{Turn an average into a choice}
+
+Write $\lambda_i\in[0,1]$ for the eigenvalues of $A$. Recall that $s=\sum_i\lambda_i>0$ and $u=\sum_i\lambda_i^2>0$. Give index $i$ weight $\lambda_i/s$. The weighted average eigenvalue is $u/s$.
+
+\step{Use convexity.}{For $j=0,1,\ldots$, the function $x\mapsto(1-x)^j$ is convex on $[0,1]$. Expand a geometric sum, apply Jensen's inequality for each $j$ and sum again. This gives}
+\begin{align*}
+ \tr(I-(I-A)^t)
+   &=s\sum_{j=0}^{t-1}\sum_i\frac{\lambda_i}{s}(1-\lambda_i)^j\\
+   &\ge s\sum_{j=0}^{t-1}(1-u/s)^j
+    =\frac{s^2}{u}\left[1-(1-u/s)^t\right].
+\end{align*}
+The sums are empty for $t=0$. One sequence of draws must do at least as well as the average. Removing duplicates leaves the same span and at most $t$ distinct moves.
+
+\step{Insert the information from page 9.}{Set}
+\[
+        T=zD,\qquad \theta=\frac{Tu}{s^2}\le1,\qquad
+        q=\frac{cn}{T}\le1 .
+\]
+Then $\theta q=cn\,u/s^2\le u/s$. Apply convexity of $x^t$ on $[0,1]$ once more to obtain
+\[
+  (1-u/s)^t \le [\theta(1-q)+(1-\theta)]^t
+                     \le\theta(1-q)^t+1-\theta .
+\]
+This handles even the case $s>T$. Subtracting from one and multiplying by $s^2/u$ proves the dimension bound
+\[
+            \dim V_J\ \ge\ T[1-(1-q)^t]
+                        =D z[1-(1-cp/z)^t].
+\]
+
+\gloss{\key{What remains?} We have proved that a good choice always exists. To show that the bound is exact we must build systems in which \emph{every} choice does nearly this badly, while meeting all three original bounds.}
+
+
+\pg{PROOF \quad / \quad 6 OF 10}{Build the worst examples from buttons}
+
+Fix a rational $p>0$ with $ap\le1$. For the moment choose rational numbers $\sigma,q,y$ in $[0,1]$ satisfying
+\begin{align}
+  ap\le \sigma q+(1-\sigma)y &\le p, \label{eq:size}\\
+               (1-\sigma)y &\le (a-c)p, \label{eq:hide}\\
+         \sigma q^2+(1-\sigma)y^2 &\le mp^2. \label{eq:two}
+\end{align}
+Take $M>t$ buttons on a circle, with $k=qM$ and $\ell=yM$ integers. The cyclic group rotates the buttons. Make two blocks of target lights.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Block & Size & Labels & Lit by one button\\
+\midrule
+Available & $\sigma D$ & all $k$-subsets & $\sigma qD$\\
+Forbidden & $(1-\sigma)D$ & all $\ell$-subsets & $(1-\sigma)yD$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each label occurs equally often within its block. Take $D$ a large common multiple so that $n=pD$ is integral and both blocks admit these equal repetitions. The rotations permute the lights, keeping track of which copy of a repeated label is moved. A button lights exactly the labels containing it.
+
+\step{Wire the first button.}{Send distinct input basis vectors isometrically to the lit coordinate vectors. Kill unused inputs. This is possible by \eqref{eq:size}. Let $P$ be the identity and forbid exactly the inputs wired to the second block, as allowed by \eqref{eq:hide}. The full map has at most $(1-a)n$ zero singular values. On every subspace, the lost strength is at most that number by taking the trace against the projection onto the kernel. Thus \eqref{eq:mass} holds.}
+
+\step{Check the overlap.}{The average full output matrix $Y$ is diagonal with entries $q$ and $y$ in the two blocks. Since $P=I$, page 8 gives the \emph{exact} average overlap $\tr(Y^2)=D[\sigma q^2+(1-\sigma)y^2]$. Condition \eqref{eq:two} gives \eqref{eq:energy}.}
+
+\gloss{\key{All choices count alike.} Exactly $\binom{M-t}{k}$ of the $\binom Mk$ different available labels avoid any fixed set of $t$ buttons. Fewer buttons can only do worse. The second block is unreachable.}
+
+\pg{PROOF \quad / \quad 7 OF 10}{Keep the input ratio exactly right}
+
+For fixed rational $\sigma,q,y$, let $M$ grow through multiples of their denominators. The best coverage with $t$ moves tends to
+\[
+  \sigma\left(1-\frac{\binom{M-t}{k}}{\binom Mk}\right)
+   \longrightarrow \sigma\bigl(1-(1-q)^t\bigr).
+\]
+Indeed the ratio is $\prod_{i=0}^{t-1}(M-k-i)/(M-i)$. For $q=1$ it is zero when $t>0$. We now choose the three rational numbers so that this limit is as close to the answer on page 4 as needed.
+
+\step{Assume $m>a^2$ and $ap<1$.}{Then $z<c/a$. Choose a rational $\sigma$ just above $z$ and below $c/a$. Aim initially at}
+\[
+      q_0=\frac{cp}{\sigma}<1,\qquad
+      y_0=\frac{(a-c)p}{1-\sigma}\le q_0.
+\]
+At these values \eqref{eq:size} holds at its lower end and \eqref{eq:hide} is an equality. The overlap in \eqref{eq:two}, divided by $p^2$, becomes
+\[
+    f(\sigma)=\frac{c^2}{\sigma}+\frac{(a-c)^2}{1-\sigma}.
+\]
+It is strictly decreasing for $0<\sigma<c/a$ because $c/\sigma>(a-c)/(1-\sigma)$. Since $f(r)=m$ and $\sigma>r$, the overlap has slack.
+
+\step{Round carefully.}{If $c=1$, take $q=p/\sigma$ and $y=0$. Otherwise choose rational $q$ just above $q_0$, keeping $q<1$, $\sigma q<p$ and the slack in \eqref{eq:two} at $y_0$. Choose rational $y$ in}
+\[
+ \left[\max\left(0,\frac{ap-\sigma q}{1-\sigma}\right),
+       \min\left(y_0,\frac{p-\sigma q}{1-\sigma}\right)\right].
+\]
+The lower end is at most the upper end. If they coincide the common value is rational, since either it is zero or it is the second upper bound. Otherwise use density of the rationals. Decreasing $y$ preserves the overlap bound.
+
+\step{Finish by continuity.}{Taking $\sigma\downarrow z$ and $q\to cp/z$ brings the limit above to the proposed guarantee. For any strictly larger claim, choose these parameters first, then a finite $M$ large enough to defeat it.}
+
+\pg{PROOF \quad / \quad 8 OF 10}{No slack at the boundary}
+
+Two boundary cases need care. In both, the dimensions must still have ratio \emph{exactly} $p$, even if the bounds contain irrational numbers.
+
+\step{All the target strength is needed, $ap=1$.}{Here $z=cp=c/a$. Choose rational $\sigma\ge c/a$ arbitrarily close to it, taking $\sigma=1$ if necessary. Put $q=y=1$. Each button fills both blocks before the restriction. The available block alone remains after it. Conditions \eqref{eq:size}--\eqref{eq:two} follow from $1=ap\le p$, $1-\sigma\le(a-c)p$ and $1=a^2p^2\le mp^2$. The best coverage is $\sigma$ for $t\ge1$ and zero for $t=0$.}
+
+\step{The overlap is minimal, $m=a^2$.}{Here $r=z=c/a$. Choose rational $\sigma$ just above $c/a$ if $c<a$, or $1$ if $c=a$. Take both selection probabilities equal to a rational $Q$ just above or equal to $ap$, subject to $Q\le\min(1,p)$. This is possible since the cap is rational. We can ensure}
+\[
+                       (1-\sigma)Q\le(a-c)p
+\]
+by continuity, using strict slack at $Q=ap$ when $c<a$. For $c=a$ the left side vanishes.
+
+The resulting unscaled map may exceed the overlap budget. Multiply the whole map by $\sqrt{ap/Q}$. This multiplies every squared singular value by $ap/Q\le1$ and leaves every reached subspace unchanged.
+
+\begin{itemize}
+  \item The total squared strength becomes $QD\cdot ap/Q=an$. The operator $I-B^*B$ is positive with trace $(1-a)n$. Its trace on any subspace is at most this much, proving \eqref{eq:mass}.
+  \item The new full average is $Y=apI$. Its squared trace moment is $D(ap)^2$, precisely what \eqref{eq:energy} permits.
+\end{itemize}
+
+\gloss{\key{Take the limit.} The coverage tends to $(c/a)[1-(1-ap)^t]$ as $\sigma\to c/a$, $Q\to ap$ and the number of buttons grows. This is exactly the page 4 expression in this case. All witnesses to a strictly larger failed claim are finite.}
+
+
+\pg{PROOF \quad / \quad 9 OF 10}{Turn moves into prices}
+
+Recall $h=Lc/r$, $p=n/D$ and $0<p\le1/a$. We now vary $p$. Every strictly positive rational $p$ in this interval can be realized by the finite systems just constructed.
+
+\step{If $La<1$.}{Choose a rational $p$ strictly between $L$ and $1/a$. No move can be bought. Thus no positive coverage works for every system. The empty set always gives zero.}
+
+\step{Suppose $La\ge1$.}{Assume $w$ passes the test on page 5. In particular $w\le r$, by testing at any sufficiently large integer. For a given system put $t=\lfloor L/p\rfloor$. At least one move is affordable.}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[ink,->] (-.45,0)--(12.3,0) node[below] {$p$};
+\draw[accent,very thick] (2.55,0)--(9,0);
+\draw[accent,fill=white,thick] (2.55,0) circle (.085);
+\fill[accent] (9,0) circle (.085);
+\node[below] at (2.55,-.14) {$L/(t+1)$};
+\node[below] at (9,-.14) {$L/t$};
+\node[accent] at (5.78,.44) {exactly $t$ moves affordable};
+\end{tikzpicture}
+\end{center}
+
+If $cp\ge r$, one move already covers a fraction at least $cp\ge r\ge w$. Otherwise
+\[
+           \frac{h}{t+1}<\frac{cp}{r}<1 .
+\]
+In particular $h<t+1$. The fixed-count result now guarantees
+\[
+     r[1-(1-cp/r)^t]\ \ge\ r[1-(1-h/(t+1))^t]\ \ge\ w .
+\]
+
+\step{Conversely, suppose the test fails at some $t$.}{Then $h<t+1$ and the middle expression above is strictly less than $w$. Choose a rational $p$ just above $L/(t+1)$. We can keep $p<r/c\le1/a$ since $h<t+1$. Continuity keeps $r[1-(1-cp/r)^t]<w$.}
+
+At most $t$ moves can be bought. The fixed-count examples now give a finite cyclic system where every affordable choice falls short of $w$.
+
+\gloss{\key{What made the endpoint exact?} The worst end of the price interval is open. We need only defeat strictly larger claims. Approaching that end through rational dimension ratios is enough.}
+
+\pg{PROOF \quad / \quad 10 OF 10}{Why the cutoff is exactly two}
+
+For $La\ge1$ we have $h\ge La\ge1$. For integers $t$ with $t+1>h$, write $q=h/(t+1)$. The budget theorem asks whether
+\[
+                    (1-q)^t\le e^{-h}
+\]
+holds for all such $t$. As $t\to\infty$ the left side tends to $e^{-h}$, for instance by taking logarithms. Thus no strictly larger coverage than $r(1-e^{-h})$ can work.
+
+\step{If $h\ge2$, every test passes.}{For $0\le q<1$,}
+\[
+                    -\log(1-q)\ge \frac{2q}{2-q}.
+\]
+Both sides vanish at zero. The derivative of the difference is
+$q^2/[(1-q)(2-q)^2]\ge0$. Therefore
+\[
+       -t\log(1-q)\ \ge\ \frac{2tq}{2-q}
+           =\frac{2th}{2(t+1)-h}\ \ge\ h .
+\]
+Exponentiating gives the desired bound.
+
+\step{If $1\le h<2$, some test fails.}{Choose an integer}
+\[
+                    t>\max\left(1,\frac{h(h-1)}{2-h}\right).
+\]
+Then $t+1>h$. Direct multiplication gives
+\[
+ (1-q)\left(1+\frac ht+\frac{h^2}{2t^2}\right)-1
+      =\frac{h[(2-h)t-h(h-1)]}{2t^2(t+1)}>0.
+\]
+Since $e^{h/t}\ge 1+h/t+h^2/(2t^2)$, this forces $(1-q)^t>e^{-h}$. The finite systems of page 15 then defeat the smooth formula.
+
+\gloss{\key{The other cases.} If $L>0$ but $La<1$, the smooth expression is positive and the true guarantee is zero. At $L=0$ both vanish. This is why the threshold equivalence on page 5 assumes a positive budget.}
+
+
+\pg{APPLICATION \quad / \quad 1 OF 3}{Where the original numbers enter}
+
+In the community edition of the shorter Riemann proof,
+\go{New/Reduction/ShortAndEnough.lean\#L357}{Theorem B} selects a short list of translates of spaces of forms. The list has a cost proportional to its length. It must still supply enough independent vectors for a determinant argument. These two demands explain the two quantities in the budget theorem.
+
+\step{Dictionary.}{Use the unitary action on the principal-level forms for $\rho$. The central projector $e_0$ gives $P$. The scaled Poincaré map in Euclidean coordinates gives $B$. The subspace $R$ is the ramified source in those coordinates. Invertible coordinate changes and nonzero scalar normalizations preserve image dimensions. The \go{New/Reduction/ShortAndEnough.lean\#L323}{range identity} identifies the final translates.}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Page 3 & Bound\\
+\midrule
+\smref{SpanningTheorem.lean\#L260}{Near-isometry} & $1-a$ & $5/b^4$\\
+\go{New/Reduction/ShortAndEnough.lean\#L339}{Codimension} & $a-c$ & $1/b^8$\\
+\smref{SpanningTheorem.lean\#L295}{Second moment} & $m-1$ & $9/b^4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The \smref{SpanningTheorem.lean\#L338}{spreading argument} passes from the first and last estimates to the common tolerance $1/(8b^2)$. Before doing so we can use all three entries directly. Here $L_0=\log(1+2b^2)$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Selection & Cost bound & Fraction missed at most\\
+\midrule
+Theorem B & $|J|\dim R\le 5D L_0$ & $4/b^2$\\
+Earlier study, common tolerance & $|J|n\le D L_0$ & $7/(8b^2)$\\
+This note, separate bounds & $|J|n\le D L_0$ & $\Delta(b,L_0)$\\
+This note, double budget & $|J|n\le 2D L_0$ & $77/(4b^4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\gloss{\key{Scope of the comparison.} The first row uses the source theorem's assumptions. The two tolerances can both be relaxed as above when $b^2\ge72$. For smaller $b$, the two abstract classes differ. The dictionary is a written comparison. The formal theorems here begin with the three bounds and do not import the Riemann project.}
+
+\pg{APPLICATION \quad / \quad 2 OF 3}{Why nineteen appears}
+
+Return to $x=b^{-4}\le1/16$, $a=1-5x$, $c=a-x^2$ and $m=1+9x$. The leading loss comes from using strength twice in a squared overlap, with an additional nine units of error in the overlap itself. Here is a bound with an explicit remainder.
+
+\step{Bracket the root.}{From the identity on page 9 we have $r\ge c^2/m$. For the other side, $0\le c-ar\le a(1-r)$. Squaring and using the equation for $r$ yields $rm\le a^2$. Thus}
+\[
+ 1-19x\le \frac{c^2}{m} \le r \le
+ \frac{a^2}{m}=1-19x+\frac{196x^2}{1+9x}.
+\]
+For the first inequality, expand $c^2-(1-19x)m=194x^2+10x^3+x^4$. Two more elementary bounds are
+\[
+                        1\le c/r\le1+21x.
+\]
+Indeed $cm-a^2=x(14-71x-9x^2)\ge0$ and $c(1+21x)-m=x(7-106x-21x^2)\ge0$. Use $r\le a^2/m$ and $r\ge c^2/m$, respectively.
+
+\step{Bound the exponential.}{For $L\ge2$ we have $La\ge1$ and $Lc/r\ge2$. The budget theorem therefore gives the exact worst loss $\Delta=1-r+r e^{-Lc/r}$. The expression still makes sense for $L>0$. For every such $L$,}
+\[
+    19x+e^{-L}-196x^2-(19+21L)x e^{-L}
+         \ \le\ \Delta\ \le\ 19x+e^{-L}.
+\]
+For the lower estimate, bound $r e^{-Lc/r}$ below by $e^{-L}r(1-21Lx)$, then use $r\ge1-19x$ in the positive term and $r\le1$ in the negative one. The upper estimate follows from $c/r\ge1$ and $r\le1$.
+
+\gloss{\key{Uniform remainder.} Since $e^L\ge(1+L/2)^2$, we have $(19+21L)e^{-L}\le84/L$. Therefore
+\[
+            19-196x-84/L
+     \le b^4(\Delta-e^{-L})\le19 .
+\]
+This proves the limit on page 6 for any budget tending to infinity.}
+
+\pg{APPLICATION \quad / \quad 3 OF 3}{Two constants a half-unit apart}
+
+Set $L_0=\log(1+2b^2)\ge\log9>2$. The limit on page 18 takes care of everything except the exponential term. That term determines the difference between the two budgets.
+
+\step{At one budget.}{The leading loss is $1/(2b^2)$. Subtract it before multiplying by $b^4$. The correction from the exponential term is}
+\[
+ b^4\left(\frac1{1+2b^2}-\frac1{2b^2}\right)
+                 =-\frac{b^2}{2(1+2b^2)}\ \longrightarrow\ -\frac14 .
+\]
+The remaining coefficient is $19-1/4=75/4$.
+
+\step{At twice the budget.}{No term of order $b^{-2}$ remains. Now}
+\[
+        b^4 e^{-2L_0}=\frac{b^4}{(1+2b^2)^2}\ <\ \frac14,
+        \qquad b^4 e^{-2L_0}\longrightarrow\frac14.
+\]
+The coefficient becomes $19+1/4=77/4$. The upper bound on page 18 gives the uniform inequality $\Delta(b,2L_0)\le77/(4b^4)$ as well.
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$b$ & $7/(8b^2)$ & $\Delta(b,L_0)$ & $\Delta(b,2L_0)$ & $b^4\Delta(b,2L_0)$\\
+\midrule
+10 & .0087500 & .0068270 & .00192240 & 19.22402\\
+20 & .0021875 & .0013663 & .00012030 & 19.24784\\
+50 & .0003500 & .0002030 & .00000308 & 19.24986\\
+100 & .0000875 & .0000502 & .00000019 & 19.24997\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table gives rounded fractions. The first comparison column uses the earlier common-tolerance estimate. All four displayed values of $b$ allow both relaxations on page 17.
+
+\gloss{\key{Meaning of sharpness.} Fix any smaller coefficient. For every sufficiently large real $b$, the proposed smaller loss falls below the exact $\Delta$. Some finite cyclic system then defeats it. The system can depend on $b$ and on the proposed improvement. This concerns the full class on page 3.}
+
+
+\pg{PRACTICAL CALCULATION \quad / \quad 1 OF 2}{Find the worst price with two neighbors}
+
+Page 5 asks for infinitely many comparisons. Here is a finite way to get the same answer. The only range left to handle is $La\ge1$ with $1\le h<2$, where $h=Lc/r$. Set
+\[
+  B_t=r\left[1-\left(1-\frac{h}{t+1}\right)^t\right],
+  \qquad
+  N=\max\left(1,\left\lceil\frac{h}{2-h}-1\right\rceil\right).
+\]
+The exact guarantee is the least of $B_1,\ldots,B_N$. It has an especially short certificate.
+
+\gloss{\key{Check two neighbors.} Find an index $t\ge1$ with
+\[
+   B_t<B_{t-1}\ \text{if }t>1,\qquad B_t\le B_{t+1}.
+\]
+It is the first minimum. For every $i\ge1$, the comparison $B_i\le B_{i+1}$ holds exactly when $i\ge t$. A binary search on $1,\ldots,N$ finds $t$.}
+
+\step{First range.}{When $1\le h\le3/2$, the answer simplifies all the way to $Lc/2$. Indeed $B_1=rh/2=Lc/2$, and comparing $B_1$ with $B_2$ gives $B_1\le B_2$ exactly when $h\le3/2$. At the endpoint both values agree.}
+
+\step{Example.}{Let $a=c=m=1$, $L=9/5$. Then $r=1$, $h=1.8$ and $N=8$. Here are the first eight values, rounded to six places.}
+\begin{center}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$1$&$2$&$3$&$4$&$5$&$6$&$7$&$8$\\
+\midrule
+\small .900000&\small .840000&\small .833625&\small .832228&
+\small\color{accent}\bfseries .831930&\small .831953&\small .832076&\small .832228\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Checking just the two neighbors of $5$ suffices. The exact guarantee is $1-(7/10)^5=0.83193$. The worst systems have room for five moves at input ratios just above $L/6=0.3$. They almost have room for a sixth.
+
+\step{A computation tip.}{For rational $h$ the common positive factor $r$ cancels in every comparison. The remaining powers can be compared with exact integer arithmetic. The example script does this even when a rounded display hides the difference.}
+
+\pg{PRACTICAL CALCULATION \quad / \quad 2 OF 2}{Why the comparisons switch only once}
+
+For real $y\ge2$ let
+\[
+             F(y)=(y-1)\log(1-h/y).
+\]
+Then $B_t=r[1-\exp(F(t+1))]$. Thus $B_t$ rises when $F(t+1)$ falls. The function is smooth because $1\le h<2$. Its first two derivatives are
+\begin{align*}
+ F'(y)&=\log(1-h/y)+\frac{h(y-1)}{y(y-h)},\\
+ F''(y)&=\frac{h[(2-h)y-h]}{y^2(y-h)^2}.
+\end{align*}
+
+\step{After $y=h/(2-h)$.}{Using page 16 with $q=h/y$ gives}
+\[
+ F'(y)\le-\frac{2h}{2y-h}+\frac{h(y-1)}{y(y-h)}
+        =\frac{h[h-(2-h)y]}{(2y-h)y(y-h)}\le0 .
+\]
+In particular $F$ is nonincreasing from $N+1$ onward. This already proves that testing $1$ through $N$ suffices.
+
+\step{Before that point.}{As long as $y<h/(2-h)$ the second derivative is negative. So $F'$ is decreasing there. Together these two observations show that once $F'$ is nonpositive it stays nonpositive. This conclusion also holds if the first region already covers all $y\ge2$.}
+
+\step{Return to whole moves.}{If $B_i\le B_{i+1}$, then $F(i+2)\le F(i+1)$. By the mean value theorem $F'$ is nonpositive somewhere between those arguments, and hence at all later points. Consequently $B_j\le B_{j+1}$ for every $j>i$.}
+
+The first index with a successful comparison exists by the bound on $N$. All earlier comparisons are strict in the opposite direction. This proves both the two-neighbor certificate and the binary search rule.
+
+\gloss{\key{Why the answer is piecewise.} As the price changes, a different lost last move can matter most. For $h\ge2$ the worst end comes from increasingly many very cheap moves. For $1\le h<2$ a finite number of moves controls the exact guarantee.}
+
+
+\pg{VERIFICATION \quad / \quad READING THE SOURCE}{Which parts did Lean check?}
+
+Start with \lean{Questions.lean}. It imports only Mathlib. Check \lean{near}, \lean{Success}, \lean{CountFailure} and \lean{PriceFailure} for the assumptions and quantifiers. In particular, failures are witnessed by actual finite cyclic actions. The following names in \lean{Proof.lean} answer the questions.
+
+\begin{center}
+\begin{tabular}{@{}p{6.5cm}p{8.35cm}@{}}
+\toprule
+Names in \lean{Proof} & Content\\
+\midrule
+\lean{equation} & Root equation and bounds, page 4.\\[4pt]
+\lean{by\_count}, \lean{count\_sharp} & Fixed number and fixed rational ratio, pages 4 and 7--14.\\[4pt]
+\lean{any\_budget}, \lean{any\_sharp} & The test at any price and counterexamples when it fails, pages 5 and 15.\\[4pt]
+\lean{long\_budget}, \lean{price\_sharp}, \lean{cutoff} & Exponential expression and both threshold requirements, pages 5 and 16.\\[4pt]
+\lean{original\_bounds}, \lean{original\_sharp} & Exact loss for the parameters on page 6.\\[4pt]
+\lean{simple}, \lean{double\_bound} & Two easy-to-use upper bounds, pages 18--19.\\[4pt]
+\lean{bracket}, \lean{growing} & Uniform remainder and its limit, page 18.\\[4pt]
+\lean{single\_limit}, \lean{double\_limit}, \lean{single\_sharp}, \lean{double\_sharp} & The two limiting constants and the failure of every smaller coefficient, page 19.\\[4pt]
+\lean{finite\_test\_exact}, \lean{locate}, \lean{neighbors}, \lean{half} & Finite calculation, neighboring comparisons and the first price interval, pages 20--21.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{Two separate checks.}{Lean builds the project and replays its 75 modules. A second kernel, Nanoda, checks the exported proof terms of these 22 results and their dependencies. Only propositional extensionality, classical choice and quotient soundness are permitted as axioms. The accompanying logs record each stage and the rejection of a deliberately changed statement.}
+
+\step{Outside the proof.}{The source comparison on page 17, the diagrams and the numerical examples are explanatory material. The separate script \lean{experiments.py} checks finite examples by counting and compares binary search with direct enumeration for 1,000 rational budgets.}
+
+\pg{SOURCES \quad / \quad SCOPE AND CREDIT}{What came from where}
+
+\step{The originating problem.}{See \src{https://alpo.ge/remark.pdf}{Levent Alpöge's account}, \src{https://math.mit.edu/~drew/shortgrh/}{Andrew Sutherland's record of the shorter proof} and the \src{https://github.com/leanprover-community/riemann-hypothesis/tree/6286ac8609d92973a2d35a9afb83bdc22e6fbe86}{community edition}. The original work is by Alpöge with Claude. The community project builds on the readable version from Anthropic and credits the earlier editions and contributors. Page 17 links to the precise estimates. The links use revision \lean{6286ac8}. The three files cited from that project also match revision \lean{02bd61f} byte for byte.}
+
+\step{Earlier work in this collection.}{The companion study \emph{How many translated spaces suffice?} treats the common tolerance and proves the sharp asymptotic constants for that version. This note reuses its elementary trace and sampling argument and part of the finite construction. It keeps both strength measurements, solves the fixed-ratio problem and treats all prices.}
+
+\step{Rank and coverage.}{The community \smref{FewTranslates.lean\#L15}{few-translates file} points to \src{https://doi.org/10.1109/TIT.1974.1055219}{L.\ R.\ Welch on correlation} and \src{https://doi.org/10.1007/BF02579435}{L.\ A.\ Wolsey on covering}. For a related analysis of maximizing submodular functions, see \src{https://doi.org/10.1007/BF01588971}{G.\ L.\ Nemhauser, L.\ A.\ Wolsey and M.\ L.\ Fisher}. For the classical problem of covering a group by translates of one set, see \src{https://doi.org/10.1002/rsa.20346}{B.\ Bollobás, S.\ Janson and O.\ Riordan}. The objective and hypotheses here are stated on page 3.}
+
+\step{A related matrix inequality.}{For a full starting space the expected nullity bound on page 10 can also be deduced from \src{https://arxiv.org/abs/1501.01571v1}{J.\ A.\ Tropp, Lemma 3.5.1}. Apply the trace exponential bound to independent draws of $X_g$, with parameter tending to $-\infty$. The left side tends to expected nullity of their sum. The right side tends to $\tr((\EE_g\Pi_{\ker X_g})^t)$, at most $\tr((I-A)^t)$ by eigenvalue monotonicity. The elementary argument on page 10 also handles a prescribed initial subspace.}
+
+\gloss{\key{Authorship and limits.} OpenAI Codex developed the derivations, formalization, text and examples in this study at the repository owner's request. They rely on Lean, Mathlib, the proof export tools and the mathematical work cited above. This is a research note for review. Computational checks do not determine historical priority or imply endorsement or independent human review.}
+\end{document}

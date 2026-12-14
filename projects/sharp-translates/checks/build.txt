@@ -1,0 +1,100 @@
+✔ [2704/2723] Built MathLab.FrameTrace (3.6s)
+✔ [2706/2732] Built MathLab.FrameCompression (3.1s)
+✔ [2708/2732] Built MathLab.FrameRestrict (3.5s)
+✔ [2710/2733] Built MathLab.FrameFloor (2.7s)
+✔ [2711/2733] Built MathLab.FrameAverage (3.5s)
+✔ [2712/2733] Built MathLab.FrameJensen (2.1s)
+✔ [2713/2733] Built MathLab.FrameError (2.0s)
+✔ [2714/2733] Built MathLab.FrameDiagonal (3.5s)
+✔ [2715/2733] Built MathLab.FrameMoments (4.1s)
+✔ [2716/2733] Built MathLab.FrameRate (2.9s)
+✔ [2717/2733] Built MathLab.FrameCut (3.4s)
+✔ [2718/2736] Built MathLab.FrameChoice (4.4s)
+✔ [2719/2739] Built MathLab.FrameMass (5.1s)
+✔ [2720/2739] Built MathLab.FrameTarget (3.0s)
+✔ [2721/2739] Built MathLab.FrameSource (3.7s)
+✔ [2722/2739] Built MathLab.FrameFlexibleBudget (2.5s)
+✔ [2723/2739] Built MathLab.FrameMaps (2.9s)
+✔ [2724/2739] Built MathLab.FrameGroup (4.3s)
+✔ [2725/2739] Built MathLab.FrameOrbit (2.9s)
+✔ [2726/2739] Built MathLab.FrameFill (3.4s)
+✔ [2727/2739] Built MathLab.FrameDual (3.4s)
+✔ [2728/2739] Built MathLab.FrameBalance (2.0s)
+✔ [2729/2739] Built MathLab.FrameRetain (3.4s)
+✔ [2730/2739] Built MathLab.FrameOptimalRate (3.9s)
+✔ [2731/2739] Built MathLab.FrameProportion (4.1s)
+✔ [2732/2739] Built MathLab.FrameRateClosed (2.8s)
+✔ [2733/2739] Built MathLab.FrameRateSimple (2.9s)
+✔ [2734/2739] Built MathLab.FrameGroupProportion (3.2s)
+✔ [2735/2739] Built MathLab.FrameRateInterval (3.7s)
+✔ [2736/2739] Built MathLab.FrameBudgetProportion (3.0s)
+✔ [2737/2739] Built MathLab.FrameRateLoss (2.5s)
+✔ [2738/2743] Built MathLab.FrameGuaranteed (3.1s)
+✔ [2739/2743] Built MathLab.FrameCoordinates (2.7s)
+✔ [2740/2747] Built MathLab.FrameIndex (2.8s)
+✔ [2741/2752] Built MathLab.FrameRep (2.7s)
+✔ [2742/2752] Built MathLab.FrameScaled (4.4s)
+✔ [2743/2763] Built MathLab.FrameCounts (2.7s)
+✔ [2744/2763] Built MathLab.FramePartial (4.2s)
+✔ [2745/2763] Built MathLab.FrameRational (2.7s)
+✔ [2746/2763] Built MathLab.FrameTwoBlocks (4.3s)
+✔ [2747/2769] Built MathLab.FrameIntersect (3.5s)
+✔ [2748/2770] Built MathLab.FrameAvoidance (2.6s)
+✔ [2749/2770] Built MathLab.FrameTwoMoves (4.1s)
+✔ [2750/2770] Built MathLab.FrameScaleMap (4.2s)
+✔ [2751/2770] Built MathLab.FrameUnrounded (6.2s)
+✔ [2752/2772] Built MathLab.FrameTwoMoment (8.5s)
+✔ [2753/2773] Built MathLab.FrameTwoRank (4.0s)
+✔ [2754/2773] Built MathLab.FrameBudgetCells (3.1s)
+✔ [2756/2776] Built MathLab.FrameInstance (3.2s)
+✔ [2757/2776] Built MathLab.FrameCellChoice (4.8s)
+✔ [2758/2776] Built MathLab.FrameRealize (4.7s)
+✔ [2759/2776] Built MathLab.FramePriceCut (3.7s)
+✔ [2760/2776] Built MathLab.FrameAllocation (3.8s)
+✔ [2761/2776] Built MathLab.FrameModel (3.3s)
+✔ [2762/2776] Built MathLab.FrameRoundHidden (3.5s)
+✔ [2763/2776] Built MathLab.FrameRoundVisible (3.8s)
+✔ [2764/2776] Built MathLab.FrameSlack (3.7s)
+✔ [2765/2776] Built MathLab.FrameInterior (4.3s)
+✔ [2766/2776] Built MathLab.FrameExact (4.2s)
+✔ [2767/2776] Built MathLab.FrameRescale (4.8s)
+✔ [2768/2776] Built MathLab.FrameSmallAspect (2.7s)
+✔ [2769/2776] Built MathLab.FrameFlat (2.6s)
+✔ [2770/2776] Built MathLab.FrameBarrier (4.9s)
+✔ [2771/2776] Built MathLab.FrameObstructions (3.1s)
+✔ [2772/2776] Built MathLab.FrameCellLimit (4.4s)
+✔ [2773/2776] Built MathLab.FrameExactLoss (2.4s)
+✔ [2774/2776] Built MathLab.FrameGapLimit (2.6s)
+✔ [2775/2776] Built MathLab.FrameUnroundedSharp (3.9s)
+✔ [2776/2776] Built MathLab.FrameRateEquation (3.9s)
+Build completed successfully (2776 jobs).
+✔ [2705/2814] Built Questions (5.1s)
+✔ [2810/2814] Built MathLab.FrameCellTail (3.7s)
+✔ [2811/2814] Built MathLab.FrameFinitePrice (3.9s)
+✔ [2812/2814] Built MathLab.FrameCellSlope (3.1s)
+✔ [2813/2814] Built MathLab.FrameCellMinimum (2.8s)
+ℹ [2814/2814] Built Proof (3.6s)
+ℹ [2814/2814] Replayed Proof
+info: Proof.lean:101:0: 'Proof.equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:102:0: 'Proof.by_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:103:0: 'Proof.count_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:104:0: 'Proof.any_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:105:0: 'Proof.any_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:106:0: 'Proof.long_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:107:0: 'Proof.price_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:108:0: 'Proof.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:109:0: 'Proof.original_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:110:0: 'Proof.original_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:111:0: 'Proof.simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:112:0: 'Proof.double_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:113:0: 'Proof.bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:114:0: 'Proof.growing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:115:0: 'Proof.single_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:116:0: 'Proof.double_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:117:0: 'Proof.single_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:118:0: 'Proof.double_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:119:0: 'Proof.finite_test_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:120:0: 'Proof.locate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:121:0: 'Proof.neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:122:0: 'Proof.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2814 jobs).

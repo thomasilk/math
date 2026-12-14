@@ -1,0 +1,7 @@
+work/Negative.lean:289:2: error: Type mismatch
+  limit_double
+has type
+  Filter.Tendsto (fun b => b ^ 4 * gap b (2 * Real.log (1 + 2 * b ^ 2))) Filter.atTop (nhds (77 / 4))
+but is expected to have type
+  Questions.DoubleLimit
+Lean exit code 1

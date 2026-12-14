@@ -57,6 +57,42 @@
     "declarations": 35705,
     "check": "checks/nanoda.txt"
   },
+  "sharp-translates": {
+    "entry": "Proof",
+    "targets": [
+      "Proof.equation",
+      "Proof.by_count",
+      "Proof.count_sharp",
+      "Proof.any_budget",
+      "Proof.any_sharp",
+      "Proof.long_budget",
+      "Proof.price_sharp",
+      "Proof.cutoff",
+      "Proof.original_bounds",
+      "Proof.original_sharp",
+      "Proof.simple",
+      "Proof.double_bound",
+      "Proof.bracket",
+      "Proof.growing",
+      "Proof.single_limit",
+      "Proof.double_limit",
+      "Proof.single_sharp",
+      "Proof.double_sharp",
+      "Proof.finite_test_exact",
+      "Proof.locate",
+      "Proof.neighbors",
+      "Proof.half"
+    ],
+    "replay": [
+      "MathLab",
+      "Proof",
+      "Questions"
+    ],
+    "modules": 75,
+    "manifest": "786b1aa0ec04879b6e48a455cb1ad499474a0fe7892879477273777831e8b840",
+    "declarations": 40163,
+    "check": "checks/nanoda.txt"
+  },
   "common-multiples": {
     "entry": "Proof",
     "targets": [

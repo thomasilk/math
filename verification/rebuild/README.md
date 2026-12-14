@@ -11,6 +11,7 @@ Counts include dependencies. A check of an implication keeps its hypotheses. The
 | [lower-limit](lower-limit.txt) | 22 | 51,454 |  |
 | [rank-one](rank-one.txt) | 22 | 58,588 |  |
 | [few-translates](few-translates.txt) | 34 | 35,705 |  |
+| [sharp-translates](sharp-translates.txt) | 75 | 40,163 |  |
 | [common-multiples](common-multiples.txt) | 109 | 65,879 |  |
 | [cosine-window](cosine-window.txt) | 18 | 44,674 |  |
 | [fourth-powers](fourth-powers.txt) | 10 | 28,368 |  |
