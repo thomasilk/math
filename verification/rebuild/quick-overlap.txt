@@ -1,0 +1,9 @@
+20719a7cfe5f267dfc5856f0c91e33168684784f7f94d06031997bb006ee3b54  discrepancy.ndjson.zst (uncompressed)
+6ce6eab4c1927e03ad95fb2159ccee1311535e5468f5188895f2b94e2010c2b3  applications.ndjson.zst (uncompressed)
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 179740 declarations with no errors

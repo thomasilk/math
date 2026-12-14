@@ -1,8 +1,8 @@
 # Results and their limits
 
-[Home](README.md) · [Run the checks](VERIFICATION.md) · [Source credits](CREDITS.md)
+[Home](README.md) · [Formal statements](verification/statements/) · [Run the checks](VERIFICATION.md) · [Source credits](CREDITS.md)
 
-Each heading links to a runnable project. Read the mathematical statements before the implementation. A formal implication covers exactly the hypotheses printed in the source. The paper proofs explain why the ideas work and sometimes explore further consequences. Only the listed [targets](verification/projects.json) are counted in the release checks.
+Each heading links to a runnable project. The [statement index](verification/statements/) shows each claim as Lean reports it and links to the definitions and proof. A formal implication covers exactly the hypotheses printed in the source. The paper proofs explain why the ideas work and sometimes explore further consequences. Only the listed [targets](verification/projects.json) are counted in the release checks.
 
 ## Operators and small changes
 

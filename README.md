@@ -2,7 +2,7 @@
 
 Mathematical questions, worked proofs and Lean 4 source. Pick a question, try a small example and follow the argument to the exact statement the computer checked.
 
-[Results and sources](RESULTS.md) · [Verification](VERIFICATION.md) · [Credits and provenance](CREDITS.md)
+[Results and sources](RESULTS.md) · [Statements in Lean](verification/statements/) · [Verification](VERIFICATION.md) · [Credits and provenance](CREDITS.md)
 
 ## A puzzle you can check by hand
 
@@ -42,7 +42,7 @@ The [full guide to the results](RESULTS.md) includes the hypotheses, scope of ve
 
 Lean checks each formal deduction. A separate checker, Nanoda, checks the exported proof terms including their dependencies. Some statements are implications. For three projects using a theorem of OpenAI, there are additional checks that apply the implications to its published proof. Informal explanations, examples beyond the formal statements and numerical experiments are separately identified.
 
-To inspect the local file digests with Python 3.11 or later, run `python3 verify.py files`. For a proof build, see [the reproduction guide](VERIFICATION.md).
+To inspect the local file digests with Python 3.11 or later, run `python3 verify.py files`. See the [fresh build transcripts](verification/rebuild/) for the actual checks or the [reproduction guide](VERIFICATION.md) to run them yourself.
 
 ## Authorship and status
 

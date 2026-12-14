@@ -4,6 +4,10 @@
 
 **Start with the claim.** In [the rank-one example](projects/rank-one/Question.lean), read `universal` and `counterexample` before [the proof](projects/rank-one/Proof.lean). In particular, verify that rank means dimension **exactly one** and the statement quantifies over every bounded operator of that rank. A checker cannot decide whether this matches the question you meant to ask.
 
+## Read or rerun a check
+
+The [statement index](verification/statements/) links each theorem to its source. Its types come from running Lean on the built projects. The [fresh build transcripts](verification/rebuild/) cover every project, starting each time with an empty local build directory and reusing a pinned external dependency cache. For the three projects with a published input, the additional runs also verified the combined proof using the recorded digest of that input. The table links to the first checks where available and the fresh build for the standalone exponential-relations check.
+
 ## What the counts mean
 
 A target is a named declaration selected for checking. It may be a supporting lemma or one part of a larger theorem. Several declarations can express different versions of the same result. Modules are source files replayed against their imported dependencies. Nanoda counts all declarations in a proof export, including dependencies. Shared dependencies occur repeatedly. None of these counts measures the number of new mathematical discoveries.
@@ -21,7 +25,7 @@ A target is a named declaration selected for checking. It may be a supporting le
 | [signed-prime-errors](projects/signed-prime-errors/) | [4](projects/signed-prime-errors/Proof.lean) | [10](projects/signed-prime-errors/checks/replay.txt) | [28,599](projects/signed-prime-errors/checks/nanoda.txt) |  |
 | [overlap](projects/overlap/) | [21](projects/overlap/Proof.lean) | [68](projects/overlap/checks/replay.txt) | [35,378](projects/overlap/checks/standalone.txt) | [179,740](projects/overlap/checks/combined.txt) |
 | [log-digits](projects/log-digits/) | [25](projects/log-digits/Proof.lean) | [102](projects/log-digits/checks/replay.txt) | [31,810](projects/log-digits/checks/standalone.txt) | [180,436](projects/log-digits/checks/combined.txt) |
-| [exponential-relations](projects/exponential-relations/) | [37](projects/exponential-relations/Clients.lean) | [153](projects/exponential-relations/checks/replay.txt) | See combined | [180,845](projects/exponential-relations/checks/combined.txt) |
+| [exponential-relations](projects/exponential-relations/) | [37](projects/exponential-relations/Clients.lean) | [153](projects/exponential-relations/checks/replay.txt) | [34,914](verification/rebuild/exponential-relations.txt) | [180,845](projects/exponential-relations/checks/combined.txt) |
 | [message-in-two](projects/message-in-two/) | [9](projects/message-in-two/Proof.lean) | [78](projects/message-in-two/checks/replay.txt) | [16,994](projects/message-in-two/checks/nanoda.txt) |  |
 | [partial-views](projects/partial-views/) | [51](projects/partial-views/Proof.lean) | [51](projects/partial-views/checks/replay.txt) | [20,465](projects/partial-views/checks/nanoda.txt) |  |
 | [damaged-readings](projects/damaged-readings/) | [63](projects/damaged-readings/Proof.lean) | [47](projects/damaged-readings/checks/replay.txt) | [19,495](projects/damaged-readings/checks/nanoda.txt) |  |

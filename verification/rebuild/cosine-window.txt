@@ -1,0 +1,67 @@
+cosine-window: 32 file digests OK. 6 targets, 18 local modules.
++ lake build +Proof
+✔ [2725/2750] Built Questions (3.9s)
+✔ [2749/2752] Built MathLab.WindowDistance (3.2s)
+✔ [2755/2763] Built MathLab.DirichletEnergy (3.8s)
+✔ [2757/2764] Built MathLab.Action (2.9s)
+✔ [2759/2765] Built MathLab.PinnedArc (3.5s)
+✔ [2762/2767] Built MathLab.WindowEnergy (2.0s)
+✔ [2764/2824] Built MathLab.WindowStability (3.4s)
+✔ [8930/8932] Built Zeta23.ThmD.Functional (18s)
+ℹ [8932/8941] Built Cosine (7.2s)
+info: Cosine.lean:72:0: 'MathLab.Window.cFun_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:73:0: 'MathLab.Window.cFun_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:74:0: 'MathLab.Window.cost_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:75:0: 'MathLab.Window.cost_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [8933/8941] Built MathLab.WindowSquare (3.6s)
+✔ [8934/8941] Built MathLab.WindowModes (3.1s)
+✔ [8935/8941] Built MathLab.SaturatedSine (2.9s)
+✔ [8936/8941] Built MathLab.CosineBump (3.6s)
+✔ [8937/8941] Built MathLab.TravelTime (3.6s)
+✔ [8938/8941] Built MathLab.WindowTransition (3.5s)
+✔ [8939/8941] Built MathLab.WindowCritical (3.5s)
+✔ [8940/8941] Built MathLab.SignedWindow (3.4s)
+ℹ [8941/8941] Built Proof (7.5s)
+info: Proof.lean:83:0: 'Proof.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:84:0: 'Proof.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:85:0: 'Proof.nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:86:0: 'Proof.at_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:87:0: 'Proof.above_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8941 jobs).
++ lake env lean --stdin
+'Proof.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.at_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.above_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathLab.Window.cost_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env leanchecker -v Cosine MathLab Proof Questions Zeta23.ThmD.Functional
+replaying Zeta23.ThmD.Functional
+replaying Questions
+replaying Proof
+replaying MathLab.SaturatedSine
+replaying MathLab.CosineBump
+replaying MathLab.PinnedArc
+replaying MathLab.TravelTime
+replaying MathLab.WindowModes
+replaying MathLab.WindowTransition
+replaying MathLab.Action
+replaying MathLab.SignedWindow
+replaying MathLab.WindowEnergy
+replaying MathLab.WindowSquare
+replaying MathLab.DirichletEnergy
+replaying MathLab.WindowStability
+replaying MathLab.WindowCritical
+replaying MathLab.WindowDistance
+replaying Cosine
+Imported 6 named declarations. Replayed 18 modules.
+Exporting 6 targets to Nanoda.
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 44674 declarations with no errors
+cosine-window: 32 file digests OK. 6 targets, 18 local modules.
+kernel passed for 1 project(s).

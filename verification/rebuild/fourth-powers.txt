@@ -1,0 +1,46 @@
+fourth-powers: 22 file digests OK. 5 targets, 10 local modules.
++ lake build +Proof
+✔ [2037/2081] Built Questions (2.7s)
+✔ [2248/2262] Built MathLab.LogChord (5.1s)
+✔ [2255/2262] Built MathLab.Reciprocal (3.1s)
+✔ [2256/2262] Built MathLab.PrimeGrid (2.8s)
+✔ [2257/2262] Built MathLab.GridMass (2.8s)
+✔ [2258/2262] Built MathLab.GridCell (2.9s)
+✔ [2259/2262] Built MathLab.GridSharp (3.6s)
+✔ [2260/2262] Built MathLab.GridAtom (4.0s)
+✔ [2261/2262] Built MathLab.GridMesh (3.0s)
+ℹ [2262/2262] Built Proof (3.7s)
+info: Proof.lean:25:0: 'Proof.local_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:26:0: 'Proof.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:27:0: 'Proof.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:28:0: 'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:29:0: 'Proof.mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2262 jobs).
++ lake env lean --stdin
+'Proof.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.local_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env leanchecker -v MathLab Proof Questions
+replaying Questions
+replaying Proof
+replaying MathLab.LogChord
+replaying MathLab.GridMesh
+replaying MathLab.Reciprocal
+replaying MathLab.GridMass
+replaying MathLab.PrimeGrid
+replaying MathLab.GridCell
+replaying MathLab.GridSharp
+replaying MathLab.GridAtom
+Imported 5 named declarations. Replayed 10 modules.
+Exporting 5 targets to Nanoda.
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 28368 declarations with no errors
+fourth-powers: 22 file digests OK. 5 targets, 10 local modules.
+kernel passed for 1 project(s).

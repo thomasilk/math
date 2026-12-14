@@ -8,7 +8,7 @@ A verified derivation can be useful even when an earlier proof exists. Phrases s
 
 ## Operators and rank-one perturbations
 
-- [Adi Tcaciuc, On quasinilpotent operators and the invariant subspace problem](https://arxiv.org/abs/1805.03277v2), ``2 and 4, especially the two questions on p. 10. The scalar resolvent test and the distinction between one exceptional amplitude and two are fundamental.
+- [Adi Tcaciuc, On quasinilpotent operators and the invariant subspace problem](https://arxiv.org/abs/1805.03277v2), sections 2 and 4, especially the two questions on p. 10. The scalar resolvent test and the distinction between one exceptional amplitude and two are fundamental.
 - [Claude (Anthropic), A counterexample to the invariant subspace problem on ℓ²](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces). The eleven files in [Minimal](projects/rank-one/Minimal/) are unmodified. [FastPowers](projects/rank-one/FastPowers.lean) changes the tolerances in the construction. See the [upstream notice](projects/rank-one/NOTICE) and [Apache-2.0 text](projects/rank-one/LICENSE-Anthropic).
 - [Cătălin Badea, Theorem A(d)](https://arxiv.org/abs/2612.11974v1) already gives the freedom to prescribe small powers on a subsequence. Here that part is derived for the complex case in Lean.
 - [J. Bračič, R. Drnovšek, M. Kandić, V. Müller and A. Peperko](https://arxiv.org/abs/2612.04103v2), Theorems 6.1 and 6.3, Example 6.2 and the discussion immediately following Theorem 6.3. See [the lower-limit version](projects/lower-limit/).

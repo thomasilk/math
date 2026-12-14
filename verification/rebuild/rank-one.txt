@@ -1,0 +1,72 @@
+rank-one: 36 file digests OK. 2 targets, 22 local modules.
++ lake build +Proof
+✔ [8923/8929] Built Question (7.5s)
+✔ [8924/8929] Built Minimal.Blocks (16s)
+✔ [8925/8931] Built Minimal.Slots (16s)
+✔ [8926/8933] Built Minimal.Lemma1 (9.7s)
+✔ [8927/8935] Built Minimal.Lemma2Setup (15s)
+✔ [8928/8935] Built Minimal.Tower (16s)
+✔ [8929/8936] Built Minimal.Lemma2Split (19s)
+✔ [8930/8938] Built Minimal.Lemma2Reach (7.4s)
+✔ [8931/8938] Built Minimal.Limit (16s)
+ℹ [8932/8938] Built MathLab.Orbit (3.6s)
+info: MathLab/Orbit.lean:88:0: 'MathLab.NoMiddle.cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:89:0: 'MathLab.NoMiddle.commuting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:90:0: 'MathLab.NoMiddle.no_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [8933/8938] Built Minimal.Lemma2 (8.1s)
+✔ [8934/8938] Built MathLab.Decay (2.8s)
+✔ [8935/8938] Built Minimal.Construction (12s)
+ℹ [8936/8938] Built Minimal.Main (6.8s)
+info: Minimal/Main.lean:80:0: 'IspMinimal.exists_no_invariant_subspace' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Minimal/Main.lean:81:0: 'IspMinimal.theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8938/8945] Built FastPowers (7.4s)
+info: FastPowers.lean:135:0: 'MathLab.Fast.exists_fast' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [8939/8945] Built MathLab.Windows (3.8s)
+✔ [8940/8945] Built MathLab.SlowEntire (3.4s)
+✔ [8941/8945] Built MathLab.Resolvent (3.4s)
+✔ [8942/8945] Built MathLab.SmallPowers (3.9s)
+✔ [8943/8945] Built MathLab.RankOne (3.2s)
+ℹ [8944/8945] Built Perturbation (6.9s)
+info: Perturbation.lean:38:0: 'MathLab.Fast.rank_one_perturbations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Perturbation.lean:39:0: 'MathLab.Fast.not_every_quasinilpotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8945/8945] Built Proof (6.9s)
+info: Proof.lean:38:0: 'Proof.example_on_l2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:39:0: 'Proof.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8945 jobs).
++ lake env lean --stdin
+'Proof.example_on_l2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env leanchecker -v FastPowers MathLab Minimal Perturbation Proof Question
+replaying Question
+replaying Proof
+replaying Perturbation
+replaying Minimal.Lemma1
+replaying Minimal.Limit
+replaying Minimal.Construction
+replaying Minimal.Main
+replaying Minimal.Tower
+replaying Minimal.Lemma2
+replaying Minimal.Lemma2Setup
+replaying Minimal.Lemma2Reach
+replaying Minimal.Slots
+replaying Minimal.Blocks
+replaying Minimal.Lemma2Split
+replaying MathLab.RankOne
+replaying MathLab.SmallPowers
+replaying MathLab.SlowEntire
+replaying MathLab.Windows
+replaying MathLab.Orbit
+replaying MathLab.Decay
+replaying MathLab.Resolvent
+replaying FastPowers
+Imported 2 named declarations. Replayed 22 modules.
+Exporting 2 targets to Nanoda.
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 58588 declarations with no errors
+rank-one: 36 file digests OK. 2 targets, 22 local modules.
+kernel passed for 1 project(s).

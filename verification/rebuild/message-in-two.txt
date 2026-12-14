@@ -1,0 +1,190 @@
+message-in-two: 111 file digests OK. 9 targets, 78 local modules.
++ lake build +Proof
+✔ [1958/2003] Built Questions (1.6s)
+✔ [2271/2274] Built MathLab.CycleDerivative (2.4s)
+✔ [2272/2287] Built MathLab.CycleTraces (1.0s)
+✔ [2284/2288] Built MathLab.CycleInterpolation (1.8s)
+✔ [2286/2294] Built MathLab.CycleConstants (2.2s)
+✔ [2292/2328] Built MathLab.CycleElementary (2.4s)
+✔ [2316/2328] Built MathLab.FieldLinear (2.3s)
+✔ [2332/2337] Built MathLab.CycleSlopes (2.5s)
+✔ [2334/2340] Built MathLab.FieldGround (2.6s)
+✔ [2336/2441] Built MathLab.FieldTraces (2.2s)
+✔ [2425/2441] Built MathLab.FieldEnvelope (3.0s)
+✔ [2426/2441] Built MathLab.FieldPartial (3.0s)
+✔ [2427/2441] Built MathLab.FieldLogs (2.5s)
+✔ [2428/2441] Built MathLab.FieldForward (2.3s)
+✔ [2429/2441] Built MathLab.FieldRelations (3.3s)
+✔ [2430/2441] Built MathLab.FieldDuality (2.9s)
+✔ [2431/2444] Built MathLab.FieldMoments (2.6s)
+✔ [2432/2454] Built MathLab.FieldProjective (2.3s)
+✔ [2434/2454] Built MathLab.FieldForms (2.2s)
+✔ [2435/2454] Built MathLab.CyclePartial (2.5s)
+✔ [2436/2454] Built MathLab.CycleEigen (3.1s)
+✔ [2437/2454] Built MathLab.FieldGrow (2.1s)
+✔ [2438/2454] Built MathLab.FieldSpan (2.3s)
+✔ [2439/2454] Built MathLab.CycleSeparation (2.2s)
+✔ [2440/2457] Built MathLab.FieldBasis (2.6s)
+✔ [2441/2457] Built MathLab.CycleLines (2.5s)
+✔ [2442/2457] Built MathLab.FieldLines (2.0s)
+✔ [2443/2457] Built MathLab.CycleEdges (2.6s)
+✔ [2444/2457] Built MathLab.FieldTranslate (2.0s)
+✔ [2445/2457] Built MathLab.CycleVariation (2.8s)
+✔ [2446/2457] Built MathLab.FieldRoots (2.7s)
+✔ [2447/2457] Built MathLab.CycleIsolation (3.2s)
+✔ [2448/2457] Built MathLab.FieldForest (2.3s)
+✔ [2449/2457] Built MathLab.CycleDirections (2.5s)
+✔ [2450/2457] Built MathLab.CycleDiagrams (1.0s)
+✔ [2451/2457] Built MathLab.CycleClassification (2.4s)
+✔ [2452/2457] Built MathLab.CyclePolynomial (4.1s)
+✔ [2453/2457] Built MathLab.FieldTree (2.2s)
+✔ [2454/2457] Built MathLab.CycleDegrees (2.5s)
+✔ [2455/2459] Built MathLab.CycleNormalize (2.4s)
+✔ [2456/2600] Built MathLab.CycleApplications (2.7s)
+✔ [2679/2715] Built MathLab.CycleExample (3.9s)
+✔ [2680/2715] Built MathLab.FieldRealTree (2.9s)
+✔ [2681/2715] Built MathLab.CodeContraction (2.5s)
+✔ [2682/2715] Built MathLab.CodeStreams (2.2s)
+✔ [2683/2715] Built MathLab.CodeSolution (2.7s)
+✔ [2684/2715] Built MathLab.CodeCycles (2.9s)
+✔ [2685/2715] Built MathLab.CodeDigits (2.6s)
+✔ [2686/2715] Built MathLab.CodePeriodic (2.5s)
+✔ [2687/2715] Built MathLab.CodePrefix (2.5s)
+✔ [2688/2715] Built MathLab.CodeBounded (2.3s)
+✔ [2689/2715] Built MathLab.CodeGreedy (3.8s)
+✔ [2690/2715] Built MathLab.CodeDensity (2.8s)
+✔ [2691/2715] Built MathLab.CodeBranches (2.8s)
+✔ [2692/2715] Built MathLab.CodeMinimum (2.7s)
+✔ [2693/2715] Built MathLab.CodeContinuum (3.4s)
+✔ [2694/2715] Built MathLab.CodeInfinite (2.6s)
+✔ [2695/2715] Built MathLab.MessageOrder (2.7s)
+✔ [2696/2715] Built MathLab.MessageChoice (2.8s)
+✔ [2697/2715] Built MathLab.MessageRun (2.6s)
+✔ [2698/2715] Built MathLab.MessageLift (2.5s)
+✔ [2699/2715] Built MathLab.MessageUniversal (2.9s)
+✔ [2700/2715] Built MathLab.MessageSquaring (2.6s)
+✔ [2701/2715] Built MathLab.MessageSmall (2.5s)
+✔ [2702/2715] Built MathLab.MessageGrid (2.3s)
+✔ [2703/2715] Built MathLab.MessageBounds (2.2s)
+✔ [2704/2715] Built MathLab.MessageEliminate (2.7s)
+✔ [2705/2715] Built MathLab.MessageDelay (2.3s)
+✔ [2706/2715] Built MathLab.MessageFuture (2.6s)
+✔ [2707/2715] Built MathLab.MessageTile (2.4s)
+✔ [2708/2715] Built MathLab.MessageAbsolute (2.2s)
+✔ [2709/2715] Built MathLab.MessageInvariant (1.8s)
+✔ [2710/2715] Built MathLab.MessageObstructions (3.5s)
+✔ [2711/2715] Built MathLab.MessageEncoder (2.9s)
+✔ [2712/2715] Built MathLab.MessagePlans (1.9s)
+✔ [2713/2715] Built MathLab.MessageOne (2.0s)
+✔ [2714/2715] Built MathLab.MessageSharp (1.9s)
+ℹ [2715/2715] Built Proof (2.5s)
+info: Proof.lean:86:0: 'Proof.seedValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:87:0: 'Proof.singleWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:88:0: 'Proof.atEquality' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:89:0: 'Proof.above' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:90:0: 'Proof.thresholdTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:91:0: 'Proof.alphabet' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:92:0: 'Proof.prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:93:0: 'Proof.allFuture' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:94:0: 'Proof.noMessage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2715 jobs).
++ lake env lean --stdin
+'Proof.seedValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.singleWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.atEquality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.thresholdTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.alphabet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.allFuture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.noMessage' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env leanchecker -v MathLab Proof Questions
+replaying Questions
+replaying Proof
+replaying MathLab.FieldTranslate
+replaying MathLab.FieldRelations
+replaying MathLab.CodePeriodic
+replaying MathLab.MessageRun
+replaying MathLab.FieldSpan
+replaying MathLab.CodeSolution
+replaying MathLab.CodeDigits
+replaying MathLab.FieldLinear
+replaying MathLab.CycleDerivative
+replaying MathLab.MessageUniversal
+replaying MathLab.CodeBounded
+replaying MathLab.FieldEnvelope
+replaying MathLab.CycleSeparation
+replaying MathLab.MessageAbsolute
+replaying MathLab.FieldProjective
+replaying MathLab.CycleLines
+replaying MathLab.FieldForms
+replaying MathLab.MessageSharp
+replaying MathLab.CycleVariation
+replaying MathLab.MessageEliminate
+replaying MathLab.MessageObstructions
+replaying MathLab.CyclePolynomial
+replaying MathLab.CycleIsolation
+replaying MathLab.FieldRoots
+replaying MathLab.CycleEdges
+replaying MathLab.FieldForest
+replaying MathLab.FieldDuality
+replaying MathLab.CycleConstants
+replaying MathLab.CodeContinuum
+replaying MathLab.MessageEncoder
+replaying MathLab.CodeInfinite
+replaying MathLab.FieldTree
+replaying MathLab.FieldGround
+replaying MathLab.CodeStreams
+replaying MathLab.FieldTraces
+replaying MathLab.MessageBounds
+replaying MathLab.MessageOrder
+replaying MathLab.MessageFuture
+replaying MathLab.CodeDensity
+replaying MathLab.CycleDiagrams
+replaying MathLab.MessageOne
+replaying MathLab.MessageDelay
+replaying MathLab.CodeCycles
+replaying MathLab.CycleTraces
+replaying MathLab.CycleElementary
+replaying MathLab.MessageTile
+replaying MathLab.MessageLift
+replaying MathLab.CodeMinimum
+replaying MathLab.FieldMoments
+replaying MathLab.FieldRealTree
+replaying MathLab.FieldForward
+replaying MathLab.CycleClassification
+replaying MathLab.FieldLines
+replaying MathLab.CycleDegrees
+replaying MathLab.MessagePlans
+replaying MathLab.CodeBranches
+replaying MathLab.CycleDirections
+replaying MathLab.MessageSmall
+replaying MathLab.MessageChoice
+replaying MathLab.CodeGreedy
+replaying MathLab.MessageGrid
+replaying MathLab.CycleNormalize
+replaying MathLab.FieldBasis
+replaying MathLab.FieldGrow
+replaying MathLab.CycleEigen
+replaying MathLab.MessageSquaring
+replaying MathLab.FieldPartial
+replaying MathLab.FieldLogs
+replaying MathLab.CycleSlopes
+replaying MathLab.CodeContraction
+replaying MathLab.MessageInvariant
+replaying MathLab.CyclePartial
+replaying MathLab.CycleExample
+replaying MathLab.CycleApplications
+replaying MathLab.CodePrefix
+replaying MathLab.CycleInterpolation
+Imported 9 named declarations. Replayed 78 modules.
+Exporting 9 targets to Nanoda.
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 16994 declarations with no errors
+message-in-two: 111 file digests OK. 9 targets, 78 local modules.
+kernel passed for 1 project(s).

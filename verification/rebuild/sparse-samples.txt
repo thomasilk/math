@@ -1,0 +1,46 @@
+sparse-samples: 24 file digests OK. 5 targets, 10 local modules.
++ lake build +Proof
+✔ [2037/2043] Built Questions (2.8s)
+✔ [2040/2043] Built MathLab.LogWaves (2.3s)
+✔ [2041/2043] Built MathLab.WaveSum (2.7s)
+✔ [2042/2050] Built MathLab.SparseCover (3.4s)
+✔ [2048/2054] Built MathLab.PhaseReturn (2.5s)
+✔ [2050/2054] Built MathLab.PeakSum (2.4s)
+✔ [2051/2054] Built MathLab.SampleBound (2.4s)
+✔ [2052/2054] Built MathLab.SampleSpectrum (2.3s)
+✔ [2053/2054] Built MathLab.PeakSpectrum (2.5s)
+ℹ [2054/2054] Built Proof (2.4s)
+info: Proof.lean:29:0: 'Proof.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:30:0: 'Proof.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:31:0: 'Proof.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:32:0: 'Proof.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:33:0: 'Proof.off_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2054 jobs).
++ lake env lean --stdin
+'Proof.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.off_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env leanchecker -v MathLab Proof Questions
+replaying Questions
+replaying Proof
+replaying MathLab.PhaseReturn
+replaying MathLab.PeakSum
+replaying MathLab.SampleBound
+replaying MathLab.PeakSpectrum
+replaying MathLab.SampleSpectrum
+replaying MathLab.LogWaves
+replaying MathLab.SparseCover
+replaying MathLab.WaveSum
+Imported 5 named declarations. Replayed 10 modules.
+Exporting 5 targets to Nanoda.
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 19094 declarations with no errors
+sparse-samples: 24 file digests OK. 5 targets, 10 local modules.
+kernel passed for 1 project(s).

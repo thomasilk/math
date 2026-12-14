@@ -1,0 +1,194 @@
+overlap: 114 file digests OK. 21 targets, 68 local modules.
++ lake build +Proof
+✔ [2221/2230] Built MathLab.TwinData (2.3s)
+✔ [2309/2312] Built Questions (2.8s)
+✔ [2310/2312] Built MathLab.CycleDerivative (2.3s)
+✔ [2311/2322] Built MathLab.CycleTraces (2.0s)
+✔ [2318/2322] Built MathLab.CycleInterpolation (1.8s)
+✔ [2320/2322] Built MathLab.CycleConstants (2.3s)
+✔ [2321/2347] Built MathLab.CycleElementary (2.3s)
+✔ [2343/2359] Built MathLab.FieldLinear (2.3s)
+✔ [2346/2359] Built MathLab.CycleSlopes (2.6s)
+✔ [2347/2359] Built MathLab.FieldGround (3.7s)
+✔ [2348/2359] Built MathLab.FieldPartial (4.5s)
+✔ [2349/2359] Built MathLab.FieldEnvelope (3.8s)
+✔ [2350/2359] Built MathLab.FieldTraces (2.3s)
+✔ [2351/2359] Built MathLab.FieldLogs (2.3s)
+✔ [2352/2359] Built MathLab.FieldForward (2.1s)
+✔ [2353/2359] Built MathLab.FieldRelations (2.7s)
+✔ [2354/2359] Built MathLab.FieldDuality (2.2s)
+✔ [2355/2359] Built MathLab.FieldRigid (1.7s)
+✔ [2356/2359] Built MathLab.FieldMixed (1.9s)
+✔ [2357/2360] Built MathLab.FieldStages (2.5s)
+✔ [2358/2376] Built MathLab.FieldStack (2.3s)
+✔ [2363/2380] Built MathLab.CyclePartial (2.6s)
+✔ [2364/2380] Built MathLab.FieldLift (2.2s)
+✔ [2365/2380] Built MathLab.CycleEigen (2.3s)
+✔ [2366/2380] Built MathLab.FieldHeights (3.0s)
+✔ [2367/2380] Built MathLab.CycleSeparation (2.7s)
+✔ [2368/2381] Built MathLab.CycleLines (2.6s)
+✔ [2369/2382] Built MathLab.CycleEdges (3.1s)
+✔ [2371/2383] Built MathLab.CycleVariation (3.1s)
+✔ [2373/2383] Built MathLab.CycleIsolation (2.5s)
+✔ [2375/2383] Built MathLab.CycleDirections (2.3s)
+✔ [2376/2383] Built MathLab.CycleDiagrams (2.6s)
+✔ [2377/2384] Built MathLab.CycleClassification (2.2s)
+✔ [2378/2385] Built MathLab.CyclePolynomial (3.7s)
+✔ [2380/2385] Built MathLab.DepthLevels (2.5s)
+✔ [2382/2387] Built MathLab.DepthUnion (2.4s)
+✔ [2383/2387] Built MathLab.TwinRates (2.5s)
+✔ [2385/2439] Built MathLab.TwinHeights (2.4s)
+✔ [2560/2566] Built MathLab.TwinLogs (2.9s)
+✔ [2562/2566] Built MathLab.TwinReverse (2.4s)
+✔ [2563/2567] Built MathLab.TwinSeparation (2.4s)
+✔ [2564/2567] Built MathLab.TwinTogether (2.4s)
+✔ [2566/2602] Built MathLab.TwinSplit (2.6s)
+✔ [2860/2874] Built MathLab.TwinMeet (2.1s)
+✔ [2861/2874] Built OAI.NumberTheory.Transcendence.Shared.FieldDerivation (4.4s)
+✔ [2862/2874] Built MathLab.TwinMove (3.6s)
+✔ [2863/2874] Built MathLab.TwinRelation (2.0s)
+✔ [2864/2874] Built MathLab.TwinRecover (2.8s)
+✔ [2865/2874] Built MathLab.TwinDisjoint (2.0s)
+✔ [2866/2874] Built MathLab.TwinAmalgam (3.6s)
+✔ [2867/2874] Built MathLab.TwinJoin (2.3s)
+✔ [2868/2876] Built MathLab.TwinRecipe (2.6s)
+✔ [2869/2883] Built MathLab.TwinLedger (2.4s)
+✔ [2870/2883] Built MathLab.TwinSpectral (2.4s)
+✔ [2872/2885] Built MathLab.TwinFresh (3.1s)
+✔ [2873/2885] Built MathLab.CodeScale (2.7s)
+✔ [2874/2885] Built MathLab.TwinSums (2.0s)
+✔ [2875/2885] Built MathLab.TwinAnswers (2.8s)
+✔ [2876/2885] Built MathLab.TwinBranch (2.4s)
+✔ [2877/2885] Built MathLab.TwinSelect (2.5s)
+✔ [2878/2885] Built MathLab.TwinIdentity (2.2s)
+✔ [2879/2885] Built MathLab.TwinPair (2.6s)
+✔ [2880/2885] Built MathLab.TwinWeights (2.6s)
+✔ [2881/2885] Built MathLab.TwinBranchTest (2.5s)
+✔ [2882/2885] Built MathLab.TwinMerge (2.1s)
+✔ [2883/2885] Built MathLab.TwinQuotient (2.8s)
+✔ [2884/2885] Built MathLab.TwinDelay (2.6s)
+ℹ [2885/2885] Built Proof (3.5s)
+info: Proof.lean:135:0: 'Proof.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:136:0: 'Proof.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:137:0: 'Proof.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:138:0: 'Proof.modularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:139:0: 'Proof.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:140:0: 'Proof.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:141:0: 'Proof.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:142:0: 'Proof.cheng' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:143:0: 'Proof.towers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:144:0: 'Proof.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:145:0: 'Proof.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:146:0: 'Proof.exponentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:147:0: 'Proof.recipe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:148:0: 'Proof.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:149:0: 'Proof.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:150:0: 'Proof.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:151:0: 'Proof.histories' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:152:0: 'Proof.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:153:0: 'Proof.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:154:0: 'Proof.prefixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:155:0: 'Proof.relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2885 jobs).
++ lake env lean --stdin
+'Proof.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.modularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.cheng' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.towers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.exponentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.recipe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.histories' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.prefixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.relations' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env leanchecker -v MathLab OAI Proof Questions
+replaying Questions
+replaying Proof
+replaying OAI.NumberTheory.Transcendence.Shared.FieldDerivation
+replaying MathLab.FieldRelations
+replaying MathLab.FieldLinear
+replaying MathLab.CycleDerivative
+replaying MathLab.TwinMeet
+replaying MathLab.TwinMove
+replaying MathLab.FieldEnvelope
+replaying MathLab.CycleSeparation
+replaying MathLab.TwinHeights
+replaying MathLab.TwinTogether
+replaying MathLab.CycleLines
+replaying MathLab.TwinAmalgam
+replaying MathLab.DepthLevels
+replaying MathLab.TwinSplit
+replaying MathLab.TwinReverse
+replaying MathLab.CycleVariation
+replaying MathLab.CyclePolynomial
+replaying MathLab.CycleIsolation
+replaying MathLab.CycleEdges
+replaying MathLab.TwinSeparation
+replaying MathLab.FieldDuality
+replaying MathLab.CycleConstants
+replaying MathLab.TwinWeights
+replaying MathLab.TwinRecover
+replaying MathLab.FieldGround
+replaying MathLab.DepthUnion
+replaying MathLab.TwinIdentity
+replaying MathLab.FieldTraces
+replaying MathLab.TwinLedger
+replaying MathLab.TwinMerge
+replaying MathLab.CycleDiagrams
+replaying MathLab.TwinData
+replaying MathLab.TwinSums
+replaying MathLab.FieldMixed
+replaying MathLab.TwinBranch
+replaying MathLab.FieldLift
+replaying MathLab.TwinSelect
+replaying MathLab.TwinLogs
+replaying MathLab.CycleTraces
+replaying MathLab.CycleElementary
+replaying MathLab.TwinDisjoint
+replaying MathLab.TwinRecipe
+replaying MathLab.TwinQuotient
+replaying MathLab.TwinSpectral
+replaying MathLab.CodeScale
+replaying MathLab.FieldForward
+replaying MathLab.CycleClassification
+replaying MathLab.FieldRigid
+replaying MathLab.CycleDirections
+replaying MathLab.TwinFresh
+replaying MathLab.TwinDelay
+replaying MathLab.TwinBranchTest
+replaying MathLab.FieldHeights
+replaying MathLab.TwinRelation
+replaying MathLab.TwinRates
+replaying MathLab.CycleEigen
+replaying MathLab.FieldPartial
+replaying MathLab.FieldLogs
+replaying MathLab.CycleSlopes
+replaying MathLab.FieldStages
+replaying MathLab.TwinJoin
+replaying MathLab.FieldStack
+replaying MathLab.TwinAnswers
+replaying MathLab.CyclePartial
+replaying MathLab.TwinPair
+replaying MathLab.CycleInterpolation
+Imported 21 named declarations. Replayed 68 modules.
+Exporting 21 targets to Nanoda.
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 35378 declarations with no errors
+overlap: 114 file digests OK. 21 targets, 68 local modules.
+kernel passed for 1 project(s).
