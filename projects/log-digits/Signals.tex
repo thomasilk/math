@@ -1,0 +1,2504 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Reading a number in logarithms},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\newcommand{\F}{\mathcal F}
+\newcommand{\Hb}{H_0}
+\newcommand{\acl}{\operatorname{acl}}
+\newcommand{\digit}{\operatorname{digit}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\prooflabel}[1]{\smallfoot{\textsf{Lean}\quad\lean{#1}}}
+\newcommand{\cd}{\mathcal C}
+\newcommand{\powd}{\mathsf E}
+\newcommand{\word}[1]{\text{\ttfamily#1}}
+\newcommand{\mathlab}[1]{\smallfoot{\textsf{Lean modules}\quad \lean{#1}}}
+\begin{document}
+\fontsize{13.1pt}{15.8pt}\selectfont
+\kicker{A worked application of OpenAI's differential independence theorem}
+{\fontsize{31}{35}\selectfont\bfseries\color{ink} Reading a number\\in logarithms\par}
+\vspace{13pt}
+Start with 2. Exponentiate it and subtract 6. The result is about
+$1.389$. Exponentiate again and subtract 2. Now you have about
+$2.011$. Choose each subtraction to stay inside the same short
+interval. How much more complicated do the numbers get?
+
+\begin{center}
+\begin{tikzpicture}[x=1.12cm,y=.58cm]
+ \fill[pale,rounded corners=3pt] (6.56,-.16) rectangle (8.32,8.4);
+ \foreach \n in {0,2,4,6,8} {
+   \draw[black!16] (0,\n)--(8.2,\n);
+   \node[left,font=\footnotesize\sffamily] at (-.08,\n){\n};
+   \node[below,font=\footnotesize\sffamily] at (\n,-.07){\n};}
+ \draw[spot,line width=1.3pt,dashed] (0,0)--(8,8);
+ \draw[accent,line width=1.6pt] (3,0)--(6,3)--(7,4)--(8,5);
+ \draw[accent,line width=1.6pt] (0,3)--(3,0);
+ \foreach \n in {0,...,8} {\fill[accent] (\n,{abs(\n-3)}) circle (2pt);}
+ \node[right,align=left,fill=white,text=spot,font=\small\sffamily] at (.2,6.2) {Start from 2};
+ \node[align=left,fill=white,text=accent,font=\small\sffamily] at (1.76,3.85) {A nearby start};
+ \node[anchor=west,font=\scriptsize\sffamily] at (8.16,-.31){Step};
+ \node[anchor=west,font=\scriptsize\sffamily] at (-.16,8.7){Depth};
+\end{tikzpicture}
+\end{center}
+
+The dashed line starts at zero because 2 is algebraic. The green
+line can come from a number agreeing with 2 for a million
+logarithm digits. Its depth drops three times before climbing.
+Both claims use the discrepancy theorem.
+
+\key{The surprise.} Two exact depth measurements determine the
+infinite graph. No finite number of logarithm digits determines
+even the first depth.
+
+\smallfoot{Study note by Codex, 14 December 2026. The examples and deductions are
+applications developed for this study. No claim of priority is made.}
+
+\pg{01}{The question}{What did the subtraction encode?}
+At a step we have a number $x$. Choose a nonnegative integer
+$b$ and produce a new number $y$ by the rule
+\[
+                    \e^x=y+b+2.
+\]
+You can run this machine backwards, too. If you know the digit
+$b$ and the later value $y$, the older value is
+\[
+                     L_b(y)=\log(y+b+2).
+\]
+Thus a long row of digits gives a nest of logarithms. Every new
+level makes the choice of the last unknown value matter less.
+
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=1cm]
+ \foreach \i/\t in {0/2,1/1.389,2/2.011,3/1.471} {
+ \node[draw=accent,rounded corners=3pt,fill=pale,minimum width=1.6cm,minimum height=.85cm]
+ at (2.6*\i,0) {$\t$}; }
+ \foreach \i/\b in {0/4,1/0,2/4} {
+ \draw[->,thick,accent] (2.6*\i+.77,.13)--(2.6*\i+1.83,.13);
+ \draw[<-,thick,spot] (2.6*\i+.77,-.13)--(2.6*\i+1.83,-.13);
+ \node[above,text=accent] at (2.6*\i+1.30,.23){$\b$};}
+\end{tikzpicture}
+\end{center}
+
+The top labels are the first three digits of the preferred
+reading of 2. A digit 4 means subtract $4+2=6$ after taking the
+exponential. The next digit 0 means subtract 2.
+
+\step{Question one.}{Which infinite digit sequences have a well-defined value? How many sequences can represent one number?}
+
+\step{Question two.}{Which intermediate values satisfy polynomial equations together, and what do the equations look like?}
+
+\step{Question three.}{How many rounds of exponentials and logarithms are actually needed to produce those values?}
+
+\smallfoot{Throughout, $\log$ on positive reals is natural. A tail is the value
+left after a given number of digits have been read. Step zero is the start.}
+
+\pg{01}{The question}{The cost of a calculation}
+A round begins with a field of available numbers. At the start of
+the game every complex algebraic number is already available.
+This includes fractions, $\sqrt{2}$, $\ii$, and every root of every
+nonzero polynomial with rational coefficients.
+
+Each round lets you do three things.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item Exponentiate any numbers available at the start.
+\item Take any complex logarithms of nonzero numbers available at the start.
+\item Take field operations and solve arbitrary nonzero polynomial
+equations with the numbers obtained so far.
+\end{enumerate}
+There is no limit on how many operations you perform side by
+side. An exponential of a newly produced logarithm has to wait
+for the next round if you need to use that particular recipe.
+
+\key{Depth} is the fewest rounds that suffice among \emph{all}
+recipes. A long formula can have small depth. For instance,
+$\e^{\log 2}=2$ has depth zero. Both $\e$ and $\pi$ have depth one,
+using $\e=\exp(1)$ and $\pi=-\ii\log(-1)$ for a suitable branch,
+together with their classical transcendence.
+
+Write $K_d$ for the numbers available after $d$ rounds. Write
+$\F=\bigcup_d K_d$. Call its elements elementary in this note.
+
+A finite recipe is easy to exhibit. Excluding every shorter recipe
+requires a theorem. The discrepancy theorem, denoted $\Disc$,
+will do precisely that job.
+
+\smallfoot{The cost concerns mathematical expressions. It measures neither
+computer time nor the number of digits needed for numerical accuracy.}
+
+\pg{01}{The question}{A short route through the proofs}
+\step{For a first reading}{Follow the example on pages 5--8, the idea
+of a field derivative on pages 14--16, and the depth argument on
+pages 19--25. The calculations can be explored in
+\lean{Read.html} and \lean{Depth.html}.}
+
+\step{For the surprising case of 2}{Every positive bounded reading
+of 2 has a tail after the first step whose entries, taken all
+together, satisfy no nonzero polynomial with algebraic
+coefficients. This uses $\Disc$. Many different readings of 2
+exist. Mixing the readings produces exact relations.}
+
+\step{For the construction}{Pages 26--36 explain how to build all
+allowed depth patterns. Pages 37--40 connect the proof to the
+numerical experiment and explain why the first differing digit
+can be certified despite extreme closeness.}
+
+\step{For the alternatives}{The later parts study repeating digits,
+prediction and analytic continuation, then classify polynomial
+relations by the history of a path. A growth argument proves a
+version for almost all starting numbers without $\Disc$.}
+
+\step{For verification}{The final pages distinguish the 25 Lean
+targets, additional written deductions and numerical checks.
+The associated archive contains the questions, proofs, programs
+and a way to apply the published proof of $\Disc$ directly.}
+
+\key{One convention.} An infinite family is algebraically
+independent over a field if every finite list with distinct
+indices is. A polynomial in these variables has only finitely
+many terms and uses only finitely many indices.
+
+\smallfoot{For a shorter project with no transcendence input, see the companion
+note \emph{A message in the number 2}. It asks which messages can be put into the digits.}
+
+\pg{02}{The reading rule}{The number at the bottom}
+There is a unique positive real number $r$ with
+\[
+  \e^r=r+2,\qquad r=1.14619322062058\ldots .
+\]
+Indeed $x\mapsto \e^x-x$ is strictly increasing for $x>0$. At
+$1$ it is below 2 and at $4/3$ it is above 2, as even a few terms
+of the exponential series show. In particular $1<r<4/3$.
+
+The constant stream of zeros reads $r$. Starting from $r$ and
+applying $L_0$ leaves $r$ unchanged forever.
+
+\key{Definition.} An infinite stream $b_0,b_1,\ldots$ of
+nonnegative integers \emph{reads} $t$ if there are positive, bounded
+numbers $x_0,x_1,\ldots$ with
+\[
+       x_0=t,\qquad x_i=\log(x_{i+1}+b_i+2).
+\]
+The boundedness requirement matters. For the all-zero stream one
+could otherwise start from any $t>r$ and set
+$x_{i+1}=\e^{x_i}-2$. The distance to $r$ would more than triple
+each time. Those exploding tails obscure the intended meaning of
+the infinite logarithm.
+
+For a fixed stream the first value determines every later one by
+the forward equation. We shall show that boundedness determines
+the first value too.
+
+\prooflabel{Questions.Reads, Questions.Names, Proof.readable}
+
+\pg{02}{The reading rule}{An error that shrinks backwards}
+On the nonnegative half-line the derivative of a letter is
+\[
+              L_k'(y)=\frac1{y+k+2}\le\frac12.
+\]
+So after reading $n$ letters backwards, any uncertainty in the
+terminal value has been divided by at least $2^n$.
+
+Suppose $x_i$ and $y_i$ are two bounded readings of the same
+digits. Let $C$ bound both sequences in absolute value. Starting
+from any index $i$ gives
+\[
+                 |x_i-y_i|\le 2C\,2^{-n}
+                 \qquad\text{for every }n.
+\]
+Consequently $x_i=y_i$ at every position.
+
+\key{A lower bound.} Since $L_k(y)\ge L_0(y)$, the same reasoning
+with the constant reading $r$ gives
+\[
+       (r-x_i)_+\le 2^{-n}(r-x_{i+n})_+\le 2^{-n}r .
+\]
+Here $s_+=\max(s,0)$. It follows that every tail is at least $r$.
+If $x_i=r$, then $x_{i+1}+b_i=r$, so $b_i=0$ and $x_{i+1}=r$.
+Only all zeros can read $r$.
+
+We can now sharpen the derivative bound on any interval between
+actual tails. It is at most $1/(r+2)$, strictly less than $1/3$.
+A one-unit error far down the nest becomes smaller than $3^{-n}$
+at its beginning.
+
+\mathlab{CodeContraction, CodeMinimum, CodeBounded}
+
+\pg{02}{The reading rule}{Exactly which streams work?}
+\key{Answer.} An infinite stream reads a number if and only if
+its digits are bounded. In the forward equation
+$b_i=\e^{x_i}-x_{i+1}-2$, bounded positive tails immediately give
+bounded digits.
+
+For the converse suppose $0\le b_i\le B$. The interval
+$[r,r+B]$ is preserved by each backwards letter. The lower end
+follows by monotonicity. For the upper end,
+\[
+    \e^{r+B}=(r+2)\e^B\ge(r+2)(1+B)\ge r+2+2B .
+\]
+Thus $L_k(r+B)\le r+B$ for $k\le B$.
+
+At position $i$, form a finite nest from the next $n$ digits,
+placing $r$ at the far end. Denote its value by $u_{i,n}$.
+Adding one more inner letter replaces $r$ by something at least
+$r$, so $u_{i,n}$ increases weakly with $n$. It stays in
+$[r,r+B]$ and therefore has a limit $x_i$. Pass to the limit in
+\[
+                u_{i,n+1}=L_{b_i}(u_{i+1,n}).
+\]
+This is the required reading. Write $X(b)=x_0$ and write
+$\sigma b$ for the stream with its first digit deleted. We have
+$x_i=X(\sigma^i b)$.
+
+The finite nest has the quantitative guarantee
+\[
+                 0\le x_i-u_{i,n}\le B(r+2)^{-n}.
+\]
+\prooflabel{Proof.readable. See CodeSolution and CodeInfinite.}
+
+\pg{02}{The reading rule}{How to read any number above the floor}
+Start at $t\ge r$. Subtract as much as possible while keeping
+the next value at least $r$. The greedy digit and the new tail are
+\[
+ \begin{split}
+   b(x)&=\lfloor \e^x-2-r\rfloor,\\
+   T(x)&=\e^x-2-b(x)\in[r,r+1).
+ \end{split}
+\]
+Iteration produces positive bounded tails, including the possibly
+large first value. Hence every $t\ge r$ is readable. Starting with
+the second digit, every greedy digit lies between 0 and 5 since
+\[
+ \e^{r+1}-2-r=(\e-1)(r+2)<1.72\,(10/3)<6 .
+\]
+
+\key{Example.} Start at 2 and write $x_i=T^i(2)$.
+\begin{center}
+\begin{tabular}{r@{\quad}l@{\qquad}r@{\quad}l}
+\toprule
+$i$ & $x_i$ & $b_i$ & $x_{i+1}$\\
+\midrule
+0 & $2$             &4&$1.389056098\ldots$\\
+1 & $1.389056098\ldots$ &0&$2.011062219\ldots$\\
+2 & $2.011062219\ldots$ &4&$1.471249241\ldots$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first sixteen digits are \code{4041031132200024}. For
+$\log4$ the first digit is 0 and the first tail is exactly 2.
+From then on the same row of digits starts again, one step later.
+
+\prooflabel{Proof.greedy\_exists, Proof.image}
+
+
+\pg{02}{The reading rule}{Cutting off an infinite nest}
+Keep the first $n\ge1$ greedy digits of $t$. Continue them by
+zeros. This replaces $T^n(t)$ by $r$. Call the result $t_n$. The
+last value has decreased by less than 1, so
+\[
+       0\le t-t_n<(r+2)^{-n}.
+\]
+The numbers $t_n$ approach from below. A zero digit at the next
+step leaves the approximation unchanged.
+
+For $t=2$ the errors are much smaller than the general bound.
+These displayed figures are rounded.
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+Digits & $t_n$ or its leading digits & $2-t_n$\\
+\midrule
+1 & $1.9665797982\ldots$ & $3.3420\cdot10^{-2}$\\
+2 & $1.9665797982\ldots$ & $3.3420\cdot10^{-2}$\\
+3 & $1.9984896161\ldots$ & $1.5104\cdot10^{-3}$\\
+7 & $1.9999957800\ldots$ & $4.2200\cdot10^{-6}$\\
+12 & $1.9999999998\ldots$ & $1.7170\cdot10^{-10}$\\
+32 & $1.9999999999\ldots$ & $1.1077\cdot10^{-24}$\\
+128 & $1.9999999999\ldots$ & $4.6387\cdot10^{-92}$\\
+256 & $1.9999999999\ldots$ & $4.5293\cdot10^{-182}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In particular, numbers read by eventually zero streams are
+dense throughout $[r,\infty)$. Later we will see that under
+$\Disc$ each of these approximants lies outside the entire
+elementary field $\F$, even when its limit is the integer 2.
+
+\prooflabel{Proof.approximation. Numerical data in digits.json.}
+
+\pg{02}{The reading rule}{One number has many names}
+The greedy convention is a choice. In the first step from 2
+you can subtract 5 instead of 6. This leaves $2.389056098\ldots$,
+which is still above $r$. Use greedy digits thereafter.
+\[
+ \begin{array}{c@{\quad}c}
+ \text{first choice }4 & \word{4041031132200024}\ldots\\
+ \text{first choice }3 & \word{3732112050243034}\ldots
+ \end{array}
+\]
+Both rows read 2. In fact \emph{every} $t>r$ has as many bounded
+readings as there are real numbers.
+
+To see why, first use digit zero repeatedly until the tail is
+at least $r+\tfrac12$. This takes finitely many steps since the
+distance from $r$ grows by a factor greater than 3 each time.
+From any $x\ge r+\tfrac12$ set
+\[
+                k=\left\lfloor\e^x-2-r-\tfrac12\right\rfloor.
+\]
+We have $k\ge1$ using $\e^{1/2}\ge3/2$ and $r>1$. Choose
+either $k$ or $k-1$ as the next digit. Both new tails lie in
+$[r+\tfrac12,r+\tfrac52)$.
+
+An arbitrary stream of bits now determines a reading. Two bit
+streams first differing at a given position have the same past,
+so their chosen digits at that position differ. All tails stay
+bounded. This gives the lower cardinality bound. There are only
+continuum many integer sequences altogether.
+
+\prooflabel{Proof.image. See CodeBranches and CodeContinuum.}
+
+\pg{02}{The reading rule}{How a whole message fits into 2}
+Here is a useful test of the construction. Can we prescribe the
+parity of every digit? Can we even specify every digit modulo 4?
+
+Let $m\ge1$ and choose an infinite message $a_i\in\{0,\ldots,m-1\}$.
+Its least possible reading is $\alpha_0=X(a)$. Indeed, if
+$b_i\equiv a_i\pmod m$ then $b_i\ge a_i$. Monotonicity of finite
+nests and passage to the limit give $X(b)\ge X(a)$.
+
+Conversely suppose $t>\alpha_0$ and set $\alpha_i=X(\sigma^i a)$.
+If the excess of our current tail over $\alpha_i$ is $g>0$, the
+excess after using the digit $a_i$ is
+\[
+                  D=\e^{\alpha_i+g}-\e^{\alpha_i}\ge3g .
+\]
+Use these digits until $g\ge m$. After that, use
+$a_i+mq$ with either
+\[
+       q=\lfloor(D-m)/m\rfloor\quad\text{or one less}.
+\]
+Both choices leave the next excess in $[m,3m)$, so the encoding
+can continue forever. If $t=\alpha_0$, equality forces all
+digits to be minimal, one step at a time.
+
+The hardest message is the constant stream $m-1$. Its value
+$\rho$ solves $\e^\rho-\rho=m+1$. Thus \emph{every} message can
+be read at a positive $t$ exactly when $\e^t-t\ge m+1$. For
+$t=2$ this gives $m\le4$.
+
+\smallfoot{This argument is independent of $\Disc$. The separate
+\lean{MessageInTwoLean} archive formalizes it and gives sharp digit limits.}
+
+\pg{02}{The reading rule}{When finitely many tails suffice}
+An infinite stream is eventually periodic if some positive shift
+leaves all its digits unchanged from some point onwards. This
+includes streams with a transient part before their first loop.
+
+\key{Finite states.} An eventually periodic stream has finitely
+many different suffixes. Conversely, if there are only finitely
+many suffixes then two coincide, and comparison digit by digit
+gives a period. This statement concerns suffix \emph{streams}.
+
+A second observation concerns a machine with finitely many
+states. State $i$ has a digit $b_i$ and a fixed successor $f(i)$.
+Read the stream obtained by following the arrows starting at $i$.
+The values $x_i$ are the unique positive solution of
+\[
+                  \e^{x_i}=x_{f(i)}+b_i+2.
+\]
+Existence follows from the bounded-stream theorem. Any competing
+positive solution is automatically bounded, and following arrows
+proves uniqueness.
+
+\begin{center}
+\begin{tikzpicture}[x=1.4cm,y=.87cm,every node/.style={font=\sffamily}]
+ \foreach \i/\t in {0/4,1/0,2/1,3/3,4/2}
+ \node[draw=accent,fill=pale,circle,minimum size=7mm] (a\i) at (1.35*\i,0){\t};
+ \foreach \i/\j in {0/1,1/2,2/3,3/4} \draw[->,thick,accent] (a\i)--(a\j);
+ \draw[->,thick,spot] (a4) to[bend left=34] (a2);
+\end{tikzpicture}
+\end{center}
+
+The diagram gives the word $40\,132\,132\,132\ldots$ from the
+left. Whether two different eventual loops can yield the same
+number is a subtler question. A finite number of numerical tail
+values by itself would not specify the choices from each state.
+
+\mathlab{CodeStreams, CodeSolution, CodePeriodic}
+
+\pg{02}{The reading rule}{Why arithmetic needs extra information}
+The stream of zeros is the simplest possible stream. Yet its
+value $r$ solves $\e^r=r+2$. It cannot be algebraic because
+the exponential of a nonzero algebraic number is transcendental
+by the Hermite--Lindemann theorem.
+
+What if we allow all elementary numbers as coefficients? This
+field already contains $\e$, $\pi$, $\log 2$, all their
+exponentials, and every number obtained by repeating the
+allowed operations any finite number of times.
+
+\key{Two tests of strength.}
+\begin{enumerate}
+\item Is $r$ still transcendental over this much larger field?
+\item Is every finite collection of the values of \emph{distinct}
+eventually periodic streams algebraically independent over it?
+\end{enumerate}
+The second question includes the first. It also rules out
+collisions, because equality between two entries gives a
+polynomial relation.
+
+Both questions have a positive answer using $\Disc$. The bounded
+nest alone did not distinguish the arithmetic of periodic values
+from that of 2. Eventually periodic readings and ordinary rational numbers are both
+dense in the interval of readable values.
+
+We now change the measurement. Instead of asking whether two
+numbers are close, ask what a field derivative could do to them
+while respecting every algebraic identity.
+
+\smallfoot{The distinction between a stream, its numerical reading and the
+formal power series of its digits will matter again later.}
+
+
+\pg{03}{The main input}{A derivative that respects multiplication}
+A \emph{field derivation} $D$ on $\C$ is an additive function obeying
+the product rule
+\[
+             D(xy)=xD(y)+yD(x).
+\]
+It kills 1 because $D(1)=2D(1)$. It kills the rational numbers
+by additivity and division. It is rationally linear.
+
+Suppose $D$ kills a field $K$ pointwise. If $z$ satisfies an
+irreducible polynomial $P$ over $K$, differentiate $P(z)=0$.
+The coefficients do not move, so
+\[
+                          P'(z)D(z)=0 .
+\]
+In characteristic zero $P'(z)\ne0$ by separability. Thus $D$
+kills every element algebraic over $K$.
+
+Why are there any nonzero such derivatives? For a transcendental
+$t$ one can set $D(t)=1$, declare the other members of a
+transcendence basis to have derivative zero, differentiate
+rational functions formally and extend through algebraic
+extensions. This construction uses choices of bases.
+
+The derivative makes a clean test for impossible equations. If
+you can move $z$ while holding $K$ still, $z$ cannot satisfy a
+nonzero polynomial over $K$. If you can move $m$ numbers in
+all $m$ directions independently while holding $K$ still, those
+numbers are algebraically independent over $K$.
+
+\smallfoot{A field derivation here has no continuity requirement. Ordinary
+continuous additive maps on $\C$ are real-linear, and continuous field
+derivations on $\C$ vanish.}
+
+\pg{03}{The main input}{The part the exponential rule misses}
+An ordinary derivative would give $D(\e^z)=\e^zD(z)$. A field
+derivation need only obey the algebraic rules. Measure the
+difference by
+\[
+                  \Delta_D(z)=D(z)-\frac{D(\e^z)}{\e^z}.
+\]
+Since $\e^{x+y}=\e^x\e^y$, the product rule makes $\Delta_D$
+additive, hence rationally linear.
+
+\key{OpenAI's differential independence theorem, form $\Disc$.}
+For every additive $f\colon\C\to\C$ there is a field derivation
+$D$ with
+\[
+                       \Delta_D(z)=f(z)\quad(z\in\C).
+\]
+The theorem says exactly which assignments of these discrepancies
+can occur. The only restriction on the assignment is additivity.
+
+\step{One immediate consequence.}{For a nonzero algebraic
+$a$ choose $f(a)=1$, extending from the rational line by a
+basis. The derivative kills $a$, so $D(\e^a)=-\e^a\ne0$.
+This recovers the classical transcendence of $\e^a$.}
+
+\step{The key extra freedom.}{If $M$ is a rational vector space
+inside $\C$ and $z\notin M$, we can require $f=0$ on $M$ and
+$f(z)=1$ simultaneously. The ability to keep a whole set fixed is
+what makes a depth calculation possible.}
+
+\smallfoot{Primary sources are the
+\oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L401}{paper, differential independence}
+and the \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{Lean theorem at line 67}.
+The proof of this input is external to the deductions here.}
+
+\pg{03}{The main input}{How to recognize independence}
+Here is a test used repeatedly below. Suppose
+$D_1,\ldots,D_m$ kill a field $K$ and the matrix
+\[
+               \bigl(D_i(y_j)\bigr)_{1\le i,j\le m}
+\]
+is invertible. Then the $y_j$ are algebraically independent over
+$K$.
+
+For suppose $P(y_1,\ldots,y_m)=0$ for some nonzero polynomial
+$P$ over $K$. Choose one of least total degree. Differentiating
+with each $D_i$ makes the gradient of $P$ at $y$ a vector in the
+kernel of the displayed matrix. Every partial derivative must
+vanish at $y$. At least one partial derivative of $P$ is nonzero
+as a polynomial, since $P$ is nonconstant and the characteristic
+is zero. Its smaller degree gives a contradiction.
+
+\key{A useful interpretation.} If we choose $f_1,\ldots,f_m$
+in $\Disc$ to give the coordinate assignments on $z_1,\ldots,z_m$,
+we know the discrepancy matrix is the identity. A derivation of
+an exponential produces the equation
+\[
+                  D_i(\e^{z_j})=\e^{z_j}
+                      \bigl(D_i(z_j)-f_i(z_j)\bigr).
+\]
+If $D_i(z_j)=0$ for all $i,j$, the matrix of derivatives of the
+exponentials is diagonal and invertible. Sometimes the inputs
+also move. Then we need to recover the discrepancy matrix from
+the derivatives of a larger list.
+
+\smallfoot{This is the elementary matrix version of the method of
+Kähler differentials. It avoids having to guess a polynomial relation
+in advance.}
+
+\pg{03}{The main input}{Where Schanuel's inequality comes from}
+Choose $m$ rationally independent complex numbers
+$z_1,\ldots,z_m$ and let
+\[
+                     E=\Q(z_1,\ldots,z_m,\e^{z_1},\ldots,\e^{z_m}).
+\]
+Take a transcendence basis $y_1,\ldots,y_s$ of $E$ over $\Q$.
+For every $u\in E$, the value $D(u)$ is a fixed linear combination
+of $D(y_1),\ldots,D(y_s)$ with coefficients in $E$.
+
+To see this, first differentiate a rational function by the
+product and quotient rules. For an algebraic element differentiate
+its minimal polynomial and divide by the nonzero derivative in
+the last variable. The coefficients of the resulting linear
+combination depend on $u$ and the chosen basis.
+
+It follows that the $m$ discrepancies at $z_j$ are obtained by a
+linear map from only $s$ derivative values. Yet $\Disc$ lets them
+take any $m$ values. Hence $s\ge m$. Taking a rational basis
+from a longer tuple gives Schanuel's inequality
+\[
+      \td_{\Q}\Q(z,\e^z)\ \ge\ \dim_{\Q}\spn_{\Q}\{z_j\}.
+\]
+For the applications here we will use the derivative assignments
+themselves. They keep track of which previously computed numbers
+can be held fixed.
+
+\smallfoot{This deduction follows the argument immediately after differential
+independence in the \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L416}{paper}.
+It does not reproduce the long proof of $\Disc$.}
+
+\pg{03}{The main input}{A field that stays fixed}
+Let $M$ be a rational subspace of a field $K\subseteq\C$ with
+$\e^M\subseteq K$. Call $(M,K)$ \emph{rigid} if every derivation with
+zero discrepancy on $M$ kills all of $K$.
+
+\key{First example.} $(0,\A)$ is rigid. Every field derivation
+kills all algebraic numbers. Here $\A$ denotes the field of
+algebraic numbers in $\C$.
+
+\key{Recovery rule under $\Disc$.} In a rigid pair,
+\[
+                 M=\{z\in K:\e^z\in K\}.
+\]
+If $z,\e^z\in K$ but $z\notin M$, prescribe a discrepancy
+vanishing on $M$ and equal to 1 at $z$. The resulting derivation
+kills $K$, forcing its discrepancy at $z$ to be zero. The reverse
+inclusion is part of the definition.
+
+\key{Independence rule.} If $y_1,\ldots,y_m\in K$ are
+rationally independent modulo $M$, their exponentials are
+algebraically independent over $K$. Prescribe the coordinate
+assignments at the $y_i$ while setting all discrepancies on $M$
+to zero. The matrix from page 16 is diagonal.
+
+These two rules are the parts of the theorem that will do most
+of the work. Both require the whole pair. A field without a
+specified input space can hide many already known exponentials.
+
+\mathlab{FieldRigid, FieldDuality, FieldStages}
+
+
+\pg{04}{The depth argument}{Split each round in two}
+Write $\acl(S)$ for all complex numbers algebraic over the field
+generated by $S$ and $\Q$. For $K=K_n$ let
+\[
+ \begin{split}
+ H_n&=\acl(K\cup \exp K),\\
+ M_n&=\spn_\Q\bigl(K\cup\{u:\e^u\in K\}\bigr),\\
+ K_{n+1}&=\acl(H_n\cup M_n).
+ \end{split}
+\]
+The base is $K_0=\A$. The half-step $H_n$ admits just the new
+exponentials. The next whole step adds the logarithms of the
+original inputs as well.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\t in {0/K_0,1/H_0,2/K_1,3/H_1,4/K_2}{
+\node[draw=accent,fill=pale,rounded corners=2pt,minimum width=1.2cm,minimum height=.82cm] at (2.18*\i,0) {$\t$};
+\node[below,font=\small] at (2.18*\i,-.48) {$S_{\i}$};}
+\foreach \i in {0,1,2,3} \draw[->,thick,accent] (2.18*\i+.68,0)--(2.18*\i+1.50,0);
+\end{tikzpicture}
+\end{center}
+
+A useful containment is $\exp M_n\subseteq H_n$. For $u\in M_n$,
+clear the rational denominators in its expression. Some positive
+power of $\e^u$ becomes a product of exponentials from $K$ and
+elements already in $K$. The roots are in $H_n$.
+
+It follows that $K_{n+1}=\acl(M_n\cup\exp M_n)$, exactly as in
+\lean{Questions.nextRound}.
+
+The first appearance of $z$ is the least index $a$ with
+$z\in S_a$. Its depth in whole rounds is $\lceil a/2\rceil$.
+
+\mathlab{DepthLevels, DepthStairs, ProfileBase}
+
+\pg{04}{The depth argument}{Two rigid pairs in every round}
+Begin with $(0,K_0)$. Suppose some $(M,K_n)$ is rigid. Its input
+space $M$ is contained in $K_n$ and $\exp M\subseteq K_n$.
+
+\step{First half.}{The pair $(K_n,H_n)$ is rigid. A derivation
+with zero discrepancy on $K_n$ kills $K_n$ by the previous
+rigidity. It then kills all the exponentials of $K_n$ as well,
+hence their algebraic closure.}
+
+\step{Second half.}{The pair $(M_n,K_{n+1})$ is rigid. Zero
+discrepancy on $M_n$ already kills $H_n$. If $\e^u\in K_n$,
+then $u\in M_n$, so $D(u)=D(\e^u)/\e^u=0$. Thus the derivation
+kills every new logarithm and hence $K_{n+1}$.}
+
+Induction proves both claims for every $n$. The recovery rule on
+page 18 gives two identities under $\Disc$,
+\[
+ \begin{aligned}
+     \{u\in H_n:\e^u\in H_n\}&=K_n,\\
+     \{u\in K_{n+1}:\e^u\in K_{n+1}\}&=M_n .
+ \end{aligned}
+\]
+These identities have different effects. In the first, if an
+input and output both fit, the \emph{input} already belonged to the
+previous stage. In the second, $\exp M_n\subseteq H_n$ says the
+\emph{output} already belonged to the previous stage.
+
+\smallfoot{This alternating choice of which endpoint must descend is the
+reason for introducing half-steps.}
+
+\pg{04}{The depth argument}{Which paths are covered?}
+Suppose $z_0,z_1,\ldots$ are nonzero complex numbers. At each
+edge allow $\e^{z_i}$ and $z_{i+1}$ to be algebraic over the
+fields generated by one another over $\Q$. Equivalently,
+\[
+                 \acl(\e^{z_i})=\acl(z_{i+1}).
+\]
+This condition permits integer shifts, nonconstant rational
+functions with algebraic coefficients and general algebraic
+correspondences, provided both directions hold and all required
+values exist. Arbitrary logarithm branches are allowed backwards.
+
+For any such edge and any stage $S_k$,
+\[
+                \e^{z_i}\in S_k\iff z_{i+1}\in S_k.
+\]
+The same equivalence holds with $\F$ in place of $S_k$. Indeed
+each stage is algebraically closed inside $\C$, and any given
+polynomial uses only finitely many coefficients. Therefore the
+increasing union $\F$ is also algebraically closed.
+
+This union is closed under exponentials and all logarithms of
+nonzero values. Conversely every algebraically closed subfield
+of $\C$ closed under those operations contains every $K_n$. This
+verifies that the description of $\F$ by a least field agrees
+with the description by finite rounds.
+
+If even one entry of the path is elementary, all are, by
+propagation along the edges. We concentrate on that case now.
+
+\smallfoot{Lean uses algebraicity over the subalgebra generated by a
+singleton. Clearing polynomial denominators gives the same condition.
+See \lean{Questions.related} and \lean{DepthUnion}.}
+
+\pg{04}{The depth argument}{No repeated first appearance}
+We first prove an independence result without classifying the
+entire path. Under $\Disc$ the rules of page 20 give the following
+table for adjacent entries.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Both entries in & Forced conclusion\\
+\midrule
+$S_0=\A$ & Impossible since the input is nonzero\\
+$S_{2n+1}=H_n$ & Left entry belongs to $K_n$\\
+$S_{2n+2}=K_{n+1}$ & Right entry belongs to $H_n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If two entries belong to $S_k$, so does every entry between
+them. To prove it, enclose that finite segment in a common
+$S_B$ with $B\ge k$, using elementarity. If $B>k$, apply the
+table to every edge. Each interior position is a left endpoint
+of one edge and a right endpoint of another. It descends to
+$S_{B-1}$ whichever rule applies. Both outside endpoints were
+already in $S_k$. Repeat down to $k$.
+
+Now suppose two positions first appear at the same level $k$.
+The segment between them lies in $S_k$. If $k$ is odd, the
+first edge forces the leftmost position to descend. If $k>0$ is
+even, the last edge forces the rightmost position to descend.
+At level zero there could be no edge at all.
+
+\key{Conclusion.} The first-appearance indices of a path are
+pairwise distinct. In particular at most one value is algebraic.
+
+\mathlab{DepthInterval, DepthIndependent}
+
+\pg{04}{The depth argument}{Distinct levels give joint freedom}
+Fix a stage $S_a$. Select any finite set of positions whose
+values are all outside $S_a$. Arrange them in order of first
+appearance, writing the values $y_1,\ldots,y_m$ and their levels
+$a<k_1<\cdots<k_m$.
+
+At the moment $y_j$ appears, all its predecessors in this order
+and every coefficient from $S_a$ already lie in $S_{k_j-1}$.
+The latter field is algebraically closed inside $\C$. Therefore
+$y_j$ is transcendental over the field generated by $S_a$ and
+the earlier $y_i$. Otherwise it would already be present.
+
+Doing this one entry at a time proves
+\[
+       \{z_i:z_i\notin S_a\}
+       \quad\text{is algebraically independent over }S_a
+\]
+with the original positions as indices. Since we only had to
+consider finite selections, the result holds for the whole
+infinite family.
+
+\key{Apply it to 2.} It is algebraic and nonzero. Every bounded
+reading gives the allowed edges $\e^{x_i}=x_{i+1}+b_i+2$.
+Thus all $x_1,x_2,\ldots$ in any one reading are jointly
+algebraically independent over $\A$. In particular every one of
+them is transcendental, despite staying in a bounded interval.
+
+Using the starting field is important. The values of this
+particular path all lie in $\F$.
+
+\prooflabel{Proof.path, Proof.two, Proof.algebraicInput}
+
+\pg{04}{The depth argument}{A sharp bound on how long one stays}
+A segment entirely in $S_a$ can contain at most $a$ edges.
+At $a=0$ this is the first row of the table. At a positive
+level, remove the last entry if the left endpoints must descend,
+or the first if the right endpoints must descend. The remaining
+segment lies in $S_{a-1}$. Induction gives the bound.
+
+Since the visits to $S_a$ form a consecutive block, a path
+beginning in $K_d=S_{2d}$ can remain in that field for at most
+$2d+1$ entries, counting its start. All entries from position
+$2d+1$ onwards are jointly independent over the entire field
+$K_d$.
+
+\key{The bound is sharp even for greedy digits.} Set
+\[
+      u_0=2,\qquad u_{j+1}=\log(u_j+2).
+\]
+All $u_j$ lie in $[r,2]$, and $T(u_{j+1})=u_j$ since
+$2<r+1$. The greedy path starting at $u_d$ takes $d$ steps to
+reach 2. Each initial entry uses at most $d$ logarithms, and
+from 2 one may take a further $d$ exponential steps while
+remaining inside $K_d$.
+
+Therefore positions $0$ through $2d$ really can all belong to
+$K_d$. The example needs only the rules of computation. The
+upper bound and subsequent independence use $\Disc$.
+
+\prooflabel{Proof.cutoff, Proof.sharp. See DepthLength and CodeSharp.}
+
+\pg{04}{The depth argument}{The whole graph from two readings}
+There is a sharper statement. Let $h(k)$ denote the least number
+of whole rounds needed for $z_k$ on any elementary path of
+page 21. Set
+\[
+                         d=h(0),\qquad b=h(d).
+\]
+Here $b$ is a depth, unrelated to the indexed digits $b_i$.
+Under $\Disc$, $0\le b\le2d$ and for every $k\ge0$,
+\[
+             \boxed{\quad h(k)=\max(d-k,\ k+b-d).\quad}
+\]
+For example, with $d=4$ the following are possibilities.
+\begin{center}
+\begin{tabular}{r@{\quad}rrrrrrrrrr}
+\toprule
+$b\backslash k$&0&1&2&3&4&5&6&7&8&9\\
+\midrule
+0&4&3&2&1&0&1&2&3&4&5\\
+2&4&3&2&1&2&3&4&5&6&7\\
+3&4&3&2&2&3&4&5&6&7&8\\
+8&4&5&6&7&8&9&10&11&12&13\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The depth falls by one each step, may stay level once at a
+positive minimum, and rises by one thereafter. The ascent can also begin
+right at step zero.
+
+There are two separate tasks. We must rule out all other
+patterns, and then produce every allowed pattern. The second
+task can be done inside any interval of readable numbers, even
+after prescribing an arbitrarily long greedy prefix from its
+left endpoint.
+
+\prooflabel{Proof.prediction, Proof.universal, Proof.classify}
+
+
+\pg{05}{All possible paths}{Local rules in half-steps}
+Let $a$ and $a'$ be the first-appearance indices of two adjacent
+entries $x,y$. Recall that $y$ and $\e^x$ belong to precisely
+the same stages.
+
+\key{An odd left endpoint forces a rise.} Suppose
+$x\in H_i\setminus K_i$. Then $y\notin H_i$ by the first
+recovery rule. If $y$ were in $K_{i+1}$, the second recovery
+rule would force it back into $H_i$. But $x\in K_{i+1}$, so
+$y\in H_{i+1}$. Thus $a=2i+1$ forces $a'=2i+3$.
+
+\key{An even right endpoint forces a descent.} Suppose $a'=2j$.
+We have $x\in K_{j+1}$ by taking a logarithm of $\e^x\in K_j$.
+If $x\in K_j$, the endpoint rule on $K_j$ would push $y$
+down, impossible, including the separate bottom case $j=0$.
+If $x\in H_j$, the rule on $H_j$ would put $x$ in $K_j$.
+Therefore $a=2j+2$.
+
+\key{The remaining possibility.} Let $a=2i$, $a'=2j+1$.
+Since $x\in K_i$, we have $y\in H_i$ and $j\le i$. Since
+$y\in K_{j+1}$, taking a logarithm gives $x\in K_{j+2}$. Thus
+\[
+                    j\le i\le j+2 .
+\]
+This is the entire local classification.
+
+\mathlab{ProfileEdges, ProfileShape}
+
+\pg{05}{All possible paths}{One turn and three ways through it}
+An infinite path cannot descend even indices forever. Either
+it starts at an odd index and rises by two forever, or it
+descends the even indices to a last even value $2i$. At that
+point it moves to $2j+1$ and then rises by two forever.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.60cm]
+\foreach \n in {0,...,6} {
+ \draw[black!13] (0,\n)--(8.5,\n);
+ \node[left,font=\footnotesize\sffamily] at (0,\n){\n};}
+\draw[ink,line width=1.55pt] (0,6)--(2,4);
+\foreach \k/\name/\tone in {5/{+1}/accent,3/{-1}/spot,1/{-3}/ink}{
+ \draw[\tone,line width=1.5pt] (2,4)--(4,\k)--(6,{\k+2});
+ \fill[\tone] (4,\k) circle (2.2pt);
+ \node[right,text=\tone] at (6.2,{\k+2}) {$\name$ turn};}
+\fill[ink] (2,4) circle (2.2pt);
+\foreach \n in {0,1,2,3} \node[below,font=\footnotesize\sffamily] at (2*\n,-.12){\n};
+\end{tikzpicture}
+\end{center}
+
+The vertical scale is the index of first appearance. All three
+paths reach 4, then choose a turn. For $i=2$ the allowed $j$
+are $2,1,0$. The change is $+1,-1$ or $-3$ respectively.
+
+If there are $p$ descending edges before the turn, the indices
+are exactly
+\[
+ \begin{array}{ll}
+ a(k)=2(i+p-k)&(0\le k\le p),\\
+ a(p+1+u)=2(j+u)+1 &(u\ge0).
+ \end{array}
+\]
+The odd-start case has $a(k)=2(j+k)+1$ throughout.
+
+\prooflabel{Proof.profiles. Existence for every shape is proved below.}
+
+\pg{05}{All possible paths}{Rounding the answer}
+For a turn at step $p$ put $d=i+p$. The whole-round costs
+$h(k)=\lceil a(k)/2\rceil$ are
+\[
+ h(k)=\begin{cases}
+        d-k & k\le p,\\
+        j+k-p & k\ge p+1.
+       \end{cases}
+\]
+At $p$ the first expression is at least the second because
+$i\ge j$. At $p+1$ the second is at least the first because
+$j+1\ge i-1$. The first expression decreases and the second
+increases. Thus their maximum works everywhere.
+
+Setting $k=d$ yields $b=h(d)=i+j$, including the case $i=j=0$.
+Consequently $0\le b\le2d$ and
+\[
+                         h(k)=\max(d-k,k+b-d).
+\]
+For an odd start we have $h(k)=j+k+1=d+k$, and $b=2d$
+gives precisely this same formula.
+
+\key{All candidates.} For any integers $d\ge0$, $0\le b\le2d$,
+take
+\[
+       i=\lceil b/2\rceil,\qquad j=\lfloor b/2\rfloor,\qquad
+       p=d-i.
+\]
+They meet all the constraints. To prove that these are genuine
+answers, it remains to realize the corresponding turns with
+actual numbers. We will also realize the alternative half-step
+patterns that the rounding hides.
+
+\mathlab{ProfileRounds, ProfileCurve, ProfilePrediction}
+
+\pg{05}{All possible paths}{How to use the formula}
+Write $b=2u$ or $b=2u+1$. The two lines in the maximum cross
+at $k=d-b/2$.
+
+\step{An even $b$.}{There is a unique minimum $u$ at $k=d-u$.}
+
+\step{An odd $b$.}{The minimum $u+1$ is taken twice, at
+$k=d-u-1$ and $k=d-u$. This explains the flat step.}
+
+\step{An algebraic entry.}{The two lines can both be at most
+zero only when $k=d$ and $b=0$. Conversely the formula gives
+zero there.}
+
+\step{The last entry available after $d$ rounds.}{Solve
+$h(k)\le d$. The first line always qualifies. The second
+qualifies exactly for $k\le2d-b$.}
+
+\step{The earliest independent tail.}{By page 23, the tail from
+$2d-b+1$ is jointly algebraically independent over $K_d$.
+Starting earlier cannot work since some entry belongs to the
+coefficient field. The linear polynomial $X-x$ already defeats
+independence if that entry is $x$.}
+
+The case $d=0$ deserves emphasis. The value $b$ must be zero,
+so the depths from any nonzero algebraic start are exactly
+$0,1,2,3,\ldots$ along every permitted path. Even making a
+different digit choice at every step cannot reduce these costs.
+
+\prooflabel{Proof.returns, Proof.earliest, Proof.algebraicInput}
+
+\pg{05}{All possible paths}{A supply of even starts}
+We want real witnesses with positive values in an interval where
+the greedy digit is easy to control. Begin with
+\[
+       A_0=4/3,\qquad A_{j+1}=\log(A_j+2).
+\]
+All lie in $[r,4/3]$. The equation $\e^{A_{j+1}}=A_j+2$ is an
+allowed edge pointing from $A_{j+1}$ to $A_j$. The initial
+$A_0$ is algebraic. The even-right rule now shows inductively
+that $A_j$ first appears at $2j$.
+
+Put
+\[
+        \lambda=\frac{3+\sqrt{2}}4,\qquad U_j=\lambda A_j.
+\]
+The number $\lambda$ is algebraic and irrational, with
+$1<\lambda<9/8$. Hence $r\le U_j\le3/2$. Both $U_j$ and
+$U_j-1$ first appear at $2j$, since multiplying by a nonzero
+algebraic number and adding an algebraic number preserve
+membership in every stage.
+
+Why introduce the irrational factor? The exponential of $A_j$
+for $j>0$ is already available at the preceding round. We want
+a number of the same depth whose exponential is genuinely new.
+A rational multiplier preserves algebraic equivalence of the
+exponential. This particular irrational multiplier breaks it.
+
+The next page proves that for $c=0,1$ the number
+$\exp(U_j-c)$ first appears at $2j+1$.
+
+\mathlab{ProfileSeeds, ProfileAffine, ProfileIrrational}
+
+\pg{05}{All possible paths}{Why the new power costs more}
+Set $u=U_j-c$, $c\in\{0,1\}$. We know $u\in K_j$ and
+$\e^u\in H_j$. For $j=0$, $u$ is a nonzero algebraic number,
+so $\e^u\notin K_0$.
+
+For $j=n+1$ put $A=A_j$. We have $A\notin K_n$ but
+$\e^A=A_n+2\in K_n$. Crucially,
+\[
+                         u\notin K_n+\Q A .
+\]
+Otherwise $(\lambda-q)A\in K_n$ for some $q\in\Q$. Since
+$\lambda-q$ is a nonzero algebraic number, this puts $A$ in
+$K_n$, a contradiction.
+
+Use $\Disc$ to prescribe a discrepancy zero on $K_n+\Q A$ and
+equal to 1 at $u$. The resulting $D$ kills $H_n$ by rigidity.
+It kills $A$ since it kills $\e^A$ and has zero discrepancy at
+$A$. Therefore $D(u)=0$ and
+\[
+                          D(\e^u)=-\e^u\ne0 .
+\]
+In particular $\e^u\notin H_n$. If $\e^u$ were in $K_{n+1}$,
+both $u$ and $\e^u$ would be there. The even-stage endpoint rule
+would force $\e^u\in H_n$. Hence $\e^u\notin K_{n+1}=K_j$.
+
+This proves that the exponential first appears at the next odd
+index, as promised. It realizes the turn from $2j$ to $2j+1$
+by taking $U_j$ as the pivot.
+
+\mathlab{ProfileDetect, ProfileNewPower}
+
+\pg{05}{All possible paths}{The turn that makes a flat step}
+We need an input first appearing at $2j+2$ whose exponential
+first appears at $2j+1$. Use the sum
+\[
+                        P=U_j-1+A_{j+1}.
+\]
+The first two terms together are in $K_j$. The last term is
+in $K_{j+1}$ and outside $H_j$, so $P$ first appears at
+$2j+2$. Taking its exponential gives
+\[
+                  \e^P=\e^{U_j-1}(A_j+2).
+\]
+The first factor first appears at $2j+1$ by page 31. The other
+factor is nonzero in $K_j$. The product therefore first appears
+at $2j+1$.
+
+In whole rounds the edge has equal costs at both ends. It
+creates the one possible flat step.
+
+\key{A second construction.} To start with an odd stage $2j+1$
+directly, take
+\[
+                          P=1+\frac{\e^{U_j}}8 .
+\]
+Adding and scaling by algebraic constants preserve this first
+appearance.
+
+Both pivots lie between $r$ and 2. For the sum use $U_j\le3/2$
+and $A_{j+1}\le4/3$, together with $A_{j+1}>1$. For the second
+construction use $3<\e^{U_j}<8$ and $r<4/3$. From any such
+odd start the later indices have to rise by two each step.
+
+\mathlab{ProfilePivots, ProfileStart}
+
+\pg{05}{All possible paths}{The turn that skips three half-steps}
+For the remaining turn let $U=U_j$, $Y=\e^U$ and put
+\[
+                     P=\log(Y+1).
+\]
+Then $\e^P=Y+1$ first appears at $2j+1$. We claim $P$ first
+appears at $2j+4$. The input belongs to $K_{j+2}$ by taking a
+logarithm. It suffices to show $P\notin K_{j+1}$, since membership
+in $H_{j+1}$ would then violate the odd-stage endpoint rule.
+
+Let $(M,K_j)$ be the rigid pair from the preceding round, with
+$M=0$ at $j=0$. Since $U\in K_j$ and $Y\notin K_j$, we have
+$U\notin M$. Choose a \emph{rational-valued} additive function $f$
+vanishing on $M$ with $f(U)=1$. A rational basis extension gives
+one. Take $D$ with $\Delta_D=f$. It kills $K_j$.
+
+On the larger space $M_j$, the derivative $D$ takes values in
+$K_j$. Indeed it kills $K_j$, and for any $u$ with $\e^u\in K_j$
+we have $D(u)=f(u)\in\Q$. Extend by rational linearity.
+
+If $P\in K_{j+1}$, then $P\in M_j$ by recovery. Thus
+\[
+     K_j\ni D(P)-f(P)=\frac{D(Y+1)}{Y+1}
+                              =-\frac{Y}{Y+1}.
+\]
+Solving for $Y$ puts it in $K_j$, impossible. Finally
+$r\le P\le2$ since $r\le U\le3/2$ and $\e^{3/2}+1<\e^2$.
+
+\mathlab{ProfilePlusOne, ProfilePivots}
+
+\pg{05}{All possible paths}{Putting a turn where you want it}
+At the turn we now have a positive pivot $P$ for every allowed
+first appearance. Here is the complete list.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Pivot & Input index & Output index\\
+\midrule
+$U_j$                     & $2j$   & $2j+1$\\
+$U_j-1+A_{j+1}$           & $2j+2$ & $2j+1$\\
+$\log(\e^{U_j}+1)$         & $2j+4$ & $2j+1$\\
+$1+\e^{U_j}/8$            & $2j+1$ & $2j+3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To move this construction into an arbitrary open interval of
+positive numbers, multiply $P$ by a positive rational $q$. Such
+multiples are dense. The first appearance of $qP$ is unchanged.
+
+The first appearance of the output is unchanged too. Write
+$q=a/b$ in positive integers. Then
+\[
+                         (\e^{qP})^b=(\e^P)^a .
+\]
+Algebraic closure shows that membership of either exponential in a
+stage implies membership of the other. Subtracting a digit and 2
+also preserves membership. Consequently whenever $qP\ge r$ the
+greedy step has the desired pair of indices.
+
+All later steps are determined by the odd-left rule. It remains
+to prepend exactly the required number of descending edges while
+preserving the beginning of a chosen digit stream.
+
+\mathlab{ProfileScale, ProfileProduce, ProfileDense}
+
+\pg{05}{All possible paths}{A prescribed prefix survives}
+Fix a real $t\ge r$. If $b=b(t)$, then
+\[
+                t\le x<\log(r+b+3)
+                 \quad\Longrightarrow\quad b(x)=b .
+\]
+The right endpoint is strictly larger than $t$. On this interval
+$T(x)=\e^x-2-b$ is continuous and strictly increasing. In
+particular, the image of a sufficiently small open interval
+immediately to the right of $t$ contains such an interval
+immediately to the right of $T(t)$. The inverse is $L_b$.
+
+By induction, for every $N$ all points sufficiently close to $t$
+on the right have its first $N$ greedy digits. This works even
+when $t$ is exactly a digit boundary.
+
+Now take a desired shape with $p$ even descents before its pivot.
+Inside any $(t,u)$ choose a right interval preserving the first
+$\max(N,p)$ digits. Map it forward $p$ times. The image contains
+a right interval next to $T^p(t)$. Place a rational multiple of
+the desired pivot there, using page 34. Pull back through the
+$p$ fixed inverse branches.
+
+The resulting $v$ lies in $(t,u)$ and agrees for the requested
+digits. Each pullback from an even first appearance adds two
+half-steps by the even-right rule. This builds exactly the
+specified shape. For an odd start use the same argument with
+$p=0$.
+
+\prooflabel{Proof.right\_prefix, Proof.realizations, Proof.indistinguishable}
+
+\pg{05}{All possible paths}{Counting the possibilities}
+For initial depth $d$ the value $h(d)=b$ has $2d+1$ choices.
+Each works by pages 28 and 35, and different $b$ give different
+graphs since step $d$ records $b$. Adding over initial depths up
+to $D$ gives the square
+\[
+                        \sum_{d=0}^D(2d+1)=(D+1)^2 .
+\]
+These are counts of infinite graphs, even if the starting values
+are confined to a tiny interval with the same digit prefix.
+
+At half-step resolution the count increases. When $d>0$ an
+odd start has just the index $2d-1$ and forces one graph. For an
+even start $2d$ choose the final even index $2i$ with
+$0\le i\le d$. Then $j$ has $\min(i+1,3)$ choices. Thus
+\[
+             1+\sum_{i=0}^{d}\min(i+1,3)=3d+1\qquad(d>0).
+\]
+At $d=0$ there is just one graph, so $3d+1$ works there as well.
+Summing yields $(D+1)(3D+2)/2$ through depth $D$.
+
+For instance, through depth 12 there are 169 different
+whole-round graphs and 247 half-step graphs. The calculator
+includes them all. An even positive $b<2d$ admits two different
+turns, and $b=2d>0$ admits an odd start as an alternative.
+All other choices of $b$ have just one finer graph.
+
+\smallfoot{The whole-round counts are \lean{Proof.fixedCount} and
+\lean{Proof.totalCount}. The finer count is a written consequence
+of the checked shape classification.}
+
+
+\pg{06}{A reproducible experiment}{Make a number nearly equal to 2}
+Open \lean{Depth.html}. At the initial settings $d=4$, $b=2$
+the green graph reads
+\[
+                  4,\ 3,\ 2,\ 1,\ 2,\ 3,\ 4,\ 5,\ldots .
+\]
+The other graph, for 2, reads $0,1,2,3,\ldots$. You request 128
+matching digits and a difference below $10^{-18}$. The result
+actually agrees for 405 digits. At digit 406, the reading of 2
+gives 1 and the new reading gives 2.
+
+The first construction takes $i=j=1$ and $p=3$. It places
+$qU_1$ just above $T^3(2)$. Reversing the first three digits
+$4,0,4$ gives the exact expression
+\[
+       v=\log\!\bigl(6+\log(2+\log(6+qU_1))\bigr).
+\]
+The page displays the full rational $q$ on demand. Choosing the
+other possible turn gives the same graph in rounds with a
+different half-step graph. In that case the first disagreement
+is at digit 405.
+
+\key{Try an extreme choice.} Put $d=12$, $b=0$, match 256 digits
+and set the closeness exponent to 64. The new value has an
+algebraic tail at step 12. The two streams agree through digit
+844. At digit 845 they give 0 and 1 respectively.
+
+The matching digits and the inequalities below are finite
+arithmetic facts. The exact depths and the claim of algebraicity
+\emph{only} at the indicated step use $\Disc$.
+
+\smallfoot{The screen counts digits from 1. Thus digit 406 means $b_{405}$.
+The figures were reproduced with two separate calculation methods.}
+
+\pg{06}{A reproducible experiment}{Choosing the rational exactly}
+Write $x_k=T^k(2)$. Suppose the requested number of matching
+digits is $N\le256$ and the desired error is $10^{-L}$ with
+$1\le L\le64$. Choose the half-step shape, with pivot $P$ and
+$p\le12$ backwards steps. Set
+\[
+         M=\max(N,p),\quad B=10^{L+2M+8},\quad C=10^{740}.
+\]
+The table stores $X=\lfloor Cx_p\rfloor$ and $Y=\lfloor CP\rfloor$.
+Take the rational
+\[
+              q=\frac{\lfloor B(X+1)/Y\rfloor+2}{B}.
+\]
+It lies just above $x_p/P$. With $n=Bq$ the program checks by
+integer arithmetic that
+\[
+            C<nY-B(X+1)\le n(Y+1)-BX<5C .
+\]
+It follows that $1/B<qP-x_p<5/B$. To reconstruct $v$, start
+at $qP$ and reverse the first $p$ digits from 2.
+
+Each inverse branch maps a small positive error to between
+$1/16$ and $1/2$ of that error, since its derivative is
+$1/(y+k+2)$, the digits are at most 5 and the tails stay below
+$r+1$. The resulting error satisfies
+\[
+                 \frac1{B\,16^p}<v-2<\frac5{B\,2^p}<10^{-L}.
+\]
+The next page verifies that all the chosen branches really do
+apply and explains how to locate the first disagreement.
+
+\smallfoot{The constants 740, 16 and the extra 8 in the exponent give
+generous room for certified bounds. They are not optimality claims.}
+
+\pg{06}{A reproducible experiment}{When the small error becomes visible}
+For $0\le k\le256$ the upper margins $r+1-x_k$ all exceed
+$0.009$. Starting from the perturbed pivot, each reverse step
+decreases the positive gap. Hence its input still lies in the
+required interval and it is a valid inverse greedy step.
+
+Going forwards through step $M$, the derivative on
+$[r,r+1]$ is at most $\e^{r+1}<16$. By induction each new gap
+before digit selection is at most $5\cdot16^M/B<0.009$.
+Therefore all the requested greedy digits agree.
+
+For the exact first differing digit let $w_k$ be the positive
+gap as long as the digits have agreed up to that point. Before
+choosing the next digit its updated value is
+\[
+                  w_{k+1}=\e^{x_k}\bigl(\e^{w_k}-1\bigr).
+\]
+The first change occurs when $x_{k+1}+w_{k+1}\ge r+1$.
+The increase in the digit is precisely
+$\lfloor x_{k+1}+w_{k+1}-r\rfloor$.
+
+This trick avoids directly subtracting numbers that agree in
+hundreds of decimal places. We track a positive gap instead.
+For a second saving, the factor $\e^{x_k}$ is available from
+the reference orbit as $x_{k+1}+b_k+2$.
+
+The calculator stops only if the lower and upper estimates
+give the same integer. A proof of a long initial agreement by
+itself would give no exact location for the first disagreement.
+
+\smallfoot{The numerical programs and their input files are in the
+\lean{experiment} directory. The comparison uses the tables
+\lean{pivots.json} and \lean{forward.json}.}
+
+\pg{06}{A reproducible experiment}{Two calculations and a check}
+\key{Integer method.} While $w$ is tiny, let $h_p=w_p$ and
+$h_{i+1}=\e^{x_i}h_i$. The inequalities
+$u\le\e^u-1\le u/(1-u)$ for $0\le u<1$ give by induction
+\[
+    h_k\le w_k\le \frac{h_k}{1-\sum_{i=p}^{k-1}h_i}.
+\]
+The sum is below $h_k/2$ since every multiplier exceeds 3.
+The fast calculation uses this bound only up to $h_k\le10^{-24}$,
+where every verified margin exceeds $10^{-4}$. Afterwards it
+uses a Taylor series with outward rounding. For a gap at most 1,
+the tail after degree 64 is below $3/65!<10^{-88}$.
+
+\key{Ball arithmetic.} A second program uses Arb to enclose the
+pivot from its formula and propagate the gap at every step with
+the function $\operatorname{expm1}(u)=\e^u-1$. It never skips the
+small gaps. Separate integer series calculations verify the
+pivot brackets and all 1,300 reference digits and tails.
+
+The 247 choices of shape, 257 prefix lengths and 64 accuracy
+settings give 4,062,656 settings. Multiple settings produce the
+same scale $B$. Across all 140,532 distinct shape and scale
+pairs the two programs agree on the common length and both next
+digits. The shortest common length is 11 and the longest is 844.
+
+\smallfoot{Checks are recorded in \lean{differences-arb.log} and
+\lean{differences-js.log}. The proof of existence for arbitrary lengths
+is independent of this finite experiment.}
+
+
+\pg{07}{Repeating digits}{A dense independent family}
+Consider \emph{every} eventually periodic digit stream. Transient
+parts, periods and digits are unrestricted. Index the streams by
+the actual infinite rows of integers, so that two presentations
+of the same row count only once.
+
+\key{Theorem under $\Disc$.} The readings $X(b)$ of all these
+streams form one algebraically independent family over $\F$.
+
+In particular they are all distinct, all transcendental over the
+elementary field, countably infinite in number and dense in
+$[r,\infty)$. Countability follows by listing the finite
+transient and period. Density follows from page 9. There is no
+conflict with page 10. The other readings of the same number
+must fail to be eventually periodic.
+
+We give a direct argument for a finite selection. Take the
+union $I$ of the selected streams and all their suffixes. This
+is a finite set by page 12. Write $s(i)$ for the successor
+suffix, $a_i$ for the first digit plus 2 and $x_i$ for the
+reading. Then
+\[
+                         \e^{x_i}=x_{s(i)}+a_i.
+\]
+No $x_i$ belongs to $\F$. Otherwise following its path would
+give an elementary chain repeating a value, hence repeating a
+first-appearance index, contrary to page 22.
+
+The remaining problem is to prove joint independence. Separate
+transcendence of every value would still allow equations between
+different values.
+
+\prooflabel{Proof.periodic, Proof.collision, Proof.aperiodic}
+
+\pg{07}{Repeating digits}{Compress the inputs by rational relations}
+Choose a maximal subset $v_1,\ldots,v_m$ of the $x_i$ rationally
+independent modulo $\F$. Write $v$ for this list. Every reading
+has an expression
+\[
+                     x_i=c_i+r_i\cdot v,\qquad
+           c_i\in\F,\quad 0\ne r_i\in\Q^m .
+\]
+The coefficients $r_i$ are nonzero because all the readings are
+outside $\F$.
+
+We claim that $v_1,\ldots,v_m$ are algebraically independent
+over $\F$. The pair $(\F,\F)$ is rigid. Indeed a derivation
+respecting the exponential rule on $\F$ kills every $K_n$ by
+page 20 and therefore kills their union.
+
+For each coordinate $j$ choose a discrepancy zero on $\F$ and
+taking value $\delta_{jk}$ at $v_k$. Here $\delta_{jk}$ is 1
+for $j=k$ and 0 otherwise. The resulting derivations kill $\F$.
+For a basis reading $v_k$ the corresponding exponential is an
+affine function of $v$ by the successor equation. Thus each
+\[
+                       D(v_k)-D(\e^{v_k})/\e^{v_k}
+\]
+is a fixed linear combination of the $D(v_l)$. Since the
+discrepancy matrix is the identity, the matrix of derivatives of
+the $v_l$ must have full rank. Apply page 16.
+
+We can therefore compare polynomials in the $v_l$ by ordinary
+coefficient comparison, without any accidental numerical
+identities at the chosen evaluation.
+
+\smallfoot{The same compression works whenever the exponentials of the
+basis entries are rational functions of the basis over a fixed rigid field.}
+
+\pg{07}{Repeating digits}{When can two affine forms be proportional?}
+Set $P_i(V)=a_i+c_{s(i)}+r_{s(i)}\cdot V$. These are
+nonconstant linear polynomials with constant terms allowed.
+We have $P_i(v)=\e^{x_i}$.
+
+Suppose $P_i=hP_j$ for $h\in\F^\times$. Comparing a nonzero
+linear coefficient shows that $h$ is rational. Evaluation at
+$v$ shows that it is positive real. Write $h=p/q$ with
+$p,q$ positive integers.
+
+Now $x_{s(i)}+a_i=(p/q)(x_{s(j)}+a_j)$, so
+\[
+             qx_{s(i)}-px_{s(j)}=pa_j-qa_i\in\F .
+\]
+Exponentiating and using the successor equations one more time
+gives
+\[
+                  P_{s(i)}(v)^q=C\,P_{s(j)}(v)^p
+                    \qquad(C\in\F^\times).
+\]
+By page 42 this is a polynomial identity. The total degrees
+on its two sides are $q$ and $p$. Hence $q=p$, $h=1$ and
+$\e^{x_i}=\e^{x_j}$. The real exponential is injective, so
+$x_i=x_j$.
+
+There is another way to meet this situation. If $x_i-x_j\in\F$,
+then $P_i(v)=\exp(x_i-x_j)P_j(v)$ with multiplier in $\F$.
+This too is a polynomial identity. We conclude that a difference
+in $\F$ between two readings here forces actual equality.
+
+\smallfoot{Both ingredients matter. Rational slopes make a proportionality
+constant rational. The successor edge then forces its numerator and
+denominator to agree.}
+
+\pg{07}{Repeating digits}{Recover the digits and factor the relation}
+Suppose $x_i=x_j$. Comparing the successor equations gives
+$x_{s(i)}-x_{s(j)}=a_j-a_i\in\F$. Page 43 forces equality of
+the successors and hence $a_i=a_j$. Repeat the argument. All
+digits agree, so $i$ and $j$ are the same stream.
+
+Therefore distinct streams in $I$ produce pairwise
+nonproportional affine polynomials $P_i$. Each is irreducible
+in $\F[V_1,\ldots,V_m]$ since its total degree is one.
+
+Now take a rational linear relation between the $x_i$ modulo
+$\F$ and clear denominators, getting $\sum n_i x_i\in\F$.
+Exponentiating gives
+\[
+        \prod_{n_i>0}P_i(v)^{n_i}
+             =C\prod_{n_i<0}P_i(v)^{-n_i}
+             \qquad(C\in\F^\times).
+\]
+Again the identity holds as a polynomial identity. Unique
+factorization forces every $n_i=0$. No nontrivial rational
+relation exists.
+
+The maximal subset chosen on page 42 was thus the entire
+family. It has already been proved algebraically independent.
+This completes the finite argument, and every polynomial
+relation in the infinite family would involve a finite selection.
+
+\smallfoot{This factorization proof is a written alternative. The checked
+proof takes a more general route through finite exponential systems and
+linear combinations of their coordinates.}
+
+\pg{07}{Repeating digits}{What the formal route adds}
+The formal argument works with a state set that may be infinite
+provided each individual forward orbit is finite. This lets it
+use all eventual streams and their shifts at once.
+
+\step{Finite orbits.}{For each starting state solve the bounded
+reading problem. Its exponential is the successor plus a fixed
+integer. The module \lean{CodeCycles} proves that a returned
+state forces its value outside $\F$ and propagates this back
+along the transient part.}
+
+\step{Separation.}{The underlying field argument studies finite
+systems with algebraic relations among inputs and exponentials.
+It proves a proportionality result for translated inputs.
+\lean{CodeDigits.equal\_of\_small}, written here by module and
+lemma, uses this to conclude that an elementary difference
+forces equality.}
+
+\step{Decoding.}{The successor calculation of page 44 then proves
+that equality of readings is exactly equality of the digit
+sequences reached by following the states. The independence
+test reduces to injectivity of that digit map.}
+
+\step{All readings.}{Use the actual eventually periodic streams
+as states and shift as successor. The digit map returns the
+original stream. Injectivity is automatic, including for streams
+whose finite descriptions are different.}
+
+The shorter written proof and the more general checked route
+arrive at the same family and coefficient field.
+
+\mathlab{CodeCycles, FieldTranslate, CodeDigits, CodePeriodic}
+
+\pg{08}{Prediction}{A consequence for every reading of 2}
+Under $\Disc$, no bounded reading of any elementary real number
+can be eventually periodic. The reason is short. Its path stays
+elementary. A periodic tail would repeat a value, which is
+impossible on such a path.
+
+For instance every bounded reading of $2,\sqrt2,\pi,\e$ or
+$\log4$ obeys this restriction. Their greedy readings begin
+as shown below. Spaces separate digits, including a possible
+large first digit.
+\begin{center}
+\begin{tabular}{rl}
+\toprule
+Start & First eight greedy digits\\
+\midrule
+$2$ & $4,\ 0,\ 4,\ 1,\ 0,\ 3,\ 1,\ 1$\\
+$\sqrt{2}$ & $0,\ 5,\ 0,\ 1,\ 3,\ 0,\ 3,\ 2$\\
+$\pi$ & $19,\ 5,\ 1,\ 1,\ 1,\ 1,\ 1,\ 2$\\
+$\e$ & $12,\ 0,\ 0,\ 0,\ 0,\ 5,\ 0,\ 0$\\
+$\log4$ & $0,\ 4,\ 0,\ 4,\ 1,\ 0,\ 3,\ 1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A finite list cannot establish aperiodicity. The conclusion
+comes from the exclusion of cycles, independently of the
+observed digits.
+
+Aperiodicity itself makes no assertion of randomness, equal
+digit frequencies or normality. There are very predictable
+aperiodic sequences. The next pages identify specific types of
+rule which cannot govern these readings.
+
+\prooflabel{Proof.aperiodic. Data in Read.html and digits.json.}
+
+\pg{08}{Prediction}{Why fixed memory cannot suffice}
+Consider any aperiodic stream in a finite alphabet. Fix a block
+length $m$ and a starting cutoff $N$. Somewhere after that
+cutoff there must be two equal blocks of length $m$ followed
+by different digits.
+
+Otherwise every observed block determines its next digit.
+Discard the first symbol of a block and append that digit.
+This produces a deterministic transition among finitely many
+states. Once a state recurs, the whole future repeats. That
+contradicts aperiodicity. For $m=0$ the same statement says the
+stream cannot be eventually constant.
+
+\key{Consequence for logarithm digits.} No fixed-length window
+of past digits determines the next digit correctly at all
+sufficiently late positions in a bounded reading of an
+elementary number, under $\Disc$.
+
+This statement is about rules that use the digits in the
+window. The current real tail, if known exactly, certainly
+determines the next greedy digit. It carries more information
+than a fixed number of observed integer symbols.
+
+The same block argument will let us extract a useful difference
+of two long stretches of the sequence. It is also the only
+finite-state ingredient needed for the next result.
+
+\mathlab{CodeBlocks. The lemmas are finite\_memory and different\_next.}
+
+\pg{08}{Prediction}{Even a rational clock does not help}
+Suppose a rule can see both a block $w$ of $m$ digits and its
+starting index $n$. Allow a different rational function of $n$
+for every possible $w$. It predicts the next digit $a$ by
+\[
+                 P_w(n)=aQ_w(n),\qquad Q_w\ne0,
+\]
+where $P_w,Q_w$ have arbitrary complex coefficients.
+
+There are only finitely many possible pairs $(w,a)$. Each
+nonzero polynomial $P_w-aQ_w$ has only finitely many zeros.
+Beyond a fixed cutoff, every successful prediction therefore
+comes from an identity $P_w=aQ_w$. For a fixed $w$ at most one
+$a$ can satisfy such an identity. If the rule worked forever,
+every block would eventually determine the next digit and
+page 47 would force eventual periodicity.
+
+In particular there is no eventual recurrence
+\[
+      \sum_{j=0}^{m-1} P_j(n)b_{n+j}=Q(n)b_{n+m},
+                          \qquad Q\ne0 ,
+\]
+for any bounded reading of an elementary number under $\Disc$.
+For a given block $w$ simply take
+$P_w(n)=\sum_{j<m} w_jP_j(n)$.
+
+This excludes every eventual homogeneous linear recurrence with
+polynomial coefficients after dropping identically zero top
+terms. It leaves open prediction schemes using other functions
+of time or unbounded memory.
+
+\prooflabel{Proof.recurrence. The stronger block argument is in CodePrediction.}
+
+
+\pg{08}{Prediction}{A boundary in the complex plane}
+A stream of digits also defines an ordinary power series
+\[
+                    G(z)=\sum_{n\ge0} b_n z^n .
+\]
+This is a new object. Its coefficients come from the
+logarithm reading, but its value at a particular $z$ has no
+prescribed connection with the number read.
+
+For a bounded reading of an elementary number, $\Disc$ implies
+that $G$ has a \emph{strong natural boundary} on the unit circle.
+For every nonempty open arc $I$ of angles,
+\[
+        \sup_{0<\rho<1}
+         \int_I\left|G(\rho\e^{\ii\theta})\right|
+                      \frac{d\theta}{2\pi}=\infty .
+\]
+In particular $G$ cannot be continued analytically through any
+point of the unit circle. Its radius of convergence is exactly
+one, since the integer coefficients are bounded and infinitely
+many are nonzero.
+
+This is an application of an existing finite-alphabet theorem.
+Breuer and Simon give it as Theorem 5.1 of \emph{Natural Boundaries
+and Spectral Theory}. They credit Szeg\H{o} for the ordinary boundary
+result and Boas for the strong one. Our input is exactly the
+exclusion of eventual periodicity on page 46.
+
+The next two pages give a direct proof of the ordinary
+boundary statement to show how the obstruction is detected.
+
+\smallfoot{\src{https://arxiv.org/abs/1002.0823v2}{Breuer and Simon, 2010},
+definition following (1.8) and Theorem 5.1.
+The analytic statements are written consequences.}
+
+\pg{08}{Prediction}{Compare two copies of the same past}
+By page 47 choose $p_m,q_m\to\infty$ whose previous $m$ digits
+agree but with $b_{p_m}\ne b_{q_m}$. Passing to a diagonal
+subsequence, the finite alphabet allows us to arrange for
+\[
+          c_j=\lim_m(b_{p_m+j}-b_{q_m+j})
+                    \qquad(j\in\Z)
+\]
+to exist for every fixed offset. Then $c_j=0$ for all $j<0$
+and $c_0\ne0$. Set $C(z)=\sum_{j\ge0}c_j z^j$.
+
+Suppose $G$ continues analytically across an open arc $I$.
+For a smooth periodic function $\varphi$ supported in $I$ put
+\[
+      \widehat\varphi(k)=\int_0^{2\pi}
+          \varphi(\theta)\e^{-\ii k\theta}\,\frac{d\theta}{2\pi}.
+\]
+Two integrations by parts give absolute summability. The
+$n$th Fourier coefficient of the smooth localized boundary value
+$\varphi(\theta)G(\e^{\ii\theta})$ is
+\[
+                   \sum_{j\ge-n}b_{n+j}\widehat\varphi(-j).
+\]
+To justify the formula first work at radius $\rho<1$, then use
+uniform convergence to the continuation on the support and
+dominated convergence in the sum.
+
+These coefficients tend to zero as $n\to\infty$. Subtract the
+expressions at $p_m$ and $q_m$, then take the limit. We have
+proved that $\sum_{j\ge0}c_j\widehat\varphi(-j)=0$ for every
+such $\varphi$.
+
+\smallfoot{The diagonal limit keeps track of all offsets. A single pair
+of long agreeing blocks would give no such identity.}
+
+\pg{08}{Prediction}{Why the difference cannot disappear}
+Define a linear functional on smooth periodic functions by
+\[
+        \mathcal T(\varphi)=\sum_{j\ge0}c_j\widehat\varphi(-j).
+\]
+It is bounded by a constant times
+$\|\varphi\|_\infty+\|\varphi''\|_\infty$. Page 50 says it
+vanishes on functions supported in $I$.
+
+For $|z|\ne1$ let $K_z(\theta)=1/(1-z\e^{-\ii\theta})$. By
+expanding the geometric series on the appropriate side,
+\[
+             \mathcal T(K_z)=
+             \begin{cases}
+                   C(z)& |z|<1,\\
+                   0& |z|>1 .
+             \end{cases}
+\]
+On the outside all Fourier modes of the kernel have strictly
+positive index. The functional only sees indices $-j\le0$.
+
+Take a point in the arc and a smooth cutoff $\chi$ which vanishes
+near it and is 1 outside a closed subarc of $I$. Multiplying
+$K_z$ by $\chi$ does not change the displayed values since the
+discarded function is supported in $I$.
+
+The function $z\mapsto\mathcal T(\chi K_z)$ is holomorphic in
+a neighborhood of that point. On the support of $\chi$ the
+denominator stays away from zero, so the difference quotients
+converge uniformly with their first two angular derivatives.
+The function vanishes on the outside part of the neighborhood.
+The identity theorem forces $C$ to vanish on the inside as well,
+then throughout the disk. This contradicts $C(0)=c_0\ne0$.
+
+\smallfoot{The stronger divergence of the integral on page 49 uses the
+cited finite-alphabet theorem.}
+
+
+\pg{09}{Mixing readings}{When two paths share information}
+Take several readings of the same nonzero algebraic starting
+number $t$. Choose one tail from each reading, allowing different
+positions $m\ge2$. Which selections are independent together?
+The answer depends on what constants we are allowed to use.
+
+First allow coefficients in
+\[
+               H_0=\acl(\A\cup\exp(\A)).
+\]
+This field contains $\e$ and $\e^t$. The first tail is always
+$\e^t-b_0-2$, already in $H_0$, so it is natural to start at the
+second tail.
+
+For a position $m\ge2$ record the position and the first $m-2$
+digits. Call this the key. The last two digits used to reach the
+tail are omitted.
+\[
+\begin{array}{c@{\quad}l@{\quad}l}
+\toprule
+m & \text{digits used} & \text{key}\\
+\midrule
+2 & b_0\,b_1 & (2,\varnothing)\\
+3 & b_0\,b_1\,b_2 & (3,b_0)\\
+4 & b_0\,b_1\,b_2\,b_3 & (4,b_0 b_1)\\
+\bottomrule
+\end{array}
+\]
+
+\key{Theorem under $\Disc$.} The chosen tails are algebraically
+independent over $H_0$ exactly when the keys are distinct.
+The criterion works for an arbitrary indexed collection of
+readings. It allows repeated copies of the same stream at
+different positions.
+
+\prooflabel{Proof.tail\_test. Its coefficient field is Questions.H.}
+
+\pg{09}{Mixing readings}{Where the two-digit delay comes from}
+Put $\lambda_a=\e^{-(a+2)}$. For any finite word $w$ and
+appended digit $a$, define a tree of numbers
+\[
+         U_{t,\varnothing}=\exp(\exp t),\qquad
+         U_{t,wa}=\exp(\lambda_a U_{t,w}).
+\]
+The subscript $t$ records the starting number. These $U_{t,w}$
+are separate from the simpler numbers $U_j$ used for turns.
+
+For a reading $x_0=t,x_1,x_2,\ldots$ the recurrence gives
+\[
+            \exp(x_{n+1})=\lambda_{b_n}\exp(\exp x_n).
+\]
+It follows by induction that $\exp(\exp x_n)=U_{t,w}$ for
+$w=b_0\cdots b_{n-1}$. Hence
+\[
+       \boxed{\quad x_{n+2}=\lambda_{b_n}U_{t,w}-b_{n+1}-2 .\quad}
+\]
+The last two digits affect a scalar and a translation only.
+Both coefficients belong to $H_0$, and the scalar is nonzero.
+
+If two keys coincide, the corresponding values are therefore
+related by an invertible affine equation over $H_0$. If the keys
+are distinct, it suffices to show independence of the
+corresponding tree entries. Changing the scale and origin of
+each variable separately preserves polynomial independence, by
+the invertible substitution in each variable.
+
+\mathlab{CodeTree, CodeScale, CodeCriterion}
+
+\pg{09}{Mixing readings}{The weights never cancel rationally}
+A key fact about the numbers $\lambda_a$ is
+\[
+     \sum_{a=0}^B q_a\lambda_a=0,\quad q_a\in\Q
+                  \quad\Longrightarrow\quad q_a=0\text{ for all }a .
+\]
+Multiply by $\e^{B+2}$. The result is a polynomial relation
+over $\Q$ in $\e$, so every coefficient vanishes by the
+transcendence of $\e$.
+
+This explains why even siblings with the same parent in the
+tree can be independent. If the parent is $U$, their inputs are
+$\lambda_0 U,\lambda_1 U,\ldots$. A rational linear combination
+of them is a scalar times $U$. That scalar cannot disappear
+unless all coefficients are zero.
+
+More generally let $V_i$ be algebraically independent over a
+field $K$ containing all the weights. Suppose
+$\sum_{i,a}q_{i,a}\lambda_a V_i\in K$ for a finite rational
+array. Group by parent $i$. Independence forces each scalar
+$\sum_a q_{i,a}\lambda_a$ to vanish. The displayed fact then
+kills the entire array.
+
+We have converted algebraic independence of the parent nodes
+into rational independence of the child inputs modulo $K$.
+Combining this with the independence rule on page 18 will give
+the next generation.
+
+\mathlab{CodeFactors, CodeWeights, CodeHistory}
+
+\pg{09}{Mixing readings}{Grow the tree one layer at a time}
+For this page alone build the tower with exponentials only,
+\[
+        G_0=\A,\qquad G_{j+1}=\acl(G_j\cup\exp G_j).
+\]
+Then $G_1=H_0$. As on page 20, $(G_j,G_{j+1})$ is rigid for
+every $j$.
+
+Take a fixed nonzero algebraic $t$. Since $\e^t\in G_1\setminus G_0$,
+the independence rule gives that $U_{t,\varnothing}=\exp(\e^t)$
+is transcendental over $G_1$. It belongs to $G_2$.
+
+Suppose the entries at some depth are independent over $G_j$ and
+belong to $G_{j+1}$, with $j\ge1$. Page 54 shows that all child
+inputs are rationally independent modulo $G_j$. They lie in
+$G_{j+1}$. Apply the independence rule to $(G_j,G_{j+1})$.
+Their exponentials are jointly independent over $G_{j+1}$
+and lie in $G_{j+2}$.
+
+Each new layer is independent over a field containing all
+earlier layers. To combine layers, take a proposed polynomial
+relation and regard it as a polynomial in the last layer. All
+coefficients must vanish, then repeat downwards. This proves
+independence of the entire tree over $G_1=H_0$.
+
+The affine formula on page 53 now proves both directions of
+the key test on page 52.
+
+\prooflabel{Proof.tail\_test. The tower is called LogCode.H in the code.}
+
+\pg{09}{Mixing readings}{Two ways of reading the same 2}
+Use the streams beginning $4,0,4,\ldots$ and $3,7,3,\ldots$
+on page 10. Denote the second path by $y$ and the first by $x$.
+They start at the same value 2. The first tails obey
+\[
+                  x_1=\e^2-6,\qquad y_1=x_1+1 .
+\]
+The next two satisfy
+\[
+               x_2+2=\e^{-6}\e^{\e^2},\qquad
+               y_2+9=\e^{-5}\e^{\e^2}.
+\]
+Consequently $y_2+9=\e(x_2+2)$. This is the dependence
+predicted over $H_0$ by the shared empty key.
+
+At position three the keys are $(3,4)$ and $(3,3)$. Thus the
+third tails are independent over $H_0$. In fact every tail
+from position three onwards on both paths is independent jointly
+over $H_0$, because the unequal first digits remain in every
+later key.
+
+In general two readings first differing at digit $b_j$ have an
+integer difference at step $j+1$ and an affine relation over
+$H_0$ at step $j+2$. From step $j+3$ onwards the two families
+together are independent over that field.
+
+But suppose the coefficients may only be algebraic numbers.
+The factor $\e$ in the displayed relation is no longer available.
+In that setting the pair $(x_2,y_2)$ is independent. Bringing
+back $x_1$ creates an exact three-variable equation. We derive
+a general rule next.
+
+\smallfoot{The following extensions are given with written proofs.
+The single-start key test over $H_0$ is the statement in the 25-target package.}
+
+\pg{10}{A complete relation test}{Allow several algebraic starts}
+We can do the tree argument for all distinct nonzero algebraic
+starts $t$ simultaneously. The only change needed is the first
+generation. For a finite set of distinct such $t$, the elements
+$\e^t$ are rationally independent modulo $\A$.
+
+This follows from the classical Lindemann--Weierstrass theorem
+applied to the exponents $t$ together with 0. It also follows
+from $\Disc$ by a short argument. Take a rational basis of the
+finite set of exponents and divide its elements by a common
+positive denominator. Write the new basis as $u_1,\ldots,u_r$.
+Each original exponent then has an integer coordinate vector.
+
+By the independence rule at $(0,\A)$ the numbers
+$\e^{u_1},\ldots,\e^{u_r}$ are algebraically independent over
+$\A$. Therefore distinct Laurent monomials in them are
+linearly independent over $\A$. Multiplying by a common monomial
+removes all negative powers. Distinct exponents, including zero,
+produce distinct Laurent monomials.
+
+Now apply page 55 to all the roots together. We get joint
+independence over $H_0$ of the family
+\[
+         U_{t,w},\quad t\in\A\setminus\{0\},\quad
+                  w\text{ any finite word}.
+\]
+The key for readings from different algebraic starts must include
+the starting value. A key at $m\ge2$ is now
+$(t,m,b_0\cdots b_{m-3})$, with the word empty when $m=2$.
+
+\smallfoot{This is a written extension under $\Disc$. The proof of the
+classical exponentials lemma here is included so the only deep input
+needed for this extension is $\Disc$.}
+
+\pg{10}{A complete relation test}{Give each position an additive weight}
+Choose a finite list of tails at positions $m_i\ge1$ in any
+readings from nonzero algebraic starts $t_i$. Write $x_i$ for
+the chosen values and $b_{i,k}$ for the digits of the associated
+readings. Remove the final shift by putting
+\[
+                      Y_i=x_i+b_{i,m_i-1}+2 .
+\]
+For a key $c$ let $\epsilon_c$ be its unit vector. The weights
+lie in the rational vector space $\A\oplus\Q^{(\cd)}$ with one
+coordinate for each key that occurs. Assign
+\[
+ w_i=\begin{cases}
+        (t_i,0) & m_i=1,\\
+        (-(b_{i,m_i-2}+2),\,\epsilon_{c_i}) & m_i\ge2 .
+      \end{cases}
+\]
+Why this choice? The first component records a power of the
+exponential. The remaining components record use of the
+independent tree entries.
+
+For a monomial $Y^\nu=\prod_iY_i^{\nu_i}$ add the weights
+with their multiplicities. If $\sum_i\nu_i w_i=(a,\eta)$,
+then the exact value is
+\[
+                        Y^\nu=\e^a\prod_c U_c^{\eta_c}.
+\]
+Here $U_c=U_{t,w}$ for the start and word recorded in $c$.
+All entries $\eta_c$ are nonnegative integers.
+
+Thus equality of total weights gives equality of monomials. The
+unexpected part is that this accounts for every polynomial
+relation with algebraic coefficients.
+
+\smallfoot{Starting positions $m=0$ can be dealt with first by substituting
+their known algebraic values directly into the proposed equation.}
+
+\pg{10}{A complete relation test}{An exact algorithm for equations}
+To test a polynomial in the original tails with algebraic
+coefficients, substitute $x_i=Y_i-b_{i,m_i-1}-2$ and expand.
+Group the resulting monomials by total weight.
+
+\key{Theorem under $\Disc$.} The proposed relation holds if and
+only if every group has coefficient sum zero.
+
+Sufficiency follows immediately from the monomial formula. For
+necessity, group first just by the vector $\eta$. The value of
+the polynomial becomes
+\[
+             \sum_\eta \left(\sum_a c_{a,\eta}\e^a\right)
+                                      \prod_c U_c^{\eta_c}.
+\]
+The inner coefficients belong to $H_0$. By page 57, independence
+of the tree forces each inner sum to vanish. For fixed $\eta$
+the different $a$ are distinct algebraic numbers. The
+exponential independence lemma on page 57 forces all the
+algebraic coefficients $c_{a,\eta}$ to vanish. These coefficients
+are precisely the requested group sums.
+
+Each zero-sum group is a linear combination of differences of
+monomials in that group. Indeed, fix one monomial $M$ in the
+group and replace each term $cN$ by $c(N-M)$. Thus the ideal
+of all relations, in the shifted variables, is generated by
+\[
+                   Y^\nu-Y^\mu
+       \quad\text{with}\quad \sum_i\nu_iw_i=\sum_i\mu_iw_i.
+\]
+
+The test uses finite words, integers and exact algebraic-number
+arithmetic. Evaluating an exponentially large real number is
+unnecessary.
+
+\smallfoot{The statement concerns polynomial identities at the selected
+tail values. Coefficients may be any algebraic numbers.}
+
+\pg{10}{A complete relation test}{Compute the number of free values}
+The tails are algebraically independent over $\A$ precisely
+when their weights are rationally linearly independent. Indeed,
+an integer relation on the weights can be split into positive
+and negative parts, producing an equality of distinct monomials.
+Conversely, independent weights allow no distinct monomials
+in a common group.
+
+The transcendence degree is therefore the rational rank of the
+weight list. Here is a way to count this rank without constructing
+the entire matrix.
+
+\begin{enumerate}
+\item Count one dimension for each distinct key occurring at
+positions $m_i\ge2$.
+\item Collect the starts $t_i$ occurring at positions $m_i=1$.
+If some key occurs with two different penultimate digits
+$b_{i,m_i-2}$, add the number 1 to this list of generators.
+\item Add the rational rank of the resulting list of algebraic
+numbers to the count from step 1.
+\end{enumerate}
+
+To verify the count, project the weight span to its key
+coordinates. Its image has one basis vector per distinct key.
+The kernel is generated by the $m=1$ weights and differences
+within each key. Every nonzero such difference has first component
+a nonzero integer. All of them together contribute just the
+rational direction of 1 if it is new.
+
+For an infinite selection, test every finite subset. Each
+polynomial question has only finitely many inputs.
+
+\smallfoot{To recover the rank interpretation directly, choose a maximal
+independent sublist. Any other variable has a positive power given by
+a Laurent monomial in the chosen shifted variables.}
+
+\pg{10}{A complete relation test}{A three-variable identity you can predict}
+Return to $x_1,x_2,y_2$ from page 56. The shifted variables and
+their weights, with one shared key, are
+\[
+\begin{array}{ccl}
+       X=x_1+6 &=\e^2 &(2,0)\\
+       Y=x_2+2 &=\e^{-6}U &(-6,1)\\
+       Z=y_2+9 &=\e^{-5}U &(-5,1).
+\end{array}
+\]
+Every pair of weights is linearly independent over $\Q$. The
+whole list has rank two, with $2w_Z=w_X+2w_Y$. The resulting
+identity is
+\[
+                 \boxed{(y_2+9)^2=(x_1+6)(x_2+2)^2.}
+\]
+This completely accounts for the dependence. An integer relation
+$r w_X+s w_Y+t w_Z=0$ gives $s=-t$, $2r+t=0$.
+Thus every such relation is an integer multiple of the displayed
+one. Factoring a difference of powers after removing common
+monomials shows that $Z^2-XY^2$ generates the relation ideal.
+
+\key{Change one input.} If you retain $x_2,y_2$ but replace
+$x_1$ by the first tail from $\sqrt2$, its first weight becomes
+$(\sqrt2,0)$. The three weights are now rationally independent.
+The three numbers are jointly algebraically independent over
+$\A$ under $\Disc$.
+
+The earlier two-variable affine relation over $H_0$ remains
+valid. Changing the permitted coefficients changes which
+equations can be written.
+
+\smallfoot{The identity itself follows directly from the reading rule.
+Completeness of the relation list and the independence claims use $\Disc$.}
+
+\pg{10}{A complete relation test}{If earlier rounds are already known}
+A further consequence under $\Disc$ concerns coefficients from
+a whole-round field $K_d$, $d\ge1$. Keep the algebraic starts
+and include them in the keys. Positions $m\le d$ already have
+values in $K_d$. For positions $m\ge d+1$, distinct keys are
+again exactly the criterion for joint independence over $K_d$.
+
+To see this, first note
+\[
+                   H_n\cap M_n=K_n .
+\]
+Indeed for $u$ in the intersection, $\e^u\in H_n$. Apply the
+first recovery rule of page 20. The reverse inclusion follows
+from the definitions.
+
+For each fixed $m\ge2$ the associated $U_c$ lie in $H_{m-1}$
+and are jointly independent over $K_{m-1}$. For $m=2$ the
+inputs $\e^t$ lie in $H_0$ and are independent modulo $K_0$
+as on page 57. They are thus independent modulo $M_0$. Apply
+the rigid pair $(M_0,K_1)$.
+
+For the inductive step the child inputs $\lambda_a U_c$ lie
+in $H_{m-1}$ and are rationally independent modulo $K_{m-1}$
+by page 54. Here $\lambda_a\in K_{m-1}$ as $m\ge2$. By the
+intersection identity they are independent modulo $M_{m-1}$.
+The pair $(M_{m-1},K_m)$ gives the claim for their
+exponentials.
+
+Stack the layers as on page 55 and restore the affine changes.
+All the scales are in $K_d$, which is why $d\ge1$ matters.
+
+\smallfoot{For $d=0$ the more detailed weight test on pages 58--60 is
+needed. It detects the information carried by the shared scale $\e$.}
+
+
+\pg{11}{Without the main input}{A different route for most real starts}
+What can be proved here without $\Disc$? In addition to the
+elementary encoding and error bounds, there is a strong
+independence result for almost every real starting number.
+
+Fix any countable subfield $K\subseteq\C$ containing $\e$. One
+may even take $K=\F$, since each finite round starting from a
+countable set produces only countably many numbers.
+
+\key{Theorem.} Outside a countable exceptional set of real
+$t\ge r$, consider any selection of tails from any bounded
+readings of the same $t$. They are jointly algebraically
+independent over $K$ exactly when their keys are distinct. Here
+we give positions 0 and 1 their own single keys. At $m\ge2$
+keep the first $m-2$ digits as before.
+
+This time the input itself varies. In the formula on page 53
+replace $t$ by a real variable $s$ and consider the functions
+\[
+          s,\qquad \e^s,\qquad U_{s,w}
+              \quad(w\text{ any finite word}).
+\]
+The first two cover the starting position and the first tail.
+All the later tails are invertible affine changes over $K$ of
+the appropriate remaining functions.
+
+We will first prove independence of these functions over the
+constant field $\C$. Then we will specialize. The first step uses
+growth on the real line and the classical transcendence of $\e$.
+
+\smallfoot{This result does not identify an individual exceptional input
+such as 2. For $K=\F$ every elementary start is exceptional because
+the starting value already belongs to $K$.}
+
+\pg{11}{Without the main input}{Growth separates the monomials}
+Every $U_{s,w}$ tends to infinity with $s$. The ratio of any two
+distinct tree entries tends either to zero or to infinity. For
+siblings this follows by subtracting two unequal positive
+multiples of the same diverging parent in the exponent. For
+different parents it follows inductively from their separated
+growth rates. For the base comparison, every nonempty word
+beats $U_{s,\varnothing}$ since
+$\lambda_a U_{s,w}$ grows faster than $\e^s$ for each fixed
+$w,a$. The latter assertion follows by induction starting from
+$U_{s,\varnothing}=\exp(\e^s)$.
+
+Now compare any two different monomials in the functions of
+page 63. For $s>1$ the logarithm of their ratio is
+\[
+ A\log s+B s+C\e^s+\sum_{w}\Bigl(\sum_a n_{w,a}\lambda_a\Bigr)U_{s,w},
+\]
+where all the lettered coefficients and $n_{w,a}$ are integers,
+with only finitely many nonzero terms. Each child contributes
+its weight times its parent. The rational independence of the
+weights on page 54 ensures that at least one displayed
+coefficient survives.
+
+The functions in this sum have strictly separated growth rates
+and all diverge to $+\infty$. The fastest surviving one forces
+the logarithm to diverge with one sign. Thus the monomials have
+ratio tending to zero or infinity.
+
+In any proposed nonzero polynomial identity divide by the
+fastest monomial. All other terms tend to zero. Its own
+nonzero complex coefficient cannot disappear. This proves
+algebraic independence as functions.
+
+\smallfoot{The argument uses only finitely many words at a time. No
+uniform growth estimate over an infinite alphabet is needed.}
+
+\pg{11}{Without the main input}{From functions to actual real numbers}
+Each of the functions on page 63 extends to an entire function
+of a complex variable. A nonzero polynomial in finitely many
+of them with coefficients in $K$ is a nonzero entire function
+by page 64. Its real zeros are isolated, hence countable.
+
+There are only countably many choices of the finite set of
+words and the polynomial over $K$. Remove all their zero sets.
+For every surviving $t$ the \emph{whole} family of values is
+algebraically independent over $K$.
+
+Restore the affine changes. Every reading and every choice of
+positions is covered at once, since only finite words are used
+as keys. Distinct keys select different independent entries.
+A repeated key gives a shared entry with two affine changes,
+hence an equation. This proves page 63.
+
+\key{Why this does not settle the special constants.} The
+argument removes countably many points, yet all the
+particular numbers one might name in advance also fit into a
+countable set. With $K=\F$ the test even fails automatically
+at the starting position for each such elementary number.
+The discrepancy theorem supplied precise statements about the
+later tails at precisely those exceptional starts.
+
+\key{Something one can choose.} The interval near any $t\ge r$
+which preserves its first $N$ greedy digits has positive length
+by page 35. Removing a countable set leaves continuum many
+points in it. Thus these more general witnesses can hide behind
+any finite greedy observation as well.
+
+\smallfoot{The exceptional set depends on $K$. Countability here is
+stronger than having measure zero.}
+
+\pg{11}{Without the main input}{Many starts at once}
+There is a stronger choice inside every open interval above
+$r$. We can find a compact perfect set $P$ such that the
+functions from page 63, evaluated at \emph{all} starts in $P$,
+give one jointly independent family over $K$.
+
+First take $q$ different formal real variables. Put a copy of
+the function family on each. These copies are jointly independent
+over $\C$. For a proposed identity fix the last $q-1$ variables
+and use independence of the first copy over constants. Every
+coefficient vanishes for every choice of the remaining variables.
+Proceed by induction.
+
+There are countably many nonzero polynomial tests over $K$
+in these copies, allowing all finite $q$. For each test the
+nonvanishing tuples form a dense open set in $\R^q$. Indeed,
+the analytic function cannot vanish on an open box, by the
+one-variable identity theorem in each variable in turn.
+
+Build a binary tree of closed intervals with disjoint children
+inside the interior of each parent. At stage $n$ require diameter
+below $2^{-n}$. Also require that the first $n$ tests hold on
+every ordered choice of the required number of distinct new
+intervals, everywhere on their product. This is possible.
+Choose the child centers from the finite intersection of the
+corresponding dense open sets, pulled back by coordinate
+projections, and then shrink around them by continuity.
+
+The intersection of the nested unions is a perfect set. Any
+finite set of distinct points eventually occupies distinct
+intervals, so every required test holds. The associated key
+test now works across different starts, with the start included
+in each key.
+
+\smallfoot{The finite-stage choices use only density, openness and shrinking
+intervals. The construction can begin inside a prescribed greedy prefix.}
+
+\pg{11}{Without the main input}{An effective version for one start}
+There is even a way to specify a computable start with the
+generic property for $K=\Q(\e)$. A computable real is one for
+which an algorithm supplies a rational interval of any requested
+accuracy. This construction gives such an algorithm, without a
+useful speed guarantee.
+
+Enumerate all nonzero polynomial tests in the functions of
+page 63 with coefficients in $\Q(\e)$. Write each coefficient
+as a quotient of polynomials in $\e$ with rational coefficients.
+Its vanishing and the validity of its denominator are decidable
+because $\e$ is transcendental.
+
+Begin with a closed rational interval of positive length inside
+$(r,\infty)$. At stage $n$ search its interior for a smaller
+closed rational interval, of positive length below $2^{-n}$,
+on which the next test stays away from zero. Enumerate candidates
+and arithmetic precisions together.
+
+Why does this halt? The test is nonzero at some interior point
+by page 64 and the identity theorem. By continuity it stays
+away from zero on a small neighborhood. Rational interval
+arithmetic for sums, products and exponentials converges at a
+point as the widths and rounding errors shrink. Thus a sufficiently
+small rational subinterval and a sufficiently high precision
+will certify a strict sign for a real test.
+
+The unique common point of the nested intervals is computable
+and passes every test. Each formula here is real on the real
+axis for coefficients in $\Q(\e)$, so the sign test suffices.
+
+\smallfoot{This is an existence algorithm. No assertion is made about
+how difficult a given test will be to certify.}
+
+
+\pg{12}{Transfer}{Three problems to try away from digits}
+\step{1. A square root at each step.}{Start from $z_0=2$ and
+set $z_{n+1}=\sqrt{\e^{z_n}+3}$ with the positive square root.
+Does the repeated algebraic operation make some later value
+algebraic?}
+
+No. Each edge has $\e^{z_n}=z_{n+1}^2-3$ and the displayed
+reverse algebraic equation. All entries are nonzero. Under
+$\Disc$ the depths are exactly $n$ and all entries after the
+first are jointly algebraically independent over $\A$.
+
+\step{2. A deliberately long expression.}{Take three backwards
+steps $z\mapsto\log(z+2)$ from 2, then iterate $T$ forwards.
+What is the first index from which the entries are independent
+over $K_3$?}
+
+The start is $A=\log(2+\log(2+\log4))$. Its first appearance
+is at half-step 6 by the even-right rule. After three steps
+it returns to 2. Thus $d=3,b=0$ and the first independent tail
+starts at 7. Step 6 is still in $K_3$.
+
+\step{3. Two depth measurements.}{A nonzero chain of the allowed
+kind begins at depth 7. At step 7 it has depth 5. Can it ever
+reach depth 2?}
+
+No. The minimum is 3, at steps 4 and 5, and the last visit to
+$K_7$ is at step 9. These conclusions require no inspection of
+the particular algebraic transformations along the path.
+
+\smallfoot{All three answers are written applications of the checked
+classification. The chain hypothesis rules out a constant map that
+forgets its input.}
+
+\pg{12}{Transfer}{How to reuse the argument}
+\step{Choose the coefficient field first.}{Allowed constants
+change the problem. Page 61 gives a pair of values that is
+independent over $\A$ and dependent over $H_0$.}
+
+\step{Check both directions of each edge.}{To compare heights
+you need the output and the next entry to be algebraic over
+one another. A one-way inclusion can discard information.
+Handle zero inputs separately, since $\e^0=1$ violates the
+bottom rule used on page 22.}
+
+\step{Find a quantity you can recover.}{For rigid pairs this is
+the rational input space $M$. For the greedy map it is the
+previous value once a digit and the new tail are specified.
+For several readings the recoverable quantity is a tree entry
+up to an invertible affine change.}
+
+\step{Test the converse.}{A necessary inequality can miss
+possible shapes. The pivots show that every allowed local turn
+occurs. Rational rescaling and inverse branches show it can
+occur wherever a finite digit observation permits a right
+interval.}
+
+\step{Distinguish generic from specific.}{Growth and isolated
+zeros give a simple route for most real starts. To handle the
+specific number 2, a different source of independence is
+needed. A statement with a countable exceptional set can miss
+every elementary input in the problem.}
+
+\key{The transferable idea.} Replace a difficult nonlinear
+question by the exact directions along which the known data
+can still move. Then prove that the replacement loses no
+information for the particular conclusion you want.
+
+\smallfoot{The condition that all tails stay bounded belongs to the
+definition of a logarithm reading. The more general path theorem works
+without that bound.}
+
+\pg{13}{Verification}{A map of the 25 Lean targets}
+The archive \lean{LogDigitsLean.zip} includes
+\lean{Questions.lean} with definitions using Mathlib alone.
+The file \lean{Proof.lean} gives the results in namespace
+\lean{Proof}. Each of these names also appears in
+\lean{targets.txt}.
+
+\key{Six direct proofs.} These give existence and uniqueness for
+bounded streams, the range and multiplicity, truncation error,
+the greedy reading, the example attaining the visit bound and
+stability of a prefix to the right.
+\begin{quote}\small\ttfamily
+readable \enspace image \enspace approximation \enspace greedy\_exists\\
+sharp \enspace right\_prefix
+\end{quote}
+
+\key{Nineteen applications of $\Disc$.} Each of the following
+first takes an explicit proof of \lean{Questions.Discrepancy}.
+
+\step{Periodic values and digits}{\lean{periodic, collision, aperiodic,
+recurrence}.}
+
+\step{Tail tests}{\lean{two,
+tail\_test, path, cutoff, algebraicInput}.}
+
+\step{Exact depths and their realizations}{\lean{profiles,
+realizations, prediction, returns, earliest, universal,
+classify, indistinguishable, fixedCount, totalCount}.}
+
+Read the quantifiers in the statements. The result named
+\lean{Questions.Realizations} works for every
+admissible left endpoint, every larger right endpoint and every
+finite length. Its witness may depend on all three. A single
+witness agreeing for all lengths is a different assertion.
+
+\smallfoot{The archive's \lean{clients.txt} lists the nineteen targets
+requiring $\Disc$. The other six results need no such premise.}
+
+\pg{13}{Verification}{What was checked independently}
+All 102 local modules, including the questions and proofs, were
+built with Lean 4.34.1 and pinned dependencies. The 25 results
+were inspected with \lean{\#print axioms}. Lean's checker also
+replayed all 102 local modules on their imported dependencies.
+
+\step{The stand-alone statements.}{Two proof exports from
+separate local builds gave the same uncompressed SHA-256 digest.
+The independent Rust checker Nanoda accepted 31,810 declarations
+for the export with the nineteen explicit premises.}
+
+\step{The published theorem.}{The solution export for
+\lean{SchanuelDiscrepancies} is publicly available from Andrew
+Sutherland's MIT archive. Its uncompressed digest was checked.
+It was used as an unchanged prefix.}
+
+\step{The joined check.}{An extension appends the extra declarations
+and nineteen direct applications of the published discrepancy
+theorem. Nanoda accepted 180,436 declarations in the combined
+stream, both initially and after rebuilding the extension.}
+
+\step{A separate comparison.}{A Python program checked the
+structure of all 30,282 client declaration records, including
+29,141 shared with the published stream. It also checked that
+each of the nineteen added proofs applies the intended theorem
+to the published input with the expected conclusion. A record
+for an inductive family can account for several declarations.}
+
+The checker permits the usual three axioms, propositional
+extensionality, classical choice and quotient soundness.
+
+\smallfoot{Checking an exported term still relies on the checker and on
+the mathematical interpretation of the definitions. It cannot by itself
+establish the intended interpretation.}
+
+\pg{13}{Verification}{Scope and primary sources}
+\key{The source result.} OpenAI, \emph{Schanuel's conjecture},
+11 December 2026. The input is the differential independence
+theorem and specifically its assertion about every additive
+function. See the
+\oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L380}{mathematical argument},
+\oa{lean/ComparatorChallenges/SchanuelDiscrepancies.lean\#L25}{formal challenge},
+\oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{Lean solution}
+and the
+\src{https://math.mit.edu/\string~drew/schanuel/}{MIT archive and checks}.
+The repository links are pinned to commit \lean{0a7d702ba75d}.
+
+\key{The power series.} Jonathan Breuer and Barry Simon,
+\src{https://arxiv.org/abs/1002.0823v2}{\emph{Natural Boundaries and Spectral Theory}},
+version 2, 2010. The finite-alphabet implication used here is
+Theorem 5.1. The proof on pages 50--51 establishes only the
+ordinary natural boundary directly.
+
+\key{Written arguments.} The short alternative proof for periodic
+values, analytic continuation arguments, finer count, several-start
+weight test, whole-round extension and generic growth arguments
+are presented as written deductions. The exact scope of the
+25-target check is on page 70. The independent message result
+on page 11 has its own archive.
+
+\key{Numerical checks.} The calculator tables and examples are
+verified separately using integer enclosures and Arb through
+\src{https://python-flint.readthedocs.io/}{python-flint}. The
+finite comparisons neither supply the proof of $\Disc$ nor test
+algebraic independence by rounding.
+
+\key{To reproduce the work} start with \lean{README.md} inside
+the archive. Both interactive pages also run offline from a
+local copy in a modern browser.
+
+\smallfoot{The names of new claims in these notes describe their
+mathematical content. They imply no claim of publication, priority
+or endorsement by the authors of the source results.}
+\end{document}
+

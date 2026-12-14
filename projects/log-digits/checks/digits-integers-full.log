@@ -1,0 +1,16 @@
+Checked all 256 forward and backward cases for 2
+Checked all 256 forward and backward cases for 2alt
+Checked all 256 forward and backward cases for 3/2
+Checked all 256 forward and backward cases for phi
+Checked all 256 forward and backward cases for sqrt2
+Checked all 256 forward and backward cases for e
+Checked all 256 forward and backward cases for pi
+Checked all 256 forward and backward cases for log4
+Fixed point scale uses 1280 bits after the binary point.
+Checked 2048 digits, including one prescribed initial choice.
+Matched the seed and 2056 suffixes to 48 decimal places.
+Verified all 2048 backward readings to 48 decimal places and all their errors to 14 significant digits.
+
+real	0m29.897s
+user	0m18.747s
+sys	0m0.068s

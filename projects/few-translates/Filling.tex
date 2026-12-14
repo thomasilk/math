@@ -1,0 +1,504 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={How many translated spaces suffice?},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.11}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rhrepo}{https://github.com/leanprover-community/riemann-hypothesis/blob/6286ac8609d92973a2d35a9afb83bdc22e6fbe86/src}
+\newcommand{\go}[2]{\src{\rhrepo/#1}{#2}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\hs}[1]{\norm{#1}_{\rm HS}}
+\newcommand{\mc}[1]{\mathcal{#1}}
+\newcommand{\bign}{\binom{m}{k}}
+\newcommand{\miss}{\binom{m-t}{k}}
+\newcommand{\oner}{\mathbf{1}}
+\newcommand{\smref}[2]{\go{New/Spanning/SecondMoment/#1}{#2}}
+\begin{document}
+\kicker{A FINITE-DIMENSIONAL STEP IN THE DIRICHLET GRH ARGUMENT}
+\titleof{How many translated spaces suffice?}
+{\large\itshape Two sharp constants, with proofs in Lean}
+
+Imagine ten independent directions, one for each pair of five labels. Choosing a label gives you all directions carrying that label. How much does a second label add?
+
+\begin{center}
+\begin{tikzpicture}[x=1.26cm,y=.89cm]
+\foreach \x/\lab in {0/12,1/13,2/14,3/15,4/23,5/24,6/25,7/34,8/35,9/45}{
+\draw[ink!40] (\x,0) circle (.32cm);
+\node at (\x,.73) {\small $\lab$};}
+\foreach \x in {0,1,2,3}{\fill[accent] (\x,0) circle (.31cm);}
+\foreach \x in {4,5,6}{\fill[spot] (\x,0) circle (.31cm);}
+\draw[accent,thick] (-.25,-.57)--(3.25,-.57);
+\draw[spot,thick] (3.75,-.57)--(6.25,-.57);
+\draw[ink!45,thick] (6.75,-.57)--(9.25,-.57);
+\node[accent,font=\small\sffamily] at (1.5,-1) {4 from label 1};
+\node[spot,font=\small\sffamily] at (5,-1) {3 more from 2};
+\node[ink,font=\small\sffamily] at (8,-1) {3 still missing};
+\end{tikzpicture}
+\end{center}
+
+In a proof about primes, the directions are automorphic forms. The available operations move a small source space around a large target. There are far too many translates to inspect. Two average measurements tell us enough to choose a small collection.
+
+\step{Result.}{At the tolerances on page 2, the budget coefficient can be reduced from $5$ to $1$, and the allowed deficit coefficient from $4$ to $7/8$. The counting game above, enlarged in a precise way, proves both new constants optimal under those assumptions.}
+
+\step{Idea.}{Count the directions still missing. A positive operator measures each direction by a number between zero and one. The average of these operators predicts how quickly the missing dimension falls, even when individual measurements interfere.}
+
+\step{Scope.}{This study derives a sharper version of one abstract step in the Alpöge--Claude argument. It uses no hypothesis about the zeros of $L$-functions. It does not identify a limit on the particular arithmetic spaces, which have extra structure.}
+
+
+\step{Try the game.}{Pick a third label. Of the three missing pairs, exactly two contain it. For $m$ labels and $t$ choices, there will be $\binom{m-t}{2}$ missing pairs. The same count with $k$ in place of two explains the obstruction on page 11.}
+
+\newpage
+\kicker{01 \quad THE PRECISE QUESTION}
+\titleof{A budget for spanning}
+All spaces are finite-dimensional complex inner product spaces. Let a finite group $G$ act on $T$ by unitary maps $\rho_g$. Let $P$ be an orthogonal projection commuting with them. A linear map $B:S\to T$ has source dimension $n>0$ and target dimension $D=\dim PT>0$. Use $\hs{A}^2=\tr(A^*A)$ and write $P_U$ for orthogonal projection onto $U$.
+
+Take $b\ge2$ and $\varepsilon=1/(8b^2)$. Suppose that
+\begin{align*}
+ \hs{PB P_U}^2&\ge\dim U-\varepsilon n
+       &&\text{for every }U\subseteq S,\\
+ D\,\EE_{g\in G}\hs{B^*\rho_g B}^2&\le(1+\varepsilon)n^2
+       &&\text{for a uniform }g.
+\end{align*}
+Here $U$ ranges over subspaces. Only an allowed subspace $R\subseteq S$ may be used, with $n-\dim R\le b^{-8}n$.
+
+\step{Theorem.}{There is a subset $L\subseteq G$ such that}
+\[
+  |L|\,n\ \le\ D\log(1+2b^2),\qquad
+  \dim\sum_{g\in L}P\rho_g B(R)
+      \ \ge\ \left(1-\frac{7}{8b^2}\right)D .
+\]
+All logarithms are natural. The budget counts the entire source, even though only $R$ will be used. The sum means the linear span of the subspaces.
+
+\step{Optimality.}{With this budget, every coefficient below $7/8$ fails for arbitrarily large $b$. With any fixed multiplier below $1$ on the budget, every fixed coefficient in place of $7/8$ fails. Even cyclic groups, $P=\id$ and $R=S$ suffice to force these conclusions.}
+
+\step{Reading route.}{Pages 3--6 give the sampling theorem. Pages 7--10 prove the displayed result. Pages 11--13 give the obstruction. The last pages connect the hypotheses to the formal number theory proof and explain the checks.}
+
+
+\step{Scale check.}{If $b=10$ and $D/n=100$, the new budget permits $530$ translates, since $100\log(201)\approx530.33$. The missed fraction must be at most $0.00875$. These are simultaneous guarantees.}
+
+\newpage
+\kicker{02 \quad A PROBLEM IN ITS OWN RIGHT}
+\titleof{Follow the part still missing}
+Choose independently $t$ times from a finite family $0\le X_i\le I$ with probabilities $p_i$. These are Hermitian matrices with eigenvalues between zero and one. For a projection, its range is exactly what one draw gives us. More generally we still count every direction in the range.
+
+Write $A=\sum_i p_i X_i$ and $F=I-A$. For an initial subspace $V$, write $V_t$ for its intersection with the kernels of the $t$ draws. We claim
+\[
+             \boxed{\quad\EE\dim V_t\le\tr(P_V F^t).\quad} \tag{1}
+\]
+With $V$ the whole space, the left side is precisely the expected dimension still missing. The right side needs only the eigenvalues $\lambda_j$ of $A$ and equals $\sum_j(1-\lambda_j)^t$.
+
+\step{One draw.}{Put $Q=P_V$ and $Q_i=P_{V\cap\ker X_i}$. Clearly $Q_i\le Q$ and $X_i Q_i=Q_iX_i=0$. Expanding gives}
+\[
+ Q(I-X_i)Q-Q_i=(Q-Q_i)(I-X_i)(Q-Q_i)\ \ge0 .
+\]
+For positive $H,K$, $\tr(HK)=\tr(K^{1/2}HK^{1/2})\ge0$. Multiply the inequality by $F^r$, take traces and average. This gives
+\[
+ \EE_i\tr(Q_i F^r)\le\tr(QFQ F^r)
+                       \le\tr(Q F^{r+1}). \tag{2}
+\]
+The second inequality is proved on page 4.
+
+\step{Finish.}{With no draws left the score is $\tr Q=\dim V$. With $r+1$ draws left, condition on the first one and use the bound for $r$ more draws in the smaller subspace. Independence keeps the same $F$. Equation (2) proves (1) by induction.}
+
+
+\step{Check a boundary case.}{Suppose one direction lies in every kernel. On that line $F=I$, so its contribution to (1) is one forever. This must happen because every draw leaves it missing.}
+
+\newpage
+\kicker{03 \quad THE NONCOMMUTING STEP}
+\titleof{Why compression can only help}
+If $Q$ and $F$ commuted then $QFQ=QF$. Usually they do not. Diagonalize $F$ with nonnegative eigenvalues $f_i$ and write $q_{ij}$ for the entries of the orthogonal projection $Q$ in that basis. Since $Q=Q^2=Q^*$,
+\[
+ q_{ii}=\sum_j|q_{ij}|^2,\qquad |q_{ij}|^2=|q_{ji}|^2 .
+\]
+Subtract the two traces in (2), and pair the terms $ij$ and $ji$. Twice the difference is
+\[
+ \sum_{i,j}|q_{ij}|^2(f_i-f_j)(f_i^r-f_j^r)\ \ge\ 0 .
+\]
+The sign is the whole point. The order of two nonnegative numbers is preserved when we raise them to the same nonnegative integer power.
+
+\step{A proof without a basis.}{Lean uses $C=FQ-QF$. The elementary telescope}
+\[
+ F^r Q-QF^r=\sum_{j=0}^{r-1} F^j C F^{r-1-j}
+\]
+gives the same doubled difference after multiplying by $C^*$ and taking the trace. Each term $\tr(C^* F^j C F^{r-1-j})$ is nonnegative by the positive-product fact on page 3. This avoids computing any eigenvectors in the recursion.
+
+\step{A deterministic rule.}{With $r+1$ draws left, choose an index minimizing $\tr(Q_i F^r)$ and replace $Q$ by $Q_i$. Equation (2) shows that the score cannot increase. At the end it is an integer, the missed dimension. Thus the same guarantee holds for a chosen list. Delete duplicates to obtain a subset. The packaged Python example implements this rule.}
+
+
+\step{Check the sign.}{For $r=1$, the doubled difference becomes $\sum |q_{ij}|^2(f_i-f_j)^2$. Equality requires $q_{ij}=0$ whenever $f_i\ne f_j$. Thus equality at this step detects exactly when the two matrices commute.}
+
+\newpage
+\kicker{04 \quad USING ONLY TWO NUMBERS}
+\titleof{A sharp bound from two traces}
+Write $a=\tr A>0$ and $h=\tr A^2>0$. Thus $h\le a$. Let $Z_t$ be the dimension spanned by the $t$ sampled ranges. Equation (1) gives
+\[
+ \EE Z_t\ \ge\ \sum_i[1-(1-\lambda_i)^t]
+       \ \ge\ \boxed{\frac{a^2}{h}\left[1-\left(1-\frac{h}{a}\right)^t\right]} . \tag{3}
+\]
+In particular a subset of at most $t$ indices achieves the boxed value or better.
+
+\step{The right way to pick an eigenvalue.}{Choose index $i$ with probability $\lambda_i/a$. The mean eigenvalue of this draw is $h/a$. Write the left sum in (3) as}
+\[
+ a\sum_{j=0}^{t-1}\sum_i\frac{\lambda_i}{a}(1-\lambda_i)^j .
+\]
+For each $j$ the inner average is at least $(1-h/a)^j$ by convexity. Summing this geometric progression gives (3). Zero eigenvalues cause no problem since their probabilities vanish.
+
+\step{When the two numbers suffice exactly.}{Take $r$ active coordinate axes in a larger space. Pick uniformly an $s$-element subset of them, $1\le s\le r$, and project onto its span. Each active axis survives $t$ draws with probability $(1-s/r)^t$. Here $a=s$, $h=s^2/r$, so the answer is exactly $r[1-(1-s/r)^t]$ at every $t$.}
+
+\step{Interpretation.}{The ratio $a^2/h$ measures how many directions are effectively in play. The fraction $h/a$ is the share of that number contributed by one draw on the equality model. Their product is $a$.}
+
+
+\step{Try a new dimension.}{Pick uniformly two of four active axes in dimension six. After three draws the expected rank is $4(1-2^{-3})=3.5$. The two unused axes never contribute. The existence bound therefore guarantees a four-dimensional selection.}
+
+\newpage
+\kicker{05 \quad A SMALL TEST CASE}
+\titleof{Four lines in three dimensions}
+Take the three coordinate axes and the line through $(1,1,1)$, with equal probability. Project onto the chosen line. Its angle with the others matters to the spectral estimate, even though every three different lines span the whole space.
+
+Let $J$ have all entries equal to one. The mean is $A=I/4+J/12$. Its eigenvalues $1/2,1/4,1/4$ give $a=1$ and $h=3/8$. The two bounds are
+\[
+ \frac83[1-(5/8)^t]\quad\text{and}\quad
+ 3-(1/2)^t-2(3/4)^t .
+\]
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Draws & Two traces & Spectrum & Actual mean & Chosen rank\\
+\midrule
+1 & $1$ & $1$ & $1$ & 1\\
+2 & $13/8$ & $13/8$ & $7/4$ & 2\\
+3 & $129/64$ & $65/32$ & $37/16$ & 3\\
+4 & $1157/512$ & $295/128$ & $169/64$ & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+For three draws, the rank is the number of different lines seen. A particular line appears with probability $1-(3/4)^3$, so the mean is $4[1-(3/4)^3]=37/16$. For four draws subtract $4!/4^4$, the chance of seeing all four, since the rank cannot exceed three.
+
+\step{An integer dividend.}{At $t=3$ even the weaker bound exceeds two. Some selection must therefore span all three dimensions. At large $t$ its lower bound tends to $8/3$, whereas the spectral bound tends to three.}
+
+\step{Reproduce.}{Run \lean{python experiments.py}. It enumerates distinct sets of sampled indices with their exact probabilities, checks both bounds using fractions, and records the selections in \lean{coverage.csv}.}
+
+
+
+\step{Check the limiting value.}{If you replace the fourth line by the third coordinate axis again, the three distinct probabilities are $1/4,1/4,1/2$. This gives the very same spectrum. Now all projectors commute and the spectral estimate becomes exact at every draw count.}
+
+\newpage
+\kicker{06 \quad RETURN TO THE GROUP}
+\titleof{Pay for a restriction just once}
+Return to page 2. First restrict $B$ to the allowed directions by putting $B'=BP_R$. Keep $S$ as the source, so $B'$ vanishes on the forbidden part. Set $\eta=\varepsilon+b^{-8}$.
+
+For any $U\subseteq S$, restriction to $U\cap R$ cannot increase a Hilbert--Schmidt norm. On that intersection $P_R$ does nothing. Consequently
+\begin{align*}
+ \hs{PB'P_U}^2
+   &\ge\hs{PBP_{U\cap R}}^2\\
+   &\ge\dim(U\cap R)-\varepsilon n\\
+   &\ge\dim U-\eta n .
+\end{align*}
+We have paid one codimension penalty. There is no factor counting how many translates we eventually choose. Moreover
+\[
+  (B')^*\rho_g B'=P_R B^*\rho_g B P_R .
+\]
+Orthogonal projection on either side cannot increase the squared norm, so the second hypothesis also holds with $B'$ and $\eta$.
+
+\step{Turn one translation into a measurement.}{Let $C_g=P\rho_g B'$. Since $P$ commutes with the action, $C_g=\rho_g PB'$. The lower bound above therefore applies to every $C_g$. Define}
+\[
+      Y_g=C_g C_g^*,\qquad X_g=\min(Y_g,I)
+\]
+by replacing every eigenvalue of $Y_g$ larger than one by one. Then $0\le X_g\le I$, $X_g\le Y_g$ and its range is exactly $C_g(S)$. Large singular values can no longer make one direction count several times.
+
+\step{Why all subspaces matter.}{A map of rank one can have squared norm $n$. Looking only at the whole space would allow that map to pass. Looking at its kernel catches the lost directions.}
+
+
+\step{A stronger way to read the hypothesis.}{For the squared singular values $\sigma_j^2$ of $PB$, including zeros on the source, the greatest possible loss over subspaces is $\sum_j(1-\sigma_j^2)_+$. In an eigenbasis of $B^*PB$, any projection has diagonal entries in $[0,1]$. Selecting exactly the positive-loss directions realizes the maximum.}
+
+\newpage
+\kicker{07 \quad THE TWO ESTIMATES}
+\titleof{Clipping preserves enough mass}
+Fix $C=C_g$. Let $H$ be the eigenspace sum of $CC^*$ for eigenvalues strictly above one, and put $Q=I-P_H$. The clipped operator is
+\[
+       X=P_H+QCC^*Q.
+\]
+Let $U=\ker(P_H C)$. Its codimension is at most $\dim H$, and $QC= C$ on $U$. It follows that
+\[
+ \tr X=\dim H+\hs{QC}^2
+       \ge\dim H+\hs{CP_U}^2
+       \ge(1-\eta)n .
+\]
+The same argument for $PB$ gives $(1-\varepsilon)n\le D$ since all its clipped eigenvalues lie in $[0,1]$ in the target.
+
+\step{The second trace.}{Let $A=\EE X_g$ and put $M=\EE_g\,\rho_g B'(B')^*\rho_g^*$. We have $0\le A\le PMP$. Hence}
+\[
+ h=\tr A^2\le\tr((PMP)^2)\le\tr M^2 .
+\]
+Here and throughout $\tr Z^2$ means $\tr(Z^2)$. The first inequality follows from $\tr((Y-X)Y)+\tr(X(Y-X))\ge0$ for $0\le X\le Y$. The second follows by projecting on both sides in the Hilbert--Schmidt norm.
+
+For two independent uniform elements $g,u$, cyclically permuting the trace factors gives
+\[
+ \tr M^2=\EE_{g,u}\hs{(B')^*\rho_{g^{-1}u}B'}^2
+       \le (1+\eta)n^2/D ,
+\]
+because $g^{-1}u$ is uniform. Thus $a=\tr A\ge(1-\eta)n$ and $Dh\le(1+\eta)n^2$. Both traces are positive.
+
+
+\step{Test it.}{Squared singular values $9,1,1/2,0$ have raw sum $10.5$, far above the source dimension four. Clipping gives $2.5$. The last two directions alone lose $1.5$, exactly the amount the raw total had hidden.}
+
+\newpage
+\kicker{08 \quad REMOVE THE UNKNOWN TRACES}
+\titleof{What the estimates alone buy}
+Define
+\[
+ U_0=(1-3\eta)D,\qquad p=n/D,\qquad q=\min(1,p).
+\]
+Here $0\le3\eta\le1$ since $b\ge2$. The previous page implies
+\[
+ U_0q\le a,\qquad U_0h\le a^2
+\]
+using $(1-3\eta)(1+\eta)\le(1-\eta)^2$. We claim that $t$ draws can cover at least $U_0[1-(1-q)^t]$ dimensions.
+
+\step{The direction of the inequalities matters.}{In (3), a larger $h$ decreases the factor outside the brackets and increases the one inside. Substituting separately in each factor could weaken the conclusion or reverse a needed bound. Use the same interpolation parameter for both.}
+
+Put $w=U_0h/a^2\in[0,1]$. Since $wq\le h/a\le1$,
+\begin{align*}
+ (1-h/a)^t
+  &\le [w(1-q)+(1-w)]^t\\
+  &\le w(1-q)^t+(1-w)
+\end{align*}
+by convexity on the nonnegative axis. Subtract from one and multiply by $a^2/h$. This gives
+\[
+ \frac{a^2}{h}[1-(1-h/a)^t]\ge
+      (1-3\eta)D[1-(1-q)^t] .
+\]
+Apply (3) and select at most $t$ distinct translates. This estimate works for every nonnegative integer $t$, and also at other tolerances with $0\le3\eta\le1$.
+
+\step{A use outside group actions.}{Nothing on this page requires a group. If an arbitrary finite random family of positive contractions satisfies the same two trace estimates, it gets the same coverage.}
+
+
+\step{At one draw.}{The bound is $U_0q\le a$. As the number of draws tends to infinity it approaches $U_0\le a^2/h$. The interpolation step is what certifies \emph{every} intermediate draw count from those two endpoint inequalities.}
+
+\newpage
+\kicker{09 \quad AN INTEGER CHOICE}
+\titleof{Round down without losing the rate}
+Put $L_0=\log(1+2b^2)\ge2$. Page 8 gives $p=n/D\le(1-\varepsilon)^{-1}\le2$. Thus
+\[
+       t=\lfloor L_0/p\rfloor\ge1,\qquad tn\le DL_0 .
+\]
+We need $(1-q)^t\le e^{-L_0}$. For $p\ge1$ this is immediate. For $0<p<1$ we can keep a little more of the logarithm than the elementary first-order estimate gives.
+\[
+          -\log(1-p)\ \ge\ \frac{2p}{2-p} .
+\]
+Indeed the difference is zero at zero and has derivative $p^2/((1-p)(2-p)^2)$. Using $tp\ge L_0-p$ now gives
+\[
+ -t\log(1-p)\ge\frac{2(L_0-p)}{2-p}\ge L_0
+\]
+because $L_0\ge2$. This extra precision pays for the fractional draw we dropped.
+
+\step{The remaining error.}{At our chosen $t$, the missed fraction of the target is bounded by}
+\begin{align*}
+ 1-(1-3\eta)(1-e^{-L_0})
+   &\le3\eta+e^{-L_0}\\
+   &=\frac{3}{8b^2}+\frac3{b^8}+\frac1{1+2b^2}
+     \ \le\ \frac7{8b^2}.
+\end{align*}
+The last step is equivalent to $6+12b^2\le b^6$, true for $b\ge2$ since $b^6\ge16b^2$. This completes the proof on page 2.
+
+\step{Where the fractions came from.}{The two trace estimates cost roughly $3/(8b^2)$. The remaining term $1/(2b^2)$ is the price of stopping after the stated number of draws. We next force both costs at once.}
+
+
+
+\step{A rounding pitfall.}{The weaker estimate $(1-p)^t\le e^{-tp}$ alone would give $e^{p-L_0}$. Dropping that extra $e^p$ would leave a gap in the proof.}
+
+\newpage
+\kicker{10 \quad THE OBSTRUCTION}
+\titleof{All choices of a given size tie}
+Let $N=b^2$ be an integer at least four. Take $m=N^4$ labels and $k=N^3$. For each $k$-element subset, make $(8N-1)^2$ active coordinate axes. Add $(24N-1)\bign$ inactive axes. The active fraction of the $D$ axes is
+\[
+  r=\frac{(8N-1)^2}{8N(8N+1)}
+    =\frac{(1-\varepsilon)^2}{1+\varepsilon},
+    \qquad \varepsilon=\frac1{8N}.
+\]
+The cyclic group of order $m$ shifts the labels and permutes the corresponding active axes, leaving multiplicities in place. It fixes the inactive axes. A star is the coordinate subspace given by the subsets containing one fixed label.
+
+Take $P=I$. Let $S$ be one star, $R=S$, and let $B$ be the inclusion times $\sqrt{1-\varepsilon}$. Every translate of its range is another star. Since each subset has $k$ labels, $n/D=rk/m=r/N$.
+
+\step{Check the hypotheses.}{On $U\subseteq S$ the squared norm is $(1-\varepsilon)\dim U\ge\dim U-\varepsilon n$. The mean conjugate of $BB^*$ is $(1-\varepsilon)k/m$ times the active projection. Thus the group moment, multiplied by $D$, is}
+\[
+ D\,(rD)(1-\varepsilon)^2(k/m)^2=(1+\varepsilon)n^2 .
+\]
+This is exact equality.
+
+\step{Count the missed axes.}{An active coordinate survives $t$ distinct labels precisely when its subset avoids all of them. Hence every choice of $t$ labels misses the same fraction}
+\[
+              1-r+r z_t,\qquad z_t=\frac{\miss}{\bign}. \tag{4}
+\]
+
+
+\step{Check the count.}{The star of a single label occupies $\binom{m-1}{k-1}/\binom{m}{k}=k/m$ of the active coordinates. This is also the fraction that one uniformly chosen label reaches at a fixed active coordinate.}
+
+\newpage
+\kicker{11 \quad SHARPNESS OF THE DEFICIT}
+\titleof{Why the answer is seven eighths}
+Let $L_0=\log(1+2N)$. A permitted number of labels satisfies $t\,r/N\le L_0$. Since $r\ge1-1/N\ge1/2$ and $L_0\le 2N$, we have $t\le4N^2$. Thus
+\[
+  m-t-k\ge N^3(N-2)>0 .
+\]
+The identity $\binom{w+1}{k}/\binom wk=1+k/(w+1-k)$ and $1+u\le e^u$ give
+\[
+             z_t\ge\exp\left(-\frac{tk}{m-t-k}\right).
+\]
+Also $(1+8/N)(1-1/N)(N-2)\ge N$ for $N\ge4$. Hence
+\[
+ (1+8/N)r(m-t-k)\ge m,\qquad
+ \frac{tk}{m-t-k}\le(1+8/N)L_0 .
+\]
+Combining with (4),
+\[
+ N(1-r+rz_t)\ge
+    N(1-r)+\frac{Nr}{1+2N}\exp(-8L_0/N).
+\]
+The first term tends to $3/8$ since
+\[
+          N(1-r)=\frac{24-1/N}{64+8/N} .
+\]
+The second tends to $1/2$ because $r\to1$ and $L_0/N\to0$. This lower bound holds for every permitted set. The upper bound from page 10 provides a permitted set with scaled deficit at most $7/8$.
+
+\step{Conclusion.}{The smallest attainable scaled deficit tends to $7/8$ along this family. For every $K<7/8$ and every sufficiently large integer $N$, the requested fraction $1-K/N$ is therefore unattainable on this example.}
+
+
+\step{A limit without an exchange.}{We never pass a limit through a minimum over sets. A single bound independent of the chosen set applies to all of them at each $N$.}
+
+\newpage
+\kicker{12 \quad SHARPNESS OF THE BUDGET}
+\titleof{The logarithm has a fixed price}
+Now reduce the sample budget by multiplying it by any fixed $c$ with $0\le c<1$. The argument of page 12 still applies, with $t\,r/N\le cL_0$. It gives
+\[
+ z_t\ge \exp\bigl(-c(1+8/N)L_0\bigr).
+\]
+Multiplication by $Nr$ shows that the scaled missed fraction is at least
+\[
+    \frac{Nr}{1+2N}\exp\left([1-c(1+8/N)]L_0\right).
+\]
+The prefactor tends to one half. Eventually the coefficient of $L_0$ in brackets is at least $(1-c)/2>0$. Thus the displayed expression tends to infinity. No fixed $K$ can give a universal deficit $K/b^2$ with that reduced budget. For $c<0$ no set meets the budget.
+
+\step{Quantifiers.}{We keep the same near-isometry and moment assumptions throughout. The conclusion is about all admissible linear maps. The examples have no number-theoretic constraints. Extra information about a particular group or map could allow a smaller budget.}
+
+\step{The role of symmetry.}{The labels can be moved by a cyclic group, so every required star is a translate of a single source. The stronger symmetry of the counting formula makes the answer depend only on how many labels have been selected. Even a search through all choices cannot improve it.}
+
+\step{The role of the extra axes.}{The inactive axes use up the small deficit permitted by the two trace bounds. If they were omitted, this example would only explain the $1/2$ contribution. They make the two obstacles occur together.}
+
+
+\step{Try another budget.}{A fixed additive change $u$ inside $L_0+u$ behaves differently. On these examples the limiting second contribution becomes $e^{-u}/2$. To see this, sandwich $z_t$ between $\exp[-tk/(m-t-k)]$ and $\exp[-tk/m]$ at $t=\lfloor (L_0+u)N/r\rfloor$. The gap between the exponents tends to zero.}
+
+\newpage
+\kicker{13 \quad NUMERICAL CHECK}
+\titleof{Watch the two costs add up}
+For each $N$ we take the largest allowed integer $t$. The last three columns are the scaled inactive fraction $N(1-r)$, the scaled active fraction still missing $Nrz_t$, and their sum. Each scaled quantity is dimensionless.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$N$ & $t$ & Inactive & Active missed & Total missed\\
+\midrule
+4 & 9 & .359848 & .260478 & .620327\\
+9 & 27 & .368151 & .356511 & .724662\\
+16 & 57 & .371124 & .394081 & .765205\\
+25 & 99 & .372512 & .432561 & .805073\\
+100 & 532 & .374376 & .474557 & .848933\\
+400 & 2\,676 & .374844 & .492702 & .867546\\
+1\,600 & 12\,916 & .374961 & .497829 & .872790\\
+10\,000 & 99\,039 & .374994 & .499528 & .874521\\
+\midrule
+Limit & & $3/8$ & $1/2$ & $7/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tikzpicture}[x=12.4cm,y=.69cm]
+\foreach \y/\lab/\l/\r in {3/4/.359848/.620327,2/25/.372512/.805073,1/400/.374844/.867546,0/10000/.374994/.874521}{
+\fill[ink!10] (0,\y) rectangle (.875,\y+.51);
+\fill[accent] (0,\y) rectangle (\l,\y+.51);
+\fill[spot] (\l,\y) rectangle (\r,\y+.51);
+\node[left,ink,font=\sffamily\small] at (0,\y+.255) {\lab};}
+\draw[ink,thin,dashed] (.875,-.1)--(.875,3.8);
+\node[ink,above] at (.875,3.8) {$7/8$};
+\node[accent,font=\sffamily\small] at (.18,-.56) {Inactive};
+\node[spot,font=\sffamily\small] at (.62,-.56) {Active missed};
+\end{tikzpicture}
+\end{center}
+The script evaluates $z_t=\prod_{j<t}(1-k/(m-j))$ at 48 and 75 decimal digits and compares nine decimal places. For $N=4,9$ it also checks the ratio of exact binomial coefficients. These computations illustrate the proof. Neither Lean nor the argument about limits uses rounded data.
+
+
+\step{Reading the last row.}{At $N=10\,000$ the missed fraction is about $0.0000874521$. The upper bound from page 2 is $0.0000875$. The table multiplies both by $N$ to make the narrowing gap visible.}
+
+\newpage
+\kicker{14 \quad BACK TO AUTOMORPHIC FORMS}
+\titleof{Where this fits in the original proof}
+The \go{New/Reduction/ShortAndEnough.lean\#L357}{community edition of Theorem B} asks for enough short vectors to compare a lattice volume with a determinant. Each group translate supplies another source of candidates. A long list increases the denominator cost. Its span must still fill most of the target.
+
+\step{The match.}{Use the unitary representation on the forms of principal level. The central idempotent $e_0$ gives $P$. The map $B$ is the scaled Poincaré map in Euclidean coordinates. The two hypotheses on page 2 are the inputs displayed in the proof of \smref{SpanningTheorem.lean\#L338}{\texttt{isSpread\_goodPoincare}}. The Hilbert--Schmidt identity is \smref{FewTranslates.lean\#L88}{the trace formula}.}
+
+Let $R$ be the image of the ramified source under the change of coordinates. Its codimension bound is exactly the estimate in \go{New/Reduction/ShortAndEnough.lean\#L339}{the final selection argument}. Invertible source coordinates and nonzero scalar normalizations preserve image dimensions. The target inclusion preserves dimensions as well. This gives the following comparison, with $L_0=\log(1+2b^2)$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Original estimate & Page 2\\
+\midrule
+Input budget & $|L|\dim R\le 5DL_0$ & $|L|n\le DL_0$\\
+Missing dimensions & $\le 4D/b^2$ & $\le 7D/(8b^2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{What this leaves untouched.}{The difficult inputs are the arithmetic estimates supplying the hypotheses, the shortness and divisibility of lifted vectors, and the determinant bound. Sharpening this linear algebra step alone gives no improvement of the critical exponent $1/2$. The comparison here is a written identification of variables. The Lean package independently proves the abstract theorem.}
+
+
+\step{An important distinction.}{The formal files relax stronger estimates to the common tolerance $\varepsilon$. The examples force sharpness only after that relaxation. They do not model the original automorphic representation.}
+
+\newpage
+\kicker{15 \quad VERIFICATION AND SOURCES}
+\titleof{What can be checked}
+Start with \lean{Questions.lean} for the seven Mathlib statements. Then read \lean{Proof.lean} for the answers. None assumes a claim about primes or the location of zeros.
+
+\begin{center}
+\begin{tabular}{@{}lp{8.85cm}@{}}
+\toprule
+Lean result in \lean{Proof} & Mathematical content\\
+\midrule
+\lean{residual} & Expected missed dimension from any initial subspace, page 3.\\
+\lean{coverage} & Expected coverage from two traces, page 5.\\
+\lean{selection} & A subset achieving the two-trace bound.\\
+\lean{translations} & Translates at any sample count, page 9, for the unrestricted source.\\
+\lean{fill} & The restricted-source theorem on page 2.\\
+\lean{optimal\_loss} & The counterexamples to every smaller deficit coefficient, page 12.\\
+\lean{optimal\_budget} & The counterexamples to every smaller budget coefficient, page 13.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both negative results construct the unitary examples and prove the rank obstruction for all permitted selections. Nanoda rechecked 35,705 declarations exported from the seven results. The only permitted axioms were propositional extensionality, classical choice and quotient soundness. The script's specific minimizing rule, the entries of the tables and the correspondence on page 15 are separate from these seven statements.
+
+\step{Related methods.}{For a whole initial space, (1) also follows from \src{https://arxiv.org/abs/1501.01571v1}{J.\ Tropp, Lemma 3.5.1}. Apply it to independent $X_i$ at parameter tending to $-\infty$. The left side tends to expected nullity. The right side tends to $\tr((\EE P_{\ker X_i})^t)$, at most $\tr((I-A)^t)$ by eigenvalue monotonicity. Pages 3--4 use an elementary proof.}
+
+\step{Context.}{The original \smref{FewTranslates.lean\#L15}{few-translates file} points to \src{https://doi.org/10.1109/TIT.1974.1055219}{Welch on correlation} and \src{https://doi.org/10.1007/BF02579435}{Wolsey on greedy covering}. This worked study by Codex makes no priority or peer-review claim. The linked community sources are pinned to commit \texttt{6286ac8}.}
+\end{document}
+

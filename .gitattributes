@@ -1,0 +1,14 @@
+# Preserve byte-for-byte proof and checksum files, including on Windows.
+projects/** -text
+*.pdf binary
+*.zst binary
+*.woff2 binary
+*.png binary
+*.lean linguist-language=Lean
+**/checks/** linguist-generated=true
+**/licenses/** linguist-vendored=true
+**/Minimal/** linguist-vendored=true
+**/PrimeNumberTheoremAnd/** linguist-vendored=true
+**/Robin1984/** linguist-vendored=true
+**/OAI/** linguist-vendored=true
+**/Zeta23/** linguist-vendored=true

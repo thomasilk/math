@@ -1,0 +1,9 @@
+work/Negative.lean:62:25: error: Application type mismatch: The argument
+  hs
+has type
+  ∀ (s : Finset (Fin n → Fin m → Bool)), Within (Bits.observe m) (fun x => b) s → s.card = 1
+but is expected to have type
+  ∀ (s : Finset (Fin n → Fin m → Bool)), Questions.Fits (fun i x => x i) (fun x => b) s → s.card = 2
+in the application
+  And.intro hs
+Lean exit code 1

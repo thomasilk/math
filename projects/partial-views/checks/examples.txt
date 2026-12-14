@@ -1,0 +1,13 @@
+Price triples checked across four systems 2048 with 522240 set comparisons
+Budget and length combinations checked against an independent grid search 187500
+Encoded messages decoded and reports checked 25890
+Six cells. Checked 63 sets, 6 equalities, 98304 words. First failure in this construction at n = 6
+Compared to every subset of six boxes across 1453 budget triples
+Compared to decreasing-list search for 5727 cases and checked 37843 messages
+Exact solver across 187500 budget settings and 471774 block endpoints
+One bit per track pair per letter 2 8 20 64 164 512 1380 4096 11300 32768 91654 262144
+All offline arithmetic tests passed
+
+real	0m30.170s
+user	0m21.805s
+sys	0m2.128s

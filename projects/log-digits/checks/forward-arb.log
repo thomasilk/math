@@ -1,0 +1,3 @@
+python-flint 0.9.0
+All 1300 digits and scaled tails agreed at 5400 and 6900 bits.
+The first 256 digits and 257 tails agree with digits.json.

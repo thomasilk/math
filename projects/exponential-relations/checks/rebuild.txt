@@ -1,0 +1,299 @@
+✔ [2122/2133] Built MathLab.CycleDerivative (2.6s)
+✔ [2154/2158] Built MathLab.CycleSlopes (6.3s)
+✔ [2156/2159] Built MathLab.CycleEigen (3.1s)
+✔ [2157/2159] Built MathLab.CycleSeparation (2.8s)
+✔ [2158/2191] Built MathLab.CycleTraces (2.4s)
+✔ [2178/2194] Built MathLab.CycleInterpolation (3.2s)
+✔ [2181/2194] Built MathLab.CycleConstants (2.3s)
+✔ [2184/2194] Built MathLab.CycleElementary (2.6s)
+✔ [2186/2194] Built MathLab.CyclePartial (4.3s)
+✔ [2187/2195] Built MathLab.CycleLines (6.7s)
+✔ [2188/2196] Built MathLab.CycleEdges (2.2s)
+✔ [2190/2196] Built MathLab.CycleVariation (2.1s)
+✔ [2192/2197] Built MathLab.CycleIsolation (3.2s)
+✔ [2193/2198] Built MathLab.CycleDirections (3.7s)
+✔ [2195/2199] Built MathLab.CycleDiagrams (2.3s)
+✔ [2197/2292] Built MathLab.CycleClassification (2.0s)
+✔ [2288/2294] Built MathLab.CyclePolynomial (4.3s)
+✔ [2289/2294] Built MathLab.CycleDegrees (3.5s)
+✔ [2291/2295] Built MathLab.CycleNormalize (2.2s)
+✔ [2293/2332] Built MathLab.CycleApplications (2.5s)
+✔ [2655/2657] Built MathLab.CycleExample (5.2s)
+✔ [2656/2660] Built MathLab.CycleRelations (4.7s)
+✔ [2657/2661] Built MathLab.CycleNetwork (2.1s)
+✔ [2658/2661] Built MathLab.CycleReturns (2.1s)
+✔ [2659/2661] Built Questions (3.1s)
+✔ [2660/2664] Built MathLab.CycleLambert (2.5s)
+✔ [2661/2664] Built MathLab.FieldGround (3.3s)
+✔ [2662/2666] Built MathLab.FieldLinear (2.5s)
+✔ [2663/2676] Built MathLab.FieldTraces (3.4s)
+✔ [2664/2676] Built MathLab.FieldEnvelope (4.8s)
+✔ [2665/2676] Built MathLab.FieldPartial (3.7s)
+✔ [2666/2676] Built MathLab.FieldLogs (2.9s)
+✔ [2667/2677] Built MathLab.FieldForward (3.8s)
+✔ [2668/2681] Built MathLab.FieldRelations (5.9s)
+✔ [2669/2681] Built MathLab.FieldDuality (4.3s)
+✔ [2670/2681] Built MathLab.FieldShifts (5.7s)
+✔ [2671/2681] Built MathLab.FieldAffine (5.5s)
+✔ [2672/2681] Built MathLab.FieldRigid (2.7s)
+✔ [2673/2681] Built MathLab.FieldShadow (4.4s)
+✔ [2674/2681] Built MathLab.FieldMixed (2.9s)
+✔ [2675/2681] Built MathLab.FieldMany (3.7s)
+✔ [2676/2681] Built MathLab.FieldStages (3.2s)
+✔ [2677/2681] Built MathLab.FieldMonomials (3.4s)
+✔ [2678/2681] Built MathLab.FieldStack (3.0s)
+✔ [2679/2681] Built MathLab.FieldLift (2.9s)
+✔ [2680/2695] Built MathLab.FieldHeights (4.2s)
+✔ [2681/2695] Built MathLab.FieldMoments (2.2s)
+✔ [2682/2697] Built MathLab.FieldProjective (2.1s)
+✔ [2683/2697] Built MathLab.FieldForms (2.3s)
+✔ [2684/2697] Built MathLab.FieldPowers (2.2s)
+✔ [2685/2700] Built MathLab.FieldGrow (2.2s)
+✔ [2686/2700] Built MathLab.FieldSpan (2.2s)
+✔ [2687/2700] Built MathLab.FieldOmega (2.8s)
+✔ [2688/2700] Built MathLab.FieldCharacters (2.8s)
+✔ [2689/2700] Built MathLab.FieldBasis (2.1s)
+✔ [2690/2700] Built MathLab.FieldBinomials (4.8s)
+✔ [2691/2701] Built MathLab.FieldLines (2.9s)
+✔ [2692/2704] Built MathLab.FieldTranslate (2.2s)
+✔ [2693/2704] Built MathLab.CodeWeights (2.7s)
+✔ [2694/2704] Built MathLab.FieldRoots (1.9s)
+✔ [2695/2704] Built MathLab.DepthLevels (3.1s)
+✔ [2696/2704] Built MathLab.FieldForest (2.7s)
+✔ [2697/2704] Built MathLab.CodeFactors (2.9s)
+✔ [2698/2704] Built MathLab.FieldTree (2.8s)
+✔ [2699/2704] Built MathLab.CodeHistory (6.2s)
+✔ [2700/2704] Built MathLab.FieldRealTree (4.8s)
+✔ [2701/2709] Built MathLab.FieldCombined (2.8s)
+✔ [2702/2709] Built MathLab.FieldAll (2.0s)
+✔ [2703/2709] Built MathLab.DepthUnion (4.3s)
+ℹ [2704/2709] Built Proof (15s)
+info: Proof.lean:112:0: 'Proof.field_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:113:0: 'Proof.log_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:114:0: 'Proof.exp_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:115:0: 'Proof.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:116:0: 'Proof.log_relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:117:0: 'Proof.exp_relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:118:0: 'Proof.lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:119:0: 'Proof.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:120:0: 'Proof.tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:121:0: 'Proof.all_heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:122:0: 'MathLab.ClosedTuples.Rigid.mixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:123:0: 'MathLab.ClosedTuples.Rigid.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:124:0: 'MathLab.ClosedTuples.Rigid.domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:125:0: 'MathLab.ClosedTuples.many_independent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:126:0: 'MathLab.ClosedTuples.Forest.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:127:0: 'MathLab.ClosedTuples.omega_families' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:128:0: 'MathLab.ClosedTuples.hyperplanes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:129:0: 'MathLab.ClosedTuples.waves_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2705/2709] Built MathLab.DepthStairs (2.7s)
+✔ [2706/2709] Built MathLab.DepthInterval (2.9s)
+✔ [2707/2709] Built MathLab.DepthIndependent (2.8s)
+✔ [2708/2723] Built MathLab.DepthLength (2.8s)
+✔ [2711/2723] Built MathLab.CodeContraction (2.8s)
+✔ [2712/2725] Built MathLab.CodeStreams (4.6s)
+✔ [2713/2728] Built MathLab.CodeSolution (2.7s)
+✔ [2714/2731] Built MathLab.CodeCycles (3.8s)
+✔ [2715/2732] Built MathLab.CodeDigits (4.5s)
+✔ [2716/2732] Built MathLab.CodeScale (3.1s)
+✔ [2717/2733] Built MathLab.CodePeriodic (3.2s)
+✔ [2718/2733] Built OutsideQuestions (3.0s)
+✔ [2719/2733] Built MathLab.CodePrefix (2.6s)
+✔ [2720/2733] Built MathLab.CodeBounded (2.5s)
+✔ [2721/2733] Built MathLab.CodeBlocks (2.6s)
+✔ [2722/2733] Built MathLab.CodeGreedy (3.4s)
+✔ [2723/2733] Built MathLab.CodePrediction (3.7s)
+✔ [2724/2733] Built MathLab.CodeDensity (3.0s)
+✔ [2725/2736] Built MathLab.CodeBranches (4.8s)
+✔ [2726/2740] Built MathLab.CodeMinimum (3.4s)
+✔ [2727/2740] Built MathLab.CodeContinuum (4.0s)
+✔ [2728/2740] Built MathLab.OuterScalars (3.7s)
+✔ [2729/2740] Built MathLab.CodeInfinite (3.4s)
+✔ [2730/2740] Built MathLab.OuterPoints (3.0s)
+✔ [2731/2740] Built MathLab.CodePaths (3.9s)
+✔ [2732/2740] Built MathLab.OuterCollapse (4.4s)
+✔ [2733/2740] Built MathLab.OuterRank (3.0s)
+✔ [2734/2740] Built MathLab.CodeSharp (4.3s)
+✔ [2735/2740] Built MathLab.CodeTree (4.2s)
+✔ [2736/2740] Built MathLab.OuterDescent (3.5s)
+✔ [2737/2743] Built MathLab.CodeCriterion (5.2s)
+✔ [2738/2743] Built MathLab.OuterGround (3.5s)
+✔ [2739/2744] Built MathLab.OuterVelocity (4.4s)
+✔ [2740/2752] Built MathLab.OuterExample (4.5s)
+✔ [2741/2752] Built MathLab.OuterExtend (3.5s)
+✔ [2742/2752] Built MathLab.OuterRatio (3.9s)
+✔ [2743/2752] Built MathLab.OuterLogistic (4.2s)
+✔ [2744/2753] Built MathLab.OuterAffine (3.6s)
+✔ [2745/2753] Built MathLab.OuterCompare (3.7s)
+✔ [2746/2753] Built BlocksQuestions (5.0s)
+✔ [2748/2793] Built MathLab.OuterSingle (2.8s)
+✔ [2752/2793] Built MathLab.OuterFamily (4.3s)
+✔ [2753/2793] Built MathLab.BlockCurve (7.6s)
+✔ [2754/2793] Built MathLab.OuterWitness (4.2s)
+✔ [2755/2793] Built MathLab.BlockAlgebraic (3.2s)
+✔ [2756/2793] Built MathLab.BlockPowers (3.4s)
+✔ [2757/2793] Built MathLab.BlockReadings (8.8s)
+✔ [2758/2793] Built MathLab.BlockEigen (4.8s)
+✔ [2759/2793] Built MathLab.OuterArray (3.6s)
+✔ [2760/2793] Built MathLab.BlockRatios (5.2s)
+✔ [2761/2793] Built MathLab.BlockVelocities (4.6s)
+✔ [2762/2793] Built MathLab.BlockNoLog (2.8s)
+✔ [2763/2793] Built MathLab.OuterDense (3.1s)
+✔ [2764/2793] Built MathLab.BlockDescent (2.4s)
+ℹ [2765/2793] Built OutsideProof (2.7s)
+info: OutsideProof.lean:110:0: 'OutsideProof.ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:111:0: 'OutsideProof.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:112:0: 'OutsideProof.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:113:0: 'OutsideProof.existence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:114:0: 'OutsideProof.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:115:0: 'OutsideProof.array' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:116:0: 'OutsideProof.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:117:0: 'OutsideProof.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:118:0: 'MathLab.Outer.logistic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:119:0: 'MathLab.Outer.Point.outside_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:120:0: 'MathLab.Outer.Point.readings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:121:0: 'MathLab.Outer.Point.unique_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:122:0: 'MathLab.Outer.Point.unique_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:123:0: 'MathLab.Outer.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:124:0: 'MathLab.Outer.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: OutsideProof.lean:125:0: 'MathLab.Outer.array' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2766/2793] Built MathLab.BlockExtension (4.0s)
+✔ [2767/2793] Built MathLab.BlockOverlap (3.3s)
+✔ [2768/2793] Built MathLab.BlockPlane (3.5s)
+✔ [2769/2793] Built MathLab.BlockScalar (2.9s)
+✔ [2770/2793] Built MathLab.BlockTranslate (2.9s)
+✔ [2771/2793] Built MathLab.BlockTangent (2.8s)
+✔ [2772/2793] Built MathLab.BlockRemainder (2.4s)
+✔ [2773/2793] Built MathLab.BlockOffset (4.2s)
+✔ [2774/2793] Built MathLab.BlockCollision (2.9s)
+✔ [2775/2793] Built MathLab.BlockMonomials (2.3s)
+✔ [2776/2793] Built MathLab.BlockSeparate (2.5s)
+✔ [2777/2793] Built MathLab.BlockPowerSame (2.5s)
+✔ [2778/2793] Built MathLab.BlockAll (2.6s)
+✔ [2779/2793] Built MathLab.BlockPowerTest (2.4s)
+✔ [2780/2793] Built MathLab.BlockCoefficients (3.1s)
+✔ [2781/2793] Built MathLab.BlockReal (3.5s)
+✔ [2782/2793] Built MathLab.BlockNormalize (3.4s)
+✔ [2783/2793] Built MathLab.BlockFinite (2.9s)
+✔ [2784/2793] Built MathLab.BlockAddress (3.6s)
+✔ [2785/2793] Built MathLab.BlockTannery (3.8s)
+✔ [2786/2793] Built MathLab.BlockRows (2.5s)
+✔ [2787/2793] Built MathLab.BlockLimit (2.3s)
+✔ [2788/2793] Built MathLab.BlockSlope (2.9s)
+✔ [2789/2793] Built MathLab.BlockTail (2.7s)
+✔ [2790/2793] Built MathLab.BlockLaw (3.0s)
+✔ [2791/2793] Built MathLab.BlockArray (2.7s)
+ℹ [2792/2793] Built BlocksProof (2.9s)
+info: BlocksProof.lean:141:0: 'BlocksProof.seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:142:0: 'BlocksProof.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:143:0: 'BlocksProof.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:144:0: 'BlocksProof.monomials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:145:0: 'BlocksProof.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:146:0: 'BlocksProof.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:147:0: 'BlocksProof.real' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:148:0: 'BlocksProof.existence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:149:0: 'BlocksProof.series' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: BlocksProof.lean:150:0: 'BlocksProof.asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2793/2793] Built Clients (3.0s)
+info: Clients.lean:199:0: 'MathLab.ExpCycle.Client.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:200:0: 'MathLab.ExpCycle.Client.relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:201:0: 'MathLab.ExpCycle.Client.normalized_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:202:0: 'MathLab.ExpCycle.Client.same_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:203:0: 'MathLab.ExpCycle.Client.W' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:204:0: 'MathLab.ExpCycle.Client.cycles' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:205:0: 'MathLab.ExpCycle.Client.real_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:206:0: 'MathLab.ClosedTuples.Client.logs' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:207:0: 'MathLab.ClosedTuples.Client.exponentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:208:0: 'MathLab.ClosedTuples.Client.log_relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:209:0: 'MathLab.ClosedTuples.Client.exp_relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:210:0: 'MathLab.ClosedTuples.Client.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:211:0: 'MathLab.ClosedTuples.Client.lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:212:0: 'MathLab.ClosedTuples.Client.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:213:0: 'MathLab.ClosedTuples.Client.together' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:214:0: 'MathLab.ClosedTuples.Client.heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:215:0: 'MathLab.LogCode.Client.infinite_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:216:0: 'MathLab.LogCode.Client.repeats' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:217:0: 'MathLab.LogCode.Client.nonrepeating' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:218:0: 'MathLab.LogCode.Client.two_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:219:0: 'MathLab.LogCode.Client.many_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:220:0: 'MathLab.LogCode.Client.paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:221:0: 'MathLab.LogCode.Client.visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:222:0: 'MathLab.LogCode.Client.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:223:0: 'MathLab.LogCode.Client.no_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:224:0: 'MathLab.Outer.Client.equations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:225:0: 'MathLab.Outer.Client.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:226:0: 'MathLab.Outer.Client.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:227:0: 'MathLab.Outer.Client.array' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:228:0: 'MathLab.Outer.Client.seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:229:0: 'MathLab.Blocks.Client.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:230:0: 'MathLab.Blocks.Client.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:231:0: 'MathLab.Blocks.Client.monomials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:232:0: 'MathLab.Blocks.Client.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:233:0: 'MathLab.Blocks.Client.real' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:234:0: 'MathLab.Blocks.Client.series' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clients.lean:235:0: 'MathLab.Blocks.Client.seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2793 jobs).
+2acbe578cb26b7e9761dadcb1c264a6cb6a00fbc5ab3728712a9e96d1f43fbc9  clients.ndjson.zst (uncompressed)
+20719a7cfe5f267dfc5856f0c91e33168684784f7f94d06031997bb006ee3b54  discrepancy.ndjson.zst (uncompressed)
+   Compiling serde_core v1.0.228
+   Compiling serde_json v1.0.145
+   Compiling ryu v1.0.20
+   Compiling itoa v1.0.15
+   Compiling memchr v2.7.6
+   Compiling apply_export v0.1.0 (join)
+    Finished `release` profile [optimized] target(s) in 13.86s
+Original export: 1164148 names, 10871 levels, 36313773 expressions, 173164 declaration records
+Using theorem OAI.NumberTheory.Transcendence.Schanuel.exists_derivation_discrepancy_eq (name 1164145)
+Identical shared declaration records: 31751
+After client import: 1172201 names, 10871 levels, 36639222 expressions, 174678 declaration records
+MathLab.ExpCycle.Client.test.applied  type 36377140  proof 36639224
+MathLab.ExpCycle.Client.relations.applied  type 36381498  proof 36639226
+MathLab.ExpCycle.Client.normalized_values.applied  type 36388958  proof 36639228
+MathLab.ExpCycle.Client.same_degree.applied  type 36389310  proof 36639230
+MathLab.ExpCycle.Client.W.applied  type 36397597  proof 36639232
+MathLab.ExpCycle.Client.cycles.applied  type 36397819  proof 36639234
+MathLab.ExpCycle.Client.real_example.applied  type 36410925  proof 36639236
+MathLab.ClosedTuples.Client.logs.applied  type 36432327  proof 36639238
+MathLab.ClosedTuples.Client.exponentials.applied  type 36434427  proof 36639240
+MathLab.ClosedTuples.Client.log_relations.applied  type 36438731  proof 36639242
+MathLab.ClosedTuples.Client.exp_relations.applied  type 36448189  proof 36639244
+MathLab.ClosedTuples.Client.recovery.applied  type 36450997  proof 36639246
+MathLab.ClosedTuples.Client.lines.applied  type 36458675  proof 36639248
+MathLab.ClosedTuples.Client.forest.applied  type 36463119  proof 36639250
+MathLab.ClosedTuples.Client.together.applied  type 36475151  proof 36639252
+MathLab.ClosedTuples.Client.heights.applied  type 36475828  proof 36639254
+MathLab.LogCode.Client.infinite_family.applied  type 36487405  proof 36639256
+MathLab.LogCode.Client.repeats.applied  type 36493308  proof 36639258
+MathLab.LogCode.Client.nonrepeating.applied  type 36493391  proof 36639260
+MathLab.LogCode.Client.two_orbit.applied  type 36510566  proof 36639262
+MathLab.LogCode.Client.many_orbits.applied  type 36518158  proof 36639264
+MathLab.LogCode.Client.paths.applied  type 36518233  proof 36639266
+MathLab.LogCode.Client.visits.applied  type 36518256  proof 36639268
+MathLab.LogCode.Client.cutoff.applied  type 36518362  proof 36639270
+MathLab.LogCode.Client.no_recurrence.applied  type 36524422  proof 36639272
+MathLab.Outer.Client.equations.applied  type 36524621  proof 36639274
+MathLab.Outer.Client.family.applied  type 36552051  proof 36639276
+MathLab.Outer.Client.three.applied  type 36562602  proof 36639277
+MathLab.Outer.Client.array.applied  type 36564395  proof 36639279
+MathLab.Outer.Client.seed.applied  type 36564451  proof 36639281
+MathLab.Blocks.Client.classify.applied  type 36615664  proof 36639283
+MathLab.Blocks.Client.coefficients.applied  type 36616650  proof 36639285
+MathLab.Blocks.Client.monomials.applied  type 36622677  proof 36639287
+MathLab.Blocks.Client.unique.applied  type 36623431  proof 36639289
+MathLab.Blocks.Client.real.applied  type 36630546  proof 36639291
+MathLab.Blocks.Client.series.applied  type 36637868  proof 36639293
+MathLab.Blocks.Client.seed.applied  type 36638306  proof 36639295
+Final export: 1172238 names, 10871 levels, 36639296 expressions, 174715 declaration records
+ce894e977c532d910e92ac100377a35cff4c6c796f243fadf87591b74ff992fd  rebuilt.ndjson.zst (uncompressed)
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 180845 declarations with no errors
+
+real	20m40.504s
+user	17m6.950s
+sys	1m38.079s
+exit code 0

@@ -1,0 +1,93 @@
+live
+
+real	0m9.133s
+user	0m7.522s
+sys	0m1.774s
+d9726e86b141b9b92a688923dfdef975b2d04cb44274606f8a378602b327cfbe  -
+
+release
+
+real	0m10.468s
+user	0m7.737s
+sys	0m1.898s
+d9726e86b141b9b92a688923dfdef975b2d04cb44274606f8a378602b327cfbe  -
+
+
+Shipped check.sh export
+ℹ [1767/1767] Replayed Proof
+info: Proof.lean:107:0: 'Proof.exactCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:108:0: 'Proof.pointMatters' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:109:0: 'MathLab.Recovery.readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:110:0: 'MathLab.Recovery.difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:111:0: 'MathLab.Recovery.uniform_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:112:0: 'MathLab.Recovery.root_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:113:0: 'MathLab.Recovery.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:114:0: 'MathLab.Recovery.conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:115:0: 'MathLab.Recovery.no_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:116:0: 'MathLab.Recovery.alternatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:117:0: 'MathLab.Recovery.all_answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:118:0: 'MathLab.Recovery.plateau' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:119:0: 'MathLab.Recovery.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:120:0: 'MathLab.Recovery.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:121:0: 'MathLab.Recovery.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:122:0: 'MathLab.Recovery.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:123:0: 'MathLab.Recovery.Five.exercise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:124:0: 'MathLab.Recovery.directed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:125:0: 'MathLab.Recovery.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:126:0: 'MathLab.Recovery.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:127:0: 'MathLab.Recovery.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:128:0: 'MathLab.Recovery.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:129:0: 'MathLab.Recovery.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:130:0: 'MathLab.Recovery.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:131:0: 'MathLab.Recovery.preserves_curve' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:132:0: 'MathLab.Recovery.width_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:133:0: 'MathLab.Recovery.reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:134:0: 'MathLab.Recovery.recover_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:135:0: 'MathLab.Recovery.identify_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:136:0: 'MathLab.Recovery.decode_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:137:0: 'MathLab.Recovery.by_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:138:0: 'MathLab.Recovery.Six.exercise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:139:0: 'MathLab.Recovery.Motion.increase' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:140:0: 'MathLab.Recovery.Motion.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:141:0: 'MathLab.Recovery.Motion.at_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:142:0: 'MathLab.Recovery.Motion.outlay' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:143:0: 'MathLab.Recovery.Motion.full_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:144:0: 'MathLab.Recovery.Motion.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:145:0: 'MathLab.Recovery.best_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:146:0: 'MathLab.Recovery.exact_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:147:0: 'MathLab.Recovery.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:148:0: 'MathLab.Recovery.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:149:0: 'MathLab.Recovery.unique_motion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:150:0: 'MathLab.Recovery.jump_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:151:0: 'MathLab.Recovery.possible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:152:0: 'MathLab.Recovery.Motion.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:153:0: 'MathLab.Recovery.Motion.extended_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:154:0: 'MathLab.Recovery.increment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:155:0: 'MathLab.Recovery.no_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:156:0: 'MathLab.Recovery.lower_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:157:0: 'MathLab.Recovery.forced_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:158:0: 'MathLab.Recovery.generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:159:0: 'MathLab.Recovery.add_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:160:0: 'MathLab.Recovery.climb' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:161:0: 'MathLab.Recovery.every_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:162:0: 'MathLab.Recovery.all_optima' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:163:0: 'MathLab.Recovery.alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:164:0: 'MathLab.Recovery.winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:165:0: 'MathLab.Recovery.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:166:0: 'MathLab.Recovery.optimal_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:167:0: 'MathLab.Recovery.limit_invoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:168:0: 'MathLab.Recovery.invoice_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:169:0: 'MathLab.Recovery.Two.prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (1767 jobs).
+d9726e86b141b9b92a688923dfdef975b2d04cb44274606f8a378602b327cfbe  -
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 19495 declarations with no errors
+
+real	0m17.961s
+user	0m17.372s
+sys	0m3.029s

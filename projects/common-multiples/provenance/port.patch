@@ -1,0 +1,119 @@
+--- a/PrimeNumberTheoremAnd/IEANTN/HadamardLogDerivative.lean
++++ b/PrimeNumberTheoremAnd/IEANTN/HadamardLogDerivative.lean
+@@ -1,4 +1,5 @@
+-import PrimeNumberTheoremAnd.IEANTN.ZetaDefinitions
++/- Modified for Lean 4.34.1 in the LCM criterion. See provenance/port.patch. -/
++import Mathlib.NumberTheory.LSeries.Nonvanishing
+ import Mathlib.Analysis.Calculus.LogDeriv
+ import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+@@ -127,7 +128,7 @@
+       finiteCenteredHadamardOrbitLogDerivSum A w := by
+   classical
+   unfold finiteCenteredHadamardOrbitProduct finiteCenteredHadamardOrbitLogDerivSum
+-  rw [logDeriv_prod]
++  rw [logDeriv_fun_prod]
+   · exact Finset.sum_congr rfl fun α hα =>
+       logDeriv_centeredHadamardOrbitBlock w₀ α w (hden α hα) (hw α hα)
+   · exact fun α hα => centeredHadamardOrbitBlock_ne_zero (hden α hα) (hw α hα)
+@@ -207,9 +208,9 @@
+   have hzeta_diff : DifferentiableAt ℂ riemannZeta s :=
+     differentiableAt_riemannZeta hs1
+   unfold completedZetaFactor
+-  rw [logDeriv_mul]
+-  · rw [logDeriv_mul]
+-    · rw [logDeriv_mul]
++  rw [logDeriv_fun_mul]
++  · rw [logDeriv_fun_mul]
++    · rw [logDeriv_fun_mul]
+       · rw [logDeriv_zetaPoleFactor, logDeriv_zetaPiFactor,
+           logDeriv_zetaGammaFactor s hΓdiff, logDeriv_apply]
+         ring
+--- a/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CanonicalProduct.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CanonicalProduct.lean
+@@ -1,3 +1,4 @@
++/- Modified for Lean 4.34.1 in the LCM criterion. See provenance/port.patch. -/
+ /-
+ Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+@@ -119,7 +120,7 @@
+     have hdiv : z / a = 1 := by
+       exact (sub_eq_zero.mp hzero).symm
+     exact hz ((div_eq_one_iff_eq ha).1 hdiv)
+-  rw [hE, logDeriv_mul z hf (exp_ne_zero (z / a)) (by fun_prop) (by fun_prop)]
++  rw [hE, logDeriv_fun_mul z hf (exp_ne_zero (z / a)) (by fun_prop) (by fun_prop)]
+   have hleft : logDeriv (fun w : ℂ => 1 - w / a) z = 1 / (z - a) := by
+     rw [logDeriv_apply]
+     have hderiv : deriv (fun w : ℂ => 1 - w / a) z = -(1 / a) := by
+--- a/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanBound.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanBound.lean
+@@ -1,3 +1,4 @@
++/- Modified for Lean 4.34.1 in the LCM criterion. See provenance/port.patch. -/
+ /-
+ Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+@@ -139,7 +140,7 @@
+   have hdiv :
+       (1 / ‖(1 : ℂ) - w‖ : ℝ) ≤ (1 / |1 - ‖w‖| : ℝ) :=
+     one_div_le_one_div_of_le hpos hrev'
+-  exact Real.posLog_le_posLog (by positivity) hdiv
++  exact Real.posLog_le_posLog ((by norm_num : (-1:ℝ) ≤ 0).trans (by positivity)) hdiv
+ 
+ lemma posLog_one_div_norm_one_sub_le_posLog_one_div_abs_one_sub
+     {t : ℝ} (ht : t ≠ 1) (w : ℂ) (hw : ‖w‖ = t) :
+@@ -169,7 +170,7 @@
+     have := one_div_le_one_div_of_le hhalfpos hden
+     simpa [one_div, div_eq_mul_inv] using this
+   have hposLog : log⁺ (1 / |1 - t|) ≤ log⁺ (2 : ℝ) :=
+-    Real.posLog_le_posLog (by positivity) hfrac
++    Real.posLog_le_posLog ((by norm_num : (-1:ℝ) ≤ 0).trans (by positivity)) hfrac
+   have habs : (1 : ℝ) ≤ |(2 : ℝ)| := by
+     simp
+   have hposLog2 : (log⁺ (2 : ℝ)) = Real.log 2 := by
+--- a/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanProductBound.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanProductBound.lean
+@@ -1,3 +1,4 @@
++/- Modified for Lean 4.34.1 in the LCM criterion. See provenance/port.patch. -/
+ /-
+ Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+@@ -35,7 +36,7 @@
+     (ha : ∀ x ∈ s, 0 ≤ a x) (hab : ∀ x ∈ s, a x ≤ Real.exp (b x)) :
+     (∏ x ∈ s, a x) ≤ Real.exp (∑ x ∈ s, b x) := by
+   calc
+-    (∏ x ∈ s, a x) ≤ ∏ x ∈ s, Real.exp (b x) := Finset.prod_le_prod ha hab
++    (∏ x ∈ s, a x) ≤ ∏ x ∈ s, Real.exp (b x) := Finset.prod_le_prod₀ ha hab
+     _ = Real.exp (∑ x ∈ s, b x) := by
+       simpa using (Real.exp_sum (s := s) (f := b)).symm
+ 
+--- a/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma/GammaStirlingAux.lean
++++ b/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma/GammaStirlingAux.lean
+@@ -1,3 +1,4 @@
++/- Modified for Lean 4.34.1 in the LCM criterion. See provenance/port.patch. -/
+ /-
+ Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+@@ -62,7 +63,7 @@
+   calc ‖∏ k ∈ Finset.range m, (s - 1 - k)‖
+       = ∏ k ∈ Finset.range m, ‖s - 1 - k‖ := norm_prod _ _
+     _ ≤ ∏ _k ∈ Finset.range m, ‖s‖ := by
+-        apply Finset.prod_le_prod (fun k _ => norm_nonneg _)
++        apply Finset.prod_le_prod₀ (fun k _ => norm_nonneg _)
+         intro k hk; exact norm_shift_le (h k (Finset.mem_range.mp hk))
+     _ = ‖s‖ ^ m := by rw [Finset.prod_const, Finset.card_range]
+ 
+--- a/Robin1984/Mathlib/Probability/Moments/MGFAnalyticContinuation.lean
++++ b/Robin1984/Mathlib/Probability/Moments/MGFAnalyticContinuation.lean
+@@ -1,3 +1,4 @@
++/- Modified for Lean 4.34.1 in the LCM criterion. See provenance/port.patch. -/
+ /-
+ Copyright (c) 2026 Jonas Whidden. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+@@ -258,7 +259,6 @@
+     have hShift := hH.changeOrigin haCenter
+     convert hShift using 1
+     . ring
+-    . simp [enorm_eq_nnnorm]
+   exact And.intro hCross
+     (mem_integrableExpSet_add_of_analyticContinuationOnBall
+       hX ha hRecentered hEq hd.le hTarget)

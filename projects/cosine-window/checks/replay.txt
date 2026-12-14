@@ -1,0 +1,23 @@
+replaying Proof
+replaying Cosine
+replaying Questions
+replaying Zeta23.ThmD.Functional
+replaying MathLab.SaturatedSine
+replaying MathLab.CosineBump
+replaying MathLab.PinnedArc
+replaying MathLab.TravelTime
+replaying MathLab.WindowModes
+replaying MathLab.WindowTransition
+replaying MathLab.Action
+replaying MathLab.SignedWindow
+replaying MathLab.WindowEnergy
+replaying MathLab.WindowSquare
+replaying MathLab.DirichletEnergy
+replaying MathLab.WindowStability
+replaying MathLab.WindowCritical
+replaying MathLab.WindowDistance
+
+real	1m42.154s
+user	0m31.033s
+sys	0m39.144s
+All listed modules replayed on imported dependencies.

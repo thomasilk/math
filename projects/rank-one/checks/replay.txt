@@ -1,0 +1,27 @@
+replaying Proof
+replaying Question
+replaying Perturbation
+replaying FastPowers
+replaying MathLab.RankOne
+replaying MathLab.SmallPowers
+replaying MathLab.SlowEntire
+replaying MathLab.Windows
+replaying MathLab.Orbit
+replaying MathLab.Decay
+replaying MathLab.Resolvent
+replaying Minimal.Lemma1
+replaying Minimal.Limit
+replaying Minimal.Construction
+replaying Minimal.Main
+replaying Minimal.Tower
+replaying Minimal.Lemma2
+replaying Minimal.Lemma2Setup
+replaying Minimal.Lemma2Reach
+replaying Minimal.Slots
+replaying Minimal.Blocks
+replaying Minimal.Lemma2Split
+
+real	2m23.647s
+user	0m59.486s
+sys	0m59.649s
+All listed modules replayed on imported dependencies.

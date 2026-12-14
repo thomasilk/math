@@ -1,0 +1,29 @@
+Original export: 1164148 names, 10871 levels, 36313773 expressions, 173164 declaration records
+Using theorem OAI.NumberTheory.Transcendence.Schanuel.exists_derivation_discrepancy_eq (name 1164145)
+Identical shared declaration records: 29141
+After client import: 1169634 names, 10871 levels, 36588502 expressions, 174305 declaration records
+Proof.periodic.applied  type 36461683  proof 36588504
+Proof.collision.applied  type 36461855  proof 36588506
+Proof.aperiodic.applied  type 36461951  proof 36588508
+Proof.recurrence.applied  type 36468022  proof 36588510
+Proof.two.applied  type 36481955  proof 36588512
+Proof.tail_test.applied  type 36492103  proof 36588514
+Proof.path.applied  type 36492464  proof 36588516
+Proof.cutoff.applied  type 36492702  proof 36588518
+Proof.profiles.applied  type 36542581  proof 36588520
+Proof.realizations.applied  type 36542692  proof 36588522
+Proof.prediction.applied  type 36563475  proof 36588524
+Proof.returns.applied  type 36570221  proof 36588526
+Proof.earliest.applied  type 36570834  proof 36588528
+Proof.universal.applied  type 36575060  proof 36588530
+Proof.classify.applied  type 36575538  proof 36588532
+Proof.indistinguishable.applied  type 36575592  proof 36588534
+Proof.fixedCount.applied  type 36576127  proof 36588536
+Proof.totalCount.applied  type 36588427  proof 36588538
+Proof.algebraicInput.applied  type 36588482  proof 36588540
+Final export: 1169653 names, 10871 levels, 36588541 expressions, 174324 declaration records
+
+real	1m7.870s
+user	1m6.397s
+sys	0m6.671s
+ffdfb695d9766fdd81a6369ecea75fa186f24b4356003bc7af529876c8decfe0  -

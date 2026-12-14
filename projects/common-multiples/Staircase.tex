@@ -1,0 +1,853 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={A test made of common multiples},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rhrepo}{https://github.com/leanprover-community/riemann-hypothesis/blob/6286ac8609d92973a2d35a9afb83bdc22e6fbe86/src}
+\newcommand{\go}[2]{\src{\rhrepo/#1}{#2}}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\zM}{\mathcal{Z}}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\dd}{\,d}
+\newcommand{\Zed}{Z}
+\newcommand{\wh}{\widehat}
+\newcommand{\nuu}{\operatorname{Re}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\framepage}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\robinbase}{https://github.com/kimihiro64/Robin1984/blob/5d462e9160c92b76c0bcf28f85fe7715b7024acc}
+\newcommand{\rb}[2]{\src{\robinbase/Robin1984/#1}{#2}}
+\newcommand{\centerfig}[1]{\par\medskip{\centering\input{#1-panel.tex}\par}\medskip}
+\begin{document}
+
+\kicker{A WORKED PROBLEM \quad / \quad THE RIEMANN HYPOTHESIS}
+\titleof{A test made of common multiples}
+{\large\itshape A rule for integers, and what its margin can tell us}
+
+What is the smallest positive number divisible by all the integers from 1 to 5? It is 60. Call this number $L(5)$. Put $L(0)=1$. Now repeat the same calculation at several sizes and multiply the answers.
+
+\step{The rule.}{Choose an integer $n\ge1$. Divide $n^3$ by each integer from $n$ through $2n$, rounding down. Use those answers as the inputs to $L$. Does the product beat $2^{n^3}$?}
+\[
+  P(n)=\prod_{j=n}^{2n} L\!\left(\left\lfloor n^3/j\right\rfloor\right)
+  \qquad\quad P(n)\ \overset{?}{>}\ 2^{n^3}
+\]
+\begin{center}
+\begin{tabular}{r@{\qquad}lr@{\qquad}l}
+\toprule
+$n$ & Inputs & $P(n)$ & Result\\
+\midrule
+1 & $1,0$ & $1$ & below\\
+2 & $4,2,2$ & $48$ & below\\
+3 & $9,6,5,4$ & $108\,864\,000$ & below\\
+4 & $16,12,10,9,8$ & $106\,571\,276\,434\,022\,400\,000$ & above\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\key{Theorem.} The Riemann hypothesis (RH) is equivalent to passing this test at every $n\ge4$. It is also equivalent to passing the test from some point onward. Even a single failure at $n\ge4$ would imply an infinity of much larger failures.
+
+The test is elementary to state. The proof uses deep information about the primes. Lean verifies the equivalences, including the precise threshold, without taking RH as an axiom. Proving that every test passes would still require establishing RH or an equivalent result.
+
+\step{Reading route.}{Pages 2--5 explain the design. Pages 6--15 give the proof checked in Lean. Pages 16--27 develop further results by ordinary mathematical arguments. Pages 28--30 explain the computations, verification and sources.}
+
+\framepage{01}{THE IDEA}{Where the primes hide}
+
+When the list of divisors grows by one, the common multiple often stays the same. In passing from 5 to 6, for instance, 60 already contains a 2 and a 3. But 7 is new. Then 8 needs a third copy of 2. And 9 needs a second copy of 3.
+
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Largest divisor & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\midrule
+$L$ & 2 & 6 & 12 & 60 & 60 & 420 & 840 & 2520\\
+New factor & 2 & 3 & 2 & 5 & 1 & 7 & 2 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Exactly one kind of input changes $L$. At a power of a prime, $p^a$ with $a\ge1$, multiply by $p$. At every other integer each prime power needed for divisibility has already appeared. Taking logarithms converts the product of those changes into a sum.
+
+\[
+  \psi(x)=\log L(\lfloor x\rfloor)=\sum_{m\le x}\Lambda(m),
+  \qquad
+  \Lambda(m)=
+  \begin{cases}
+     \log p & m=p^a,\quad a\ge1,\\
+     0 & \text{otherwise.}
+  \end{cases}
+\]
+Here and below $\log$ means the natural logarithm. We sum over positive integers. The step function $\psi$ is Chebyshev's prime count with weights.
+
+\step{What sets the target?}{The prime number theorem says that $\psi(x)$ is close to $x$ in relative terms at large $x$. Replacing $\psi$ by $x$ suggests}
+\[
+ \log P(n)=\sum_{j=n}^{2n}\psi(n^3/j)
+     \ \approx\ n^3\sum_{j=n}^{2n}\frac1j
+     \ \approx\ n^3\int_1^2\frac{du}{u}=n^3\log 2 .
+\]
+This explains the base 2. It also shows why the ordinary prime number theorem leaves the sign undecided. The small excess is the entire question.
+
+\step{Try it.}{For $n=4$ the factors are $720720$, $27720$, $2520$, $2520$ and $840$. Both endpoints count. Removing the last factor would turn this example into a failure.}
+
+\framepage{01}{THE IDEA}{How much does the product win by?}
+
+The number of extra bits on a logarithmic scale is $\log_2 P(n)-n^3$. Divide it by $n^2$ to compare trials of different sizes. Write
+\[
+  E(n)=\frac{\log P(n)-n^3\log 2}{n^2},
+  \qquad
+  B(n)=\frac{E(n)}{\log 2}.
+\]
+Thus $E$ uses natural logarithms, and $B$ measures the same lead in bits per $n^2$. No rounding to a whole bit is involved.
+
+\step{If RH holds, the fourth trial is the closest call.}{In fact}
+\[
+ 0<B(4)=0.1581487841\ldots<\frac16<B(n)
+ \qquad(n\ge5).
+\]
+The lower bound for all $n\ge5$, and the assertion that $4$ is the unique minimum for $n\ge4$, are each equivalent to RH. In integers these two tests are
+\begin{align*}
+ 2^{6n^3+n^2} &< P(n)^6 ,\\
+ P(4)^{n^2}\,2^{16n^3} &< P(n)^{16}\,2^{64n^2}.
+\end{align*}
+
+\step{If RH fails, both extremes occur.}{For every whole number $k\ge0$, there are arbitrarily large $m,n$ with}
+\[
+   P(m)>2^{m^3+k m^2}
+   \qquad\text{and}\qquad
+   P(n)\,2^{k n^2}<2^{n^3}.
+\]
+In other words, $B$ is unbounded both above and below. So an isolated small exception could never be the whole story.
+
+\step{Why the square?}{There are about $n$ factors, each looking at a scale of order $n^2$. An averaged square-root error there costs about $n$ per factor. Adding up gives $n^2$. Including the last sample also supplies a term of order $n^2$. The proof compares their constants.}
+
+\key{Where to check.} The declarations in \lean{Questions.lean} import Mathlib alone. Each one is proved in \lean{Proof.lean}. The integer comparisons let you inspect the target without knowing the theory of the complex zeta function.
+
+\framepage{01}{THE IDEA}{A pattern inside the lead}
+
+Here are the measured values of $E(n)$ at successively larger scales. The horizontal axis doubles at equal distances. The product is enormous, yet the normalized lead keeps moving around $0.75$.
+
+\centerfig{lead}
+
+The lower graph asks which waves match the measurements. Its horizontal axis is frequency in the variable $2\log n$. The scan uses the integer products alone. The five largest peaks are labeled.
+
+\centerfig{scan}
+
+The first five positive imaginary parts of nontrivial zeta zeros are approximately $14.135,\ 21.022,\ 25.011,\ 30.425,\ 32.935$. Page 24 compares them with the data. Pages 19--23 prove the limiting formula that explains the pattern.
+
+\framepage{01}{THE IDEA}{Compare a row of boxes with an area}
+
+Take $x=n^2$. The profile $u\mapsto\psi(x/u)$ on $1\le u\le2$ only goes down. Define its area and the amount it falls short of a smooth reference by
+\[
+ A(x)=\int_1^2\psi(x/u)\,du,\qquad D(x)=x\log2-A(x).
+\]
+In the picture $n=4$. The red staircase is the profile. Each green dot is a sample. The labels name the numbers whose logarithms give the heights.
+
+\centerfig{boxes}
+
+The four shaded boxes use left endpoints. They cover the staircase. Boxes with right endpoints fit underneath. Multiplying their areas by $n$ converts each box to its height. Our product uses \emph{all} the dots, so one height is left over in either comparison. For every $n\ge1$ this gives
+\[
+ n A(n^2)+\psi(n^2/2)
+  \ \le\ \log P(n)\ \le\ n A(n^2)+\psi(n^2). \tag{1}
+\]
+After subtracting the target, the lower estimate is
+\[
+  n^2 E(n)\ \ge\ \psi(n^2/2)-nD(n^2).
+\]
+This is the central comparison. To prove the test passes we need to control how far the area can fall \emph{below} its reference. The other direction uses the upper estimate in (1).
+
+\key{Lean.} \lean{LCM/Boxes.lean} proves (1) by monotonicity and two integral comparisons. The identity $\psi=\log L$ comes from Mathlib.
+
+\framepage{02}{FROM RH TO INTEGERS}{Design the average before the test}
+
+Why use the quotients $n^3/j$? Their reciprocals are evenly spaced. With $x=n^2$, put $u=j/n$. We are sampling $x/u$. The substitution $t=x/u$ then yields
+\[
+  A(x)=x\int_{x/2}^{x}\frac{\psi(t)}{t^2}\,dt,\qquad
+  D(x)=x\int_{x/2}^{x}\frac{t-\psi(t)}{t^2}\,dt. \tag{2}
+\]
+A prime power $m$ contributes to $A(x)$ for exactly the part of $[1,2]$ where $u\le x/m$. Its weight therefore rises continuously from zero to one,
+\[
+ A(x)=\sum_{m\le x}\Lambda(m)\,
+       \min\{1,\max(0,x/m-1)\}.
+\]
+Replacing a hard cutoff by a ramp is the useful change. Tiny shifts of $x$ cause tiny changes in the total, even as $x$ crosses a large prime.
+
+\step{Why does a ramp help?}{An individual zero of zeta contributes a wave to prime-counting errors. Integration weakens the contribution of the fast waves. The weights of the waves after this integration have a finite sum of absolute values. That is what makes a fixed numerical bound possible.}
+
+\step{Why exactly $n$ equal steps?}{A sample at a scale $x$ is of size about $x$. One extra sample has to pay for $n$ copies of a possible averaged error of size $\sqrt{x}$. The choice $x=n^2$ puts the two amounts at the same scale.}
+
+\key{Goal for pages 7--9.} Assuming RH, prove for all $n\ge64$ that
+\[
+ D(n^2)\le \frac{121}{500}n+\frac{22}{5}.
+\]
+Both constants are conservative. They let us use a checked theorem about a \emph{different} prime average. The shorter derivation on page 17 explains the size of the true contribution.
+
+\key{Lean.} \lean{Substitution.lean} proves (2). In the Lean sources the word \lean{deficit} means $D$, which may be negative.
+
+\framepage{02}{FROM RH TO INTEGERS}{A bound we can reuse}
+
+The available formal theorem estimates the accumulated prime error past a point. Use the weight
+\[
+ w(t)=\frac{2\log t+1}{t^3(\log t)^2},\qquad
+ F(y)=\int_y^\infty(\psi(t)-t)w(t)\,dt .
+\]
+This particular weight is the negative derivative of $1/(t^2\log t)$. It arises in the proof of Robin's criterion for RH.
+
+\step{Imported theorem, specialized.}{Guy Robin's estimate and the weighted explicit formula, as formalized by Jonas Whidden, give the following bounds under RH for $y\ge2$. Write $\ell=\log y$ and $Z=2+\gamma_E-\log(4\pi)$, where $\gamma_E$ is Euler's constant. Then}
+\begin{gather*}
+ -B_0(y)-C_0(y)\le F(y)\le B_0(y),\\
+ B_0(y)=\frac{Z}{y^{3/2}\ell}\!
+         \left(2+\frac1\ell+\frac{4}{3\ell^2}\right),
+ \qquad C_0(y)=\frac{\log(2\pi)}{y^2\ell}.
+\end{gather*}
+The symmetric part comes from nontrivial zeros. The remaining correction is subtracted. Keeping its sign saves one copy of the correction in the next step.
+
+\step{Round only in the safe direction.}{The formalization proves $Z\le1/20$. Also $\log(2\pi)\le2$. If $\ell\ge7$, the bracket is at most $11/5$. Hence we may enlarge $B_0,C_0$ to}
+\[
+ B(y)=\frac{11}{100\, y^{3/2}\log y},\qquad
+ C(y)=\frac{2}{y^2\log y} .
+\]
+What we need in (2) is a finite interval with weight $1/t^2$. There is a way to change the weight without having to estimate the absolute value of every local prime error.
+
+\key{Lean.} \lean{Weights.lean} and \lean{Means.lean}. The imported results are in \rb{NicolasLandau/WeightedPsiError.lean}{WeightedPsiError}, \rb{NicolasLandau/RobinWeightedIntegral.lean}{RobinWeightedIntegral} and \rb{NicolasLandau/ZeroConstantBound.lean}{ZeroConstantBound}. We use the index $2$ throughout.
+
+\framepage{02}{FROM RH TO INTEGERS}{How to change the weight}
+
+Write $b=n^2$, $a=b/2$. Multiply the old weight by
+\[
+  h(t)=\frac{t(\log t)^2}{2\log t+1}.
+\]
+Now $h(t)w(t)=1/t^2$. On $[a,b]$ the multiplier is nonnegative and increasing. The second mean value theorem for integrals supplies some $c\in[a,b]$ with
+\[
+ \int_a^b(\psi(t)-t)\frac{dt}{t^2}
+   =h(b)\int_c^b (\psi(t)-t)w(t)\,dt
+   =h(b)(F(c)-F(b)).
+\]
+
+\step{Why one point $c$ suffices.}{An increasing nonnegative multiplier can be built by adding thin layers, each covering a final interval $[v,b]$. Divide by its greatest value. The new integral is now an average of integrals over those final intervals. Their values vary continuously with $v$, so one of them equals the average. This works even for an integrand that changes sign.}
+
+Equation (2) reverses the sign. By page 7,
+\[
+ D(b)\le b\,h(b)\{B(c)+B(b)+C(c)\}.
+\]
+For $n\ge64$, $\log a\ge7$ and $\log b\le(11/10)\log a$. For $a\le t\le b$ this implies
+\[
+ \frac{h(b)}{\log t}\le\frac{11}{20}b,\qquad
+ h(b)B(t)\le\frac{121}{2000}\frac{b}{t\sqrt{t}},\qquad
+ h(b)C(t)\le\frac{22}{5b}.
+\]
+For $t=b$, the fraction $b/(t\sqrt t)$ is $1/n$. At $t=c$ it is at most $3/n$, since $c\ge n^2/2$ and $\sqrt c\ge 2n/3$. Substitution gives
+\[
+ \boxed{\quad D(n^2)\le \frac{121}{500}n+\frac{22}{5}.\quad} \tag{3}
+\]
+\key{Lean.} \lean{Scale}, \lean{Weights}, \lean{Means} and \lean{Forward}. The result is \lean{LCM.square\_bound}.
+
+\framepage{02}{FROM RH TO INTEGERS}{One extra sample covers the error}
+
+Return to the lower rectangle estimate. The last sample adds $\psi(n^2/2)$. By (3), it has to cover at most
+\[
+   nD(n^2)\le0.242\,n^2+4.4\,n .
+\]
+An elementary bound in Mathlib gives, for $y\ge0$,
+\[
+ \psi(y)\ge (y-1)\log 2-\log(y+2).
+\]
+Here is the idea. Every binomial coefficient $\binom{m}{j}$ divides $L(m)$. For each prime $p$, its valuation is a sum of terms equal to zero or one, at most one for each $p^a\le m$. The largest coefficient is at least the average, $2^m/(m+1)$. Take $m=\lfloor y\rfloor$ and logarithms.
+
+For $n\ge64$, use $\log 2\ge 2/3$ and $\log(n^2/2+2)\le n$. The latter follows from $n^2/2+2\le n^2$ and $\log(n/2)\le n/2-1$. We get
+\[
+ \psi(n^2/2)-nD(n^2)
+  \ \ge\ (1/3-0.242)n^2-5.4 n-2/3>0.
+\]
+At $n=64$ the right side is already positive and it increases thereafter. Hence $E(n)>0$ for all such $n$.
+
+\step{The finite part.}{For $4\le n<64$ evaluate the products directly. Start at $L(0)=1$, then use}
+\[
+ L(k+1)=\lcm(k+1,L(k)).
+\]
+Lean's kernel can do these integer comparisons. The same calculation confirms all three failures below 4. We need no table of precomputed prime counts and no approximation of a logarithm in these cases.
+
+\key{Lean.} \lean{Endpoint.lean}, \lean{Finite.lean} and \lean{Forward.lean} finish the basic forward direction. The small cases use \lean{decide +kernel}.
+
+\key{Next.} This argument gives a positive margin. Finding its exact minimum needs a better elementary lower estimate for $\psi$.
+
+\framepage{02}{FROM RH TO INTEGERS}{The four denominators}
+
+Chebyshev's device is to combine factorials so the contribution of any one prime power can occur at most once. Put $T(x)=\log(\lfloor x\rfloor!)$. Counting the multiples of each prime power gives
+\[
+ T(x)=\sum_{m\le x}\Lambda(m)\lfloor x/m\rfloor.
+\]
+Form the combination
+\[
+ U(x)=T(x)+T(x/30)-T(x/2)-T(x/3)-T(x/5).
+\]
+For $k=\lfloor x/m\rfloor$ the coefficient of $\Lambda(m)$ is
+\[
+ k+\lfloor k/30\rfloor-\lfloor k/2\rfloor
+          -\lfloor k/3\rfloor-\lfloor k/5\rfloor .
+\]
+Adding 30 to $k$ changes this by $30+1-15-10-6=0$. Checking the residues $0,\ldots,29$ shows it is at most one. Since all weights are nonnegative, $U(x)\le\psi(x)$.
+
+\step{Why this combination?}{The same cancellation removes the large $x\log x$ and linear $-x$ terms when approximating the factorials. Indeed for $x\ge1$, the monotonicity of $\log t$ and comparison with its integral give}
+\[
+ \left|T(x)-(x\log x-x+1)\right|\le\log x.
+\]
+For $x\ge30$ all five estimates apply. Thus
+\begin{align*}
+ \psi(x)&\ge ax-5\log x-1,\\
+ a&=\frac{\log2}{2}+\frac{\log3}{3}+
+      \frac{\log5}{5}-\frac{\log30}{30}>0.91 .
+\end{align*}
+For the last inequality use $2^{19}<3^{12}$, $2^{23}<5^{10}$ and $\log 2>0.693$. The coefficient is actually about $0.92129$.
+
+\key{Lean.} \lean{Factorial}, \lean{Thirty} and \lean{Chebyshev}. The proof of the periodic floor inequality is handled by \lean{omega}. The approach follows the classical argument also developed in the Prime Number Theorem and More project.
+
+\framepage{02}{FROM RH TO INTEGERS}{The closest call really is four}
+
+For $n\ge64$, the change of scale
+\[
+ \log n\le n/16-1+4\log2
+\]
+gives $\log(n^2/2)\le n/4$. Insert the estimate from page 10 into (1) and use (3). It follows that
+\[
+ E(n)\ge 0.455-0.242-\frac{4.4+1.25}{n}-\frac{1}{n^2}
+          > \frac{\log 2}{6}.
+\]
+For the last comparison one can simply use $n=64$ in the negative terms and $\log2<0.7$ on the right. From 5 to 63 the exact integer test $2^{6n^3+n^2}<P(n)^6$ is checked by reduction in the kernel.
+
+\step{At four.}{We get a different answer. The exact product on page 1 satisfies}
+\[
+ 2^{64}<P(4),\qquad P(4)^6<2^{400}.
+\]
+The first inequality says the original test passes. The second places the lead per square strictly below one sixth of a bit.
+
+\step{Sharp constant.}{Under RH the largest real $c$ for which}
+\[
+   P(n)\ge 2^{n^3+c n^2}\qquad(n\ge4)
+\]
+is therefore $c=\log_2(P(4))/16-4$, and equality holds only at $4$. This is an exact minimum over every integer in the stated range. The lower bound for $n\ge5$ is merely a convenient separator.
+
+\step{What remains to prove?}{Either strengthened condition on page 3 implies the original test for $n\ge5$. To complete the equivalences it suffices to show that passing the original test eventually forces RH. We prove a stronger statement that also measures the consequences of a zero to the right of the expected line.}
+
+\key{Lean.} See \lean{Margin.lean}, then \lean{Proof.sharp} and \lean{Proof.separation}. Both sides of the comparison have been converted to integers before the final statements.
+
+\framepage{03}{FROM INTEGERS TO RH}{A bound on one side is enough}
+
+Put $\Delta(n)=n^2 E(n)$. Fix $1/2\le r<1$ and let $e$ equal $1$ or $-1$. Suppose that for some $A_0\ge0$ and all $n\ge N$,
+\[
+ -e\,\Delta(n)\le A_0\, n(n^2)^r. \tag{4}
+\]
+Passing every sufficiently late test implies (4) with $e=1$, $A_0=0$ and $r=1/2$. We will show that (4) rules out any zero with real part greater than $r$.
+
+\step{First move to squares.}{By the rectangle bounds (1),}
+\[
+  -\Delta(n)/n\ \le\ D(n^2)\ \le\ -\Delta(n)/n+7n
+        \qquad(n\ge1).
+\]
+Here we used $0\le\psi(x)\le7x$, a generous elementary bound. Either sign in (4) now gives $eD(n^2)\le A_0(n^2)^r+7n$.
+
+\step{Next move between squares.}{For $x\ge1$ put $k=\lfloor\sqrt{x}\rfloor$. The area $A(x)$ is increasing. For $e=1$, compare with $n=k$. For $e=-1$, compare with $n=k+1$. In each case}
+\[
+ eD(x)\le eD(n^2)+3\sqrt x.
+\]
+Only the smooth term $x\log2$ costs anything here. The distance between the squares is $2k+1\le3\sqrt x$.
+
+Since $n\le2\sqrt{x}$, we have $(n^2)^r\le4x^r$. If $n<N$, then $\sqrt x<N$ and the crude estimate $|D(x)|\le7x$ suffices. Combining these facts gives the real bound
+\[
+ eD(x)\le Cx^r,\qquad C=4A_0+17+7N \qquad(x\ge1). \tag{5}
+\]
+\key{Lean.} \lean{Transfer.lean} gives the basic case. \lean{Grid.lean} and \lean{Rate.lean} handle both signs. The choice of which square to use is how a one-sided estimate survives rounding.
+
+\framepage{03}{FROM INTEGERS TO RH}{An integral that detects zeros}
+
+In the half-plane $\nuu s>1$, encode a function $f$ by its Mellin integral
+\[
+ \mathcal M f(s)=\int_1^\infty f(x)x^{-s-1}\,dx .
+\]
+This test turns scaling into multiplication. Its value on the power $x^a$ is $1/(s-a)$ for $\nuu s>\nuu a$. A pole can therefore reveal a hidden power.
+
+\step{Start with the prime staircase.}{Integrate each step from its starting point to infinity. The Euler product for the zeta function gives}
+\[
+ \mathcal M\psi(s)=\frac{1}{s}\sum_{m=1}^\infty\frac{\Lambda(m)}{m^s}
+              =-\frac{1}{s}\frac{\zeta'(s)}{\zeta(s)}.
+\]
+Replacing $x$ by $x/u$ in $\psi$ contributes a factor $u^{-s}$ for $1\le u\le2$, since $\psi$ is zero below 1. Integrate in $u$ to obtain
+\[
+ \mathcal M D(s)=\frac{\log2}{s-1}+K(s)\frac{\zeta'(s)}{\zeta(s)},
+ \qquad
+ K(s)=\frac{2^{1-s}-1}{s(1-s)} . \tag{6}
+\]
+The bound $\psi(x)\le7x$ justifies the exchanges of integrals.
+
+\step{Remove the apparent pole at one.}{Let $h(s)=(s-1)\zeta(s)$ with $h(1)=1$. This is an entire function. We have $K(1)=\log2$ by continuity. Hence}
+\[
+ \mathcal M D(s)=-\frac{K(s)-K(1)}{s-1}
+                       +K(s)\frac{h'(s)}{h(s)} . \tag{7}
+\]
+The quotient involving $K(s)-K(1)$ has a removable singularity. For $0<\nuu s<1$, $K(s)\ne0$ because $|2^{1-s}|>1$. Thus every zeta zero in that strip gives a genuine pole of the continuation in (7).
+
+\key{Lean.} See \lean{PsiTransform}, \lean{AverageTransform} and \lean{Kernel}. Divided differences define the values at 1 without a case split.
+
+\framepage{03}{FROM INTEGERS TO RH}{A nonnegative integral cannot hide its edge}
+
+Apply (5) to
+\[
+ f(x)=Cx^r-eD(x)\ge0,\qquad M=\mathcal M f.
+\]
+For $\nuu s>1$, equation (7) gives
+\[
+ M(s)=Q(s)-eK(s)\frac{h'(s)}{h(s)},\qquad
+ Q(s)=\frac{C}{s-r}+e\,\frac{K(s)-K(1)}{s-1}. \tag{8}
+\]
+The right side is analytic near every real $s>r$. In fact $h$ has no positive real zeros. For $s>1$ use the Euler product. For $0<s<1$ the alternating series for $(1-2^{1-s})\zeta(s)$ is positive. And $h(1)=1$.
+
+\step{Landau's argument.}{Put $x=\exp u$. The integral becomes the Laplace transform $\int_0^\infty f(\exp u)\exp(-su)\,du$. Suppose it had a real boundary of convergence $a>r$. The analytic continuation is regular in a small disk around $a$. Choose $b>a$ so near $a$ that the Taylor series about $b$ reaches some real $b-v<a$, with $v>0$.}
+
+Differentiate under the integral at $b$. There is room to decrease $b$ a little while keeping convergence, which absorbs every power of $u$. The Taylor series at the new point is
+\[
+ \sum_{j\ge0}\int_0^\infty f(\exp u)\exp(-bu)\,
+                  \frac{(vu)^j}{j!}\,du .
+\]
+Every summand is nonnegative. Monotone convergence turns its finite value into the integral at $b-v$, contradicting the boundary. The original integral therefore converges throughout $\nuu s>r$ and defines an analytic function there.
+
+\step{Why this matters.}{With signed terms, cancellation could produce a regular continuation at the boundary. The one-sided bound makes every term in the last display nonnegative.}
+
+\key{Lean.} \lean{Comparison}, \lean{Moments} and \lean{Landau} use Whidden's positive Mellin measure and the corresponding real convergence theorem.
+
+\framepage{03}{FROM INTEGERS TO RH}{A zero would force two opposite swings}
+
+Multiplying (8) by $h$ gives the analytic identity
+\[
+ h(s)\{Q(s)-M(s)\}=e K(s)h'(s)
+        \qquad (\nuu s>r).
+\]
+It holds first for $\nuu s>1$, then everywhere in the connected half-plane by analytic continuation. This order of operations avoids dividing by $h$ at a possible zero.
+
+Suppose $h$ has a zero of order $m\ge1$ at $\rho$ with $r<\nuu\rho<1$. The left side vanishes to order at least $m$. The right side vanishes to order exactly $m-1$, because $e K(\rho)\ne0$. Impossible. The classical nonvanishing theorem on $\nuu s\ge1$ completes the exclusion on the right.
+
+\step{Finish the equivalence.}{For $r=1/2$, the functional equation reflects any nontrivial zero left of the line to one on the right. The origin is nonzero and the negative even integers are the trivial zeros. This proves RH from eventual success by page 12. The forward proof in turn gives success at every $n\ge4$.}
+
+\step{Quantitative converse.}{If $\zeta(\rho)=0$ and $1/2\le r<\nuu\rho$, neither sign in (4) can hold eventually. Thus for every $A_0\ge0$ one has, at arbitrarily large, possibly different, indices,}
+\[
+ E(m)>A_0 m^{2r-1},\qquad E(n)<-A_0 n^{2r-1}.\tag{9}
+\]
+Take $r=1/2$ and $A_0=k\log 2$ to recover the integer swings on page 3. Either a positive or a negative one-sided bound would already preclude such a zero.
+
+\key{Lean.} \lean{Strip}, \lean{Reflect}, \lean{Rate} and \lean{Swings}. The formal proof of zero exclusion uses the equivalent analytic differential equation $h'=gh$ in the open strip. A solution nonzero at one point cannot vanish elsewhere.
+
+\key{End of the formal proof.} Everything through (9) is represented by the checked targets or is an explanation of the mathematical inputs. The following extensions use ordinary analysis and are separately identified in the verification report.
+
+\framepage{04}{FURTHER ANALYSIS}{A second way to see the same error}
+
+The next arguments are on paper. They explain the oscillations seen on page 4 and what a list of products would reveal about the zeros.
+
+Put $h=(s-1)\zeta(s)$ as before. Let $\zM$ be the nontrivial zeros with multiplicity. For $x\ge1$ define
+\[
+ R(x)=\sum_{m\le x}\Lambda(m)(1/m-1/x)-\log x+1+\gamma_E .
+\]
+Integrating the terms and including the Laurent constant at $1$ gives
+\[
+ \int_1^\infty R(x)x^{-s}\,dx
+   =\frac{G(s)-sG(1)}{s(s-1)},\qquad
+ G=-h'/h-1,\qquad \nuu s>1.
+\]
+Indeed $G(1)=-1-\gamma_E$. Classical Hadamard factorization of the entire function $h$ of order one gives
+\[
+ G(s)=-\log(2\pi)-\sum_\rho\left(\frac1{s-\rho}+\frac1\rho\right)
+\]
+where the sum includes the negative even integers. The constant follows from $\zeta(0)=-1/2$ and $\zeta'(0)=-(\log(2\pi))/2$. A zero contributes $1/[\rho(1-\rho)(s-\rho)]$ to the integral above. Consequently
+\[
+ R(x)=\sum_{\rho\in\zM}\frac{x^{\rho-1}}{\rho(1-\rho)}
+       + \frac{\log(2\pi)}{x}
+       -\sum_{j\ge1}\frac{x^{-2j-1}}{2j(2j+1)} . \tag{10}
+\]
+\step{Why this identifies the function.}{The count of zeros up to height $T$ is $O(T\log(2T))$ for $T\ge1$, so these series are absolutely and uniformly convergent on $[1,\infty)$. Their transform is the one above. Setting $s=2,3,\ldots$ and $u=1/x$ shows that the difference has all polynomial moments zero on $[0,1]$. It is integrable there. Polynomial density gives equality almost everywhere, and continuity then gives it everywhere for $x\ge1$.}
+
+Only classical facts about zeta have been used so far. The location of its zeros has not been assumed.
+
+\framepage{04}{FURTHER ANALYSIS}{Why the constant is small}
+
+Between jumps, $R'(x)=(\psi(x)-x)/x^2$. The function is continuous and locally absolutely continuous. Thus for $x\ge2$,
+\begin{align*}
+ D(x)&=x\{R(x/2)-R(x)\}\\
+ &=\sum_{\rho\in\zM}K(\rho)x^\rho
+       +\log(2\pi)-\sum_{j\ge1}
+          \frac{(2^{1+2j}-1)x^{-2j}}{2j(2j+1)} . \tag{11}
+\end{align*}
+This is the same averaging factor $K$ that detected poles on page 13.
+
+\step{Under RH.}{Write $\rho=1/2+\ii\gamma$. Now $\rho(1-\rho)=1/4+\gamma^2$ is positive. Set $x=1$ in (10). The last sum there is $1-\log2$, so}
+\[
+  \sum_{\rho\in\zM}\frac{1}{1/4+\gamma^2}
+       =Z=2+\gamma_E-\log(4\pi)=0.0461914\ldots
+\]
+It follows from $|2^{1-\rho}-1|\le1+\sqrt2$ that
+\[
+ D(x)\le(1+\sqrt2)Z\sqrt{x}+\log(2\pi)<0.121\sqrt{x}+2 .
+\]
+This bound is tighter than (3). It also suggests a short independent proof of the sharp margin.
+
+\step{An elementary improvement.}{For integers $k\ge1$, every $k\binom{k-1}{j}$ divides $L(k)$. Indeed the contribution of each power $q$ of a prime to the valuation is $\lfloor k/q\rfloor-\lfloor j/q\rfloor-\lfloor(k-1-j)/q\rfloor$, which is 0 or 1. The maximum over $j$ is at least the average, $2^{k-1}$. Hence $\psi(k)\ge(k-1)\log2$.}
+
+By (1), for $n\ge20$ we obtain
+\[
+ E(n)\ge (1/2-2/n^2)\log2-0.121-2/n>\log2/6 .
+\]
+The remaining comparisons are in the finite calculation already made. This route uses (10). The Lean proof on pages 7--11 instead uses the available weighted estimate.
+
+\framepage{04}{FURTHER ANALYSIS}{The growth rate locates the rightmost zeros}
+
+Let $b$ be the supremum of the real parts of nontrivial zeros. Symmetry and existence of zeros give $1/2\le b\le1$. We do not assume there is a zero whose real part equals the supremum.
+
+Put $E_+(n)=\max(E(n),0)$ and $E_-(n)=\max(-E(n),0)$. Both measure the distance from the target on their own side. Then
+\[
+ \boxed{\quad
+ \limsup_{n\to\infty}
+     \frac{\log(1+E_\pm(n))}{\log n}=2b-1 .
+ \quad} \tag{12}
+\]
+One can therefore read the same exponent from large wins alone or from large losses alone.
+
+\step{Upper bound.}{In (11), $\sum_{\rho\in\zM}|K(\rho)|<\infty$ and the remaining terms are bounded. Hence $D(x)=O(x^b)$. From (1) and $\psi(x)\le7x$,}
+\[
+ -D(n^2)/n\ \le\ E(n)\ \le\ -D(n^2)/n+7.
+\]
+This proves $|E(n)|=O(n^{2b-1})$. When $b=1/2$, the two ratios in (12) are squeezed to zero.
+
+\step{Lower bound when $b>1/2$.}{Choose any $r$ with $1/2<r<b$. By the definition of $b$ some zero has real part greater than $r$. The formal result (9) gives arbitrarily large values on each side exceeding $n^{2r-1}$ in magnitude. Now let $r$ tend up to $b$.}
+
+\step{A stronger equivalence.}{For any $1/2\le r<1$, the assertion that all zeros have real part at most $r$ is equivalent to $E_+(n)=O(n^{2r-1})$. It is also equivalent to the corresponding assertion about $E_-$. The upper bound above includes the endpoint $r=b$, and (9) proves the converse.}
+
+These are statements about infinite sequences. A finite list of small values, however long, supplies no such growth bound by itself.
+
+\framepage{05}{THE WAVES}{Recover the individual oscillations}
+
+For pages 19--24 assume RH when using the zero expansion. With both signs of every ordinate included, put
+\[
+ S(t)=\sum_{\rho\in\zM}\frac{\exp(\ii\gamma t)}{1/4+\gamma^2},
+ \qquad t_n=2\log n .
+\]
+We will prove the pointwise asymptotic
+\[
+ E(n)=\frac34+S(t_n)-\sqrt2\,S(t_n-\log2)
+               +O(n^{-1/3}\log n). \tag{13}
+\]
+Equation (1) alone leaves a bounded uncertainty in $E$. Resolving the waves requires controlling it.
+
+\step{Smooth the steps very slightly.}{Put $\eta=n^{-4/3}$ and $y=n^3/j$, where $n\le j\le2n$. For $n\ge2$ we have}
+\[
+ \frac{y}{\eta}\{R(y\exp\eta)-R(y)\}
+    =\frac1\eta\int_0^\eta \e^{-v}(\psi(y\e^v)-y\e^v)\,dv
+    =\psi(y)-y+O((\eta y+1)\log n).
+\]
+The small interval contains $O(\eta y+1)$ integers, each of weight at most $O(\log n)$. The change due to $\exp(-v)$ costs $O(\eta y)$.
+
+Applying (10) shows that the first expression above is
+\[
+ -\sum_{\rho\in\zM}\frac{y^\rho}{\rho}w_\rho+O(1),\qquad
+ w_\rho=\frac1\eta\int_0^\eta \e^{(\rho-1)v}\,dv.
+\]
+The constant and the negative even zeros give $O(1)$ uniformly, since $y\ge2$. Crucially,
+\[
+ |w_\rho|\le\min\left(1,\frac{2}{\eta|1-\rho|}\right),
+ \qquad |1-w_\rho|\le\eta|1-\rho|.
+\]
+Now the sum converges absolutely for each $n$. Summing the smoothing errors and dividing by $n^2$ costs $O(n^{-1/3}\log n)$, as required.
+
+\framepage{05}{THE WAVES}{When a rapid wave meets a grid}
+
+Here is the cancellation estimate used twice below. Write $\e(t)=\exp(2\pi\ii t)$ on this page. On an interval of length at most $N\ge1$, suppose a real twice continuously differentiable phase satisfies
+\[
+ \lambda\le |f''(u)|\le C\lambda,\qquad \lambda>0.
+\]
+Then the sum over integers in the interval satisfies
+\[
+ \left|\sum_j \e(f(j))\right|\ll_C N\sqrt\lambda+\lambda^{-1/2}.
+ \tag{14}
+\]
+The symbol $\ll_C$ means an upper bound up to a constant depending on $C$. An empty interval is harmless.
+
+\step{Proof.}{For $\lambda\ge1/16$ use the number of terms. Otherwise set $\delta=\sqrt\lambda$. The derivative is monotone and crosses at most $O_C(1+N\lambda)$ integer levels or their neighborhoods. Each part where $f'$ lies within $\delta$ of an integer has length at most $2\delta/\lambda$. Count these terms directly.}
+
+On any remaining part, $f'$ stays between $k+\delta$ and $k+1-\delta$ for a fixed integer $k$. The successive differences $d_j=f(j+1)-f(j)$ there are monotone and stay in the same interval. Put $z_j=\e(f(j))$. Then
+\[
+ z_j=(z_{j+1}-z_j)\,\frac{1}{\e(d_j)-1}.
+\]
+The multiplier equals $-1/2-(\ii/2)\cot(\pi d_j)$. Its absolute value and its total variation are each $O(1/\delta)$. Summation by parts gives $O(1/\delta)$ on each such interval, including the last term. Combining the good and bad intervals gives (14).
+
+\step{Apply the estimate.}{For $f(u)=-\gamma\log(u/n)/(2\pi)$ on $[n,2n]$, use $\lambda\asymp|\gamma|/n^2$. Partial summation absorbs the decreasing weight $(j/n)^{-1/2}$. Consequently, for $|\gamma|\ge1$,}
+\[
+ M_n(\rho)=\frac1n\sum_{j=n}^{2n}(j/n)^{-\rho},
+ \qquad |M_n(\rho)|\ll\frac{\sqrt{|\gamma|}}n+\frac1{\sqrt{|\gamma|}} .
+\]
+
+\framepage{05}{THE WAVES}{Sum the slow waves and bound the rest}
+
+First the smooth contribution. If $H_n$ denotes the harmonic sum through $n$, use $H_n=\log n+\gamma_E+1/(2n)+O(n^{-2})$. We obtain
+\[
+ n\biggl(\sum_{j=n}^{2n}\frac1j-\log2\biggr)
+  = n\{H_{2n}-H_n+1/n-\log2\}=\frac34+O(1/n).
+\]
+The constant $3/4$ comes from the two included ends. By page 19 the remaining main term in $E(n)$ is
+\[
+ -\sum_{\rho\in\zM}\exp(2\ii\gamma\log n)\,
+                   \frac{w_\rho M_n(\rho)}{\rho}.
+\]
+
+\step{Slow waves.}{Set $U=n^{2/3}$. For $|\gamma|\le U$, replace $M_n(\rho)$ by $I(\rho)=\int_1^2 u^{-\rho}\,du$. The derivative bound gives an error $O((1+|\gamma|)/n)$ per wave before division by $\rho$. Also replace $w_\rho$ by $1$ using page 19. Together the total cost is}
+\[
+ O\big((n^{-1}+\eta)\,U\log(2U)\big).
+\]
+
+\step{Fast waves.}{In a band $T<|\gamma|\le2T$, $T\ge U$, the count is $O(T\log(2T))$. Applying (14) bounds the total absolute contribution of the band by}
+\[
+ O\!\left(\log(2T)
+  \min\{1,1/(\eta T)\}\left(\frac{\sqrt T}{n}+\frac1{\sqrt T}\right)\right).
+\]
+Sum at $T=2^j U$, splitting at $1/\eta$. The cost is $O((1/(n\sqrt\eta)+1/\sqrt U)\log n)$. The omitted integral terms have total size $O((\log U)/U)$, since $I(\rho)/\rho=K(\rho)=O(|\gamma|^{-2})$.
+
+Every error is $O(n^{-1/3}\log n)$. The surviving coefficients are $-K(\rho)$, giving (13) with its stated signs.
+
+\framepage{05}{THE WAVES}{What values come back forever?}
+
+Define $J(t)=3/4+S(t)-\sqrt2 S(t-\log2)$. The series is absolutely and uniformly convergent, so $J$ is bounded, real and uniformly continuous. Let $a=\inf_{\R}J$ and $b_*=\sup_{\R}J$.
+
+\step{Claim.}{The set of limits of subsequences of $E(n)$ with $n\to\infty$ is precisely $[a,b_*]$. No assumption of independence between ordinates is needed.}
+
+For any finite set of frequencies, there are arbitrarily large positive times at which all the corresponding phases are arbitrarily close to 1. Indeed, take a converging subsequence of the integer-time phase vectors in a finite product of circles. Differences of far-apart terms give the desired returns.
+
+The remaining tail can have arbitrarily small total weight. Thus each value $J(t)$ can be approached again arbitrarily late. The gaps $2\log(n+1)-2\log n$ tend to zero. Uniform continuity and (13) make every $J(t)$ a subsequential limit of $E(n)$. This set of limits is closed and the image of the real line under a continuous real function is an interval. Equation (13) also rules out any limits outside its closure.
+
+\step{Two places we can calculate.}{At $x=2$ the prime sum in $R$ is zero. Using (10) at 1 and 2 gives $S(0)=Z$ and}
+\[
+ S(\log 2)=\sqrt2(1+\gamma_E-\log 2)
+ -\frac{1}{\sqrt2}\left(\log(2\pi)-
+       \sum_{j\ge1}\frac{4^{-j}}{2j(2j+1)}\right).
+\]
+Since $S$ is even,
+\[
+ J(0)=0.8207027681\ldots,\qquad
+ J(\log2)=0.6673433284\ldots .
+\]
+Both values recur as limits. Also $|J-3/4|\le(1+\sqrt2)Z$. Thus the limit interval contains $[0.668,0.820]$ and lies in $[0.638,0.862]$. Its exact endpoints are not determined here. The finite data on page 4 cover a narrower range.
+
+\framepage{05}{THE WAVES}{An exact readout of multiplicity}
+
+Let $m(\tau)$ be the multiplicity of the zero at $1/2+\ii\tau$, or zero if it is a regular nonzero point. Then for fixed real $\tau$,
+\[
+ \lim_{X\to\infty}\frac1{\log X}
+    \sum_{n\le X}\frac{E(n)-3/4}{n^{1+2\ii\tau}}
+     =-m(\tau)K(1/2+\ii\tau). \tag{15}
+\]
+The right side vanishes precisely when the proposed zero is absent. Its known multiplier has numerator of magnitude at least $\sqrt2-1$.
+
+\step{Proof.}{By (13), multiply the waves by $\exp(-2\ii\tau\log n)$ and average. A matching wave now stays constant. For any fixed nonzero $v$, the sums $\sum_{n\le X}n^{-1+\ii v}$ are $O_v(1)$ by integral comparison, since the derivative has integrable magnitude. Absolute summability allows truncation of the waves uniformly in $X\ge2$. The error in (13) has a convergent weighted sum and disappears after division by $\log X$.}
+
+\step{A faster limiting experiment.}{Take $M$ independent uniform variables on $[0,1]$. Let $t$ be $M$ plus their sum and $n(t)=\lfloor\exp(t/2)\rfloor$. Average}
+\[
+      (E(n(t))-3/4)\,\exp(-\ii\tau t)
+\]
+over those variables. This uses only finitely many readings with $n\le\exp M$. For any fixed $\tau$ the bias compared with the limit in (15) is
+\[
+ O_\tau(\kappa^M+M\e^{-M/6})\qquad\text{for some }0<\kappa<1 .
+\]
+Indeed each unmatched wave picks up the $M$th power of a factor with magnitude $|\sin(v/2)/(v/2)|$ for $v=\gamma-\tau$. There is a gap from zero among the nonzero differences and the factor tends to zero at infinity. A uniform $\kappa<1$ follows.
+
+Rounding changes the time by $O(\e^{-M/2})$. The weighted half moment $\sum |K(\rho)||\gamma|^{1/2}$ is finite, so this costs $O(\e^{-M/4})$. Equation (13) supplies the other error. This rate is for a fixed proposed frequency. It does not give a uniform resolution for arbitrarily close pairs.
+
+\framepage{05}{THE WAVES}{Five peaks found from products alone}
+
+The simple scan in \lean{spectrum.py} uses $64\le n\le32768$. Set $t=2\log n$ and map this time range linearly onto $0\le u\le1$. Compute the weighted mean $F(\tau)$ of $(E(n)-3/4)\exp(-\ii\tau t)$ with weights $\sin^4(\pi u)/n$. Tapering the ends reduces artifacts from starting and stopping the observation.
+
+Scan $0\le\tau\le50$ by steps of $0.02$, then refine each local maximum of $|F|$ within one step. The five largest peaks, sorted by strength, are below. The third column uses only the known complex phase of $-K$. The reference column was calculated separately using FLINT.
+
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+Peak & Strength & Phase adjusted & Reference\\
+\midrule
+14.134405 & .011863 & 14.134759 & 14.134725\\
+21.023870 & .004645 & 21.022009 & 21.022040\\
+25.014852 & .002676 & 25.010623 & 25.010858\\
+30.423813 & .002359 & 30.425028 & 30.424876\\
+32.928447 & .002040 & 32.935749 & 32.935062\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Starting at the peak, add $\arg(F(\tau)/[-K(1/2+\ii\tau)])$ divided by the weighted mean time. Repeat six times. The heuristic is that a small frequency error rotates the dominant term by approximately the error times the mean time, with opposite sign. Nearby waves can interfere.
+
+\centerfig{fit}
+
+The dark curve uses the products. The red curve uses the first five reference pairs in (13). These finite estimates illustrate (15). They certify neither a zero nor its multiplicity. For example, the sixth strongest peak lies near the seventh positive ordinate, skipping a weaker signal.
+
+\framepage{06}{WITHOUT RH}{Recover zeros by correcting the endpoints}
+
+The next result drops the hypothesis on the zeros. It describes the analytic continuation of an infinite series. It gives no finite algorithm for deciding RH.
+
+The two end factors of $P(n)$ are $L(n^2)$ and $L(\lfloor n^2/2\rfloor)$. Keep half of each on the logarithmic scale. The result still comes from an integer,
+\[
+ P_c(n)=\frac{P(n)^2}{L(n^2)L(\lfloor n^2/2\rfloor)},\qquad
+ E_c(n)=\frac{\log P_c(n)}{2n^2}-n\log2.
+\]
+Define $\FF_c(s)=\sum_{n\ge1}E_c(n)n^{-1-s}$, initially for $\nuu s>1$.
+
+\key{Claim.} The series continues meromorphically to $\nuu s>-1/3$. Its poles there are exactly
+\[
+ s=2\rho-1,\qquad \rho\in\zM,\qquad \nuu\rho>1/3 .
+\]
+The residue is $-m_\rho K(\rho)$ for multiplicity $m_\rho$. In particular, even a zero on the critical line appears as a pole on the imaginary axis. Reflection gives the remaining zeros.
+
+\step{Why halve the endpoints?}{Count the copies of each $\Lambda(m)$ in the logarithm. Those with $m\le n^2/2$ occur $n+1$ times. For $n^2/2<m\le n^2$ the count is $\lfloor n^3/m\rfloor-n+1$. Subtract $n A(n^2)$ using the ramp on page 6, then remove half of each endpoint. The exact result is}
+\begin{align*}
+ E_c(n)&=-D(n^2)/n+B_1(n)/n^2,\\
+ B_1(n)&=\sum_{n^2/2<m\le n^2}\Lambda(m)
+                     \left(\frac12-\{n^3/m\}\right). \tag{16}
+\end{align*}
+The braces denote fractional part, including zero at an integer. The remaining rounding term has mean zero as a function of its phase. Its cancellation across $n$ gives extra space for analytic continuation.
+
+\framepage{06}{WITHOUT RH}{Cancellation in the rounding term}
+
+Fix a block $X\le n<2X$, $X\ge2$. For a fixed $m$ in (16), the admissible $n$ form an interval and $X^2/2<m<4X^2$. For any subinterval $I$ of this block and integer $h\ge1$, (14) applied to $h u^3/m$ yields
+\[
+ \left|\sum_{n\in I}\exp(2\pi\ii h n^3/m)\right|
+ \ll \sqrt{Xh}+\sqrt{X/h}.
+\]
+Indeed the second derivative has size comparable to $h/X$.
+
+Here is the short discrepancy argument, including what happens at exact integers. For $b(u)=1/2-\{u\}$ choose an even, nonnegative smooth kernel $\phi_\delta$ of integral one supported in $[-\delta,\delta]$, scaled from a fixed kernel and periodized. Take $0<\delta<1/8$.
+
+\step{Smooth and cover.}{The convolution $b*\phi_\delta$ equals $b$ away from distance $\delta$ of the integers, by linearity there. The discrepancy has absolute value at most one everywhere. Cover it by a nonnegative smooth periodic bump, one on that neighborhood and zero outside twice the width. Its mean is $O(\delta)$. The smoothed sawtooth has mean zero.}
+
+For $h\ne0$, Fourier coefficients of the two functions are bounded, respectively, by
+\[
+ O\left(\frac{(1+|h|\delta)^{-2}}{|h|}\right),
+   \qquad O\left(\delta(1+|h|\delta)^{-2}\right).
+\]
+These follow by integrating twice by parts in the scaled smooth factors and using the $O(1/|h|)$ coefficients of $b$. Both Fourier series are absolutely convergent. Summing with the exponential bound above gives
+\[
+ \left|\sum_{n\in I} b(n^3/m)\right|
+ \ll X\delta+\sqrt{X/\delta}\ll X^{2/3}
+\]
+on taking $\delta=X^{-1/3}/10$. This holds uniformly on subintervals.
+
+Finally $\sum_{m\le4X^2}\Lambda(m)\ll X^2$. Interchange the finite sums and use partial summation for $n^{-s-3}$. Thus the block of $\sum B_1(n)n^{-s-3}$ is $O_s(X^{-1/3-\nuu s})$, locally uniformly. The sum is analytic for $\nuu s>-1/3$ by dyadic summation.
+
+\framepage{06}{WITHOUT RH}{Finish the continuation}
+
+It remains to compare $\sum D(n^2)n^{-s-2}$ with an integral. Put $g(u)=D(u^2)u^{-s-2}$. The trapezoidal rule has a useful extra cancellation. On each unit interval the error is bounded by the total variation of the derivative there. To see it, integrate $g'$ against $u-n-1/2$ on $[n,n+1]$ and subtract any constant from $g'$.
+
+\step{Bound the variation.}{On $X\le u\le2X$, $D(u^2)=O(X^2)$ and $D'$ is bounded and has total variation $O(1)$ in the corresponding range. In fact}
+\[
+ A'(x)=\sum_{x/2<m\le x}\Lambda(m)/m
+\]
+away from breakpoints. Each term jumps at most twice. Only $X^2/2\le m\le4X^2$ occur and their total weight is bounded. Use a one-sided representative at jumps.
+
+The product rule now gives total variation $O_s(X^{-1-\nuu s})$ for $g'$ on this block. Indeed $2uD'(u^2)$ has size and variation $O(X)$ while $D(u^2)$ has variation $O(X^2)$. The powers of $u$ have variation at most a constant times their size, locally uniformly in $s$. Thus the sum of trapezoidal errors is analytic for $\nuu s>-1$. The first half-endpoint contributes only a constant.
+
+Combining this with (16) and substituting $x=u^2$ gives, first for $\nuu s>1$,
+\[
+ \FF_c(s)=-\frac12\mathcal M D\left(\frac{s+1}{2}\right)+H(s),
+\]
+where $H$ is analytic for $\nuu s>-1/3$. Equations (6)--(7) prove the claim on page 25, including the factor of two from the change of variable in the residue.
+
+\step{For the original products.}{Putting the endpoints back adds, up to a function analytic for $\nuu s>-1$, the expression}
+\[
+ -\frac{1+2^{-t}}{4t}\frac{\zeta'(t)}{\zeta(t)},\qquad t=1+s/2.
+\]
+Both $\psi(u^2)$ and $\psi(u^2/2)$ are increasing. Comparing the weighted sum to the integral costs $O_s(X^{-1-\nuu s})$ per block. The extra pole at zero has residue $3/4$. There are no other new poles with $\nuu s\ge0$.
+
+\framepage{07}{COMPUTATION}{How to measure a product too large to print}
+
+At $n=32768$, the target itself is a power of two with more than 35 trillion bits. The code never constructs it. A segmented sieve marks primes, and a separate list marks their higher powers. Each such event adds $\log p$ to a running total for $\psi$. For a block of integer arguments $[a,b]$ the required indices are exactly
+\[
+  \max\{n,1+\lfloor n^3/(b+1)\rfloor\}\le j
+   \le \min\{2n,\lfloor n^3/a\rfloor\}.
+\]
+Thus \lean{staircase.cpp} can use the block and move on. It counts the terms in each product as a check, omitting only the zero argument at $n=1$.
+
+\step{Enclose every logarithm with integers.}{Write $p=2^k v$ with $1\le v<2$. For $v$ and for 2 use $u=(v-1)/(v+1)\le1/3$ and}
+\[
+ \log v=2\sum_{j=0}^{19}\frac{u^{2j+1}}{2j+1}+\epsilon,
+ \qquad 0\le\epsilon\le \frac{2(1/3)^{41}}{41(1-1/9)} .
+\]
+Round down in multiples of $1/Q$ with $Q=2^{62}$. The first approximation to $u$ loses less than one unit. Squaring loses less than two including the input error. Each new odd power is obtained by multiplying by the rounded square. If the preceding error was at most five units the new error is at most $5/9+2+1<5$. Division loses at most one more unit per term. The omitted tail costs less than one unit. Thus $256$ units suffice for the entire logarithm, and $256(k+1)$ for $\log p$.
+
+\step{Results.}{After outward division and decimal rounding, every interval for $E(n)$ through 32768 has width at most $2\cdot10^{-10}$. From 64 through 32768 the smallest value occurs at 78 and the largest at 5842, approximately $0.69880827$ and $0.79604849$ respectively.}
+
+The calculation was run with optimization and again with undefined-behavior checks, with identical output. A separate direct calculation checks the first 64 products. These computations assume correct software and hardware.
+
+\framepage{07}{VERIFICATION}{What was checked independently}
+
+\key{Formal statements.} The accompanying project uses Lean 4.34.1 and Mathlib revision \lean{d13f23b7}. Open \lean{Questions.lean} first. The following is the complete list of exported results.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration & Content\\
+\midrule
+\lean{Proof.every} & RH iff every test from 4 succeeds\\
+\lean{Proof.eventually} & RH iff all sufficiently late tests succeed\\
+\lean{Proof.cutoff} & Strict failure at 1, 2 and 3\\
+\lean{Proof.tail\_all} & Eventual success iff success from 4\\
+\lean{Proof.separation} & RH iff the $1/6$-bit margin holds from 5\\
+\lean{Proof.sharp} & RH iff trial 4 uniquely minimizes the lead\\
+\lean{Proof.swings} & Failure of RH iff both integer swings occur\\
+\lean{LCM.oscillate} & A zero farther right gives (9)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{Build.}{A fresh Lake build compiled 26 modules for this problem, 18 from Robin1984 and 65 from Prime Number Theorem and More on top of cached dependencies. The 41 warning messages were in the imported projects. Six dependency files have small compatibility edits. Their precise changes and original hashes are in \lean{provenance/}.}
+
+\step{Replay and second checker.}{Lean's \lean{leanchecker} replayed all 109 modules against their imports. Separately, \lean{lean4export} exported the eight results and their dependencies. Nanoda, an independent implementation in Rust, checked 65,879 declarations without an error, allowing only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. No previously announced proof of RH enters the argument.}
+
+\step{Scope.}{The eight results verify mathematical implications and exact comparisons in the stated formalization. They leave the truth value of RH undecided. The alternative derivation, growth formula, wave expansion, recovery and continuation results on pages 16--27 are conventional mathematical arguments. The numerical study has its own code and checks.}
+
+\key{Reproduce.} The package includes source code, a pinned manifest, instructions, checksums and logs. The \lean{README} describes the verification commands and the split between proven and illustrative results.
+
+\framepage{07}{SOURCES}{Where the ideas came from}
+
+\step{Starting question.}{Could the relation between prime errors and zeros be made visible in a product of ordinary integers? The work of Levent Alpöge and collaborators on RH and Dirichlet GRH, and OpenAI's related work on extended RH, motivated this question. The product and the investigations here are a worked application. No claim of historical priority is intended.}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Levent Alpöge, \src{https://alpo.ge/remark.pdf}{announcement and file links}. See the community edition's \go{New/Reduction/Zeros/PrimeError.lean}{prime remainder} and \go{New/Reduction/Zeros/Criterion.lean}{zero criterion}. Their argument uses a different, twisted prime statistic.
+\item OpenAI, \oa{docs/384.md}{extended Riemann hypothesis release}, and the \oa{ComparatorChallenges/ExtendedRiemannHypothesis.json}{formal challenge}. Compare the analytic direction of inference. These results are not imported here.
+\end{itemize}
+
+\key{Number theory and formal inputs.}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Guy Robin, \emph{Grandes valeurs de la fonction somme des diviseurs et hypothèse de Riemann}, J. Math. Pures Appl. 63 (1984), 187--213, especially Lemma 2. See also Jean-Louis Nicolas, \src{https://doi.org/10.1016/0022-314X(83)90055-0}{Petites valeurs de la fonction d'Euler}, and Edmund Landau, \src{https://eudml.org/doc/158244}{Über einen Satz von Tschebyschef}.
+\item Jonas Whidden, \src{\robinbase/README.md}{Robin1984}. In addition to page 7, see \rb{GRH/LandauFrontier.lean}{LandauFrontier}, \rb{GRH/PositiveMellinMeasure.lean}{PositiveMellinMeasure} and \rb{GRH/LogDerivative.lean}{LogDerivative}.
+\item Alex Kontorovich, Terence Tao and contributors, \src{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}{Prime Number Theorem and More}. See the \src{https://github.com/kimihiro64/PrimeNumberTheoremAnd/blob/f8f58c749d6cde8a641348fcd5e4702993651cd6/PrimeNumberTheoremAnd/IEANTN/Chebyshev.lean}{Chebyshev estimates} in the fork used by Robin1984 and \src{https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Mathlib/NumberTheory/Chebyshev.lean}{Mathlib's prime functions}.
+\item Montgomery and Vaughan, \emph{Multiplicative Number Theory I}, Chapters 4, 10 and 11. NIST DLMF \src{https://dlmf.nist.gov/25.2}{25.2}, \src{https://dlmf.nist.gov/25.4}{25.4} and \src{https://dlmf.nist.gov/25.10}{25.10}. For related integrated prime tests see Masatoshi Suzuki, \src{https://arxiv.org/abs/2411.07436v3}{On variants of Chebyshev's conjecture}.
+\end{itemize}
+
+\key{Numerics.} The separate reference ordinates are computed with \src{https://flintlib.org/}{FLINT} through \src{https://python-flint.readthedocs.io/}{python-flint}. The tables and the figures can be rebuilt from the package.
+
+\end{document}

@@ -1,0 +1,356 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Why a cosine wins, and when it stops filling the interval},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.11}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cost}{Q_w}
+\newcommand{\D}{\mathcal D}
+\newcommand{\E}{\mathcal E}
+\newcommand{\half}{\tfrac12}
+\newcommand{\Qstar}{C_{w,k}}
+\newcommand{\zetaA}{\textsf{[A]}}
+\newcommand{\cclm}{\textsf{[B]}}
+\newcommand{\repo}{\textsf{[C]}}
+\begin{document}
+\kicker{VARIATIONAL METHODS \quad / \quad WORKED STUDY}
+\titleof{Why a cosine wins}
+{\large\itshape And when it stops filling the interval}
+
+Choose where to put a unit of probability on a ruler of length one. Spreading it out makes the density less crowded. Bringing it together shortens the average distance between two independent draws. Which shape balances the two?
+
+For a continuous density $f$ on $I=[-1/2,1/2]$, the cost is
+\[
+  \cost(f)=\int_I f^2 + w^2 \iint_{I^2}|x-y| f(x)f(y)\,dx\,dy .
+\]
+The second term is $w^2$ times that average distance. The first is a crowding penalty. Set $k=\sqrt2\,w>0$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \p/\u/\v/\tit in {0/1.414214/0.0/{$k=\sqrt2$},5.05/3.141593/0.0/{$k=\pi$},10.1/5.235988/0.1/{$k=5\pi/3$}}{
+\begin{scope}[shift={(\p,0)}]
+\draw[ink!50,thin] (0,0)--(4.35,0);
+\draw[ink!18,thin] (2.175,0)--(2.175,2.1);
+\draw[ink!60] (0,.05)--(0,-.08) (4.35,.05)--(4.35,-.08);
+\pgfmathsetmacro{\alphaA}{max(-0.5,\v-pi/(2*\u))}
+\pgfmathsetmacro{\alphaB}{min(0.5,\v+pi/(2*\u))}
+\pgfmathsetmacro{\scaleC}{0.72*\u/(2*sin(deg(min(pi,\u)/2)))}
+\fill[pale] ({4.35*(.5+\alphaA)},0) -- plot[domain=\alphaA:\alphaB,samples=60,variable=\t]
+({4.35*(.5+\t)},{\scaleC*cos(deg(\u*(\t-\v)))}) -- ({4.35*(.5+\alphaB)},0)--cycle;
+\draw[accent,very thick] plot[domain=\alphaA:\alphaB,samples=60,variable=\t]
+({4.35*(.5+\t)},{\scaleC*cos(deg(\u*(\t-\v)))});
+\draw[accent,very thick] (0,0)--({4.35*(.5+\alphaA)},0) ({4.35*(.5+\alphaB)},0)--(4.35,0);
+\node[text=ink] at (2.175,-.45) {\small \tit};
+\end{scope}}
+\end{tikzpicture}
+
+{\small The same amount of probability in each drawing. The last curve can slide.}
+\end{center}
+
+\step{The answer.}{When $0<k\le\pi$, the unique best density is
+\[
+  f(x)=\frac{k\cos(kx)}{2\sin(k/2)} .
+\]
+Beyond that value, take one positive half-wave of width $\pi/k$, scale it to integral one, set it to zero elsewhere and slide it anywhere it fits. Every minimizer arises this way.}
+
+\step{The connection.}{Alpöge and Furman's work on simple zeros of the Riemann zeta function uses the first curve. This note gives a direct proof, sharp estimates for departures from the curve, and a solution when the parameter is pushed past the original range. We also try a different cost involving larger samples.}
+
+{\small\color{ink}Prepared by Codex as a proof study. The classical extremal curve is due to earlier work. No priority claim is made for the extensions. See page 10 for sources, formal statements and checks.}
+
+\newpage
+
+\kicker{01 \quad / \quad CONNECTION TO THE PAPER}
+\titleof{What improves by changing a shape?}
+The zero-counting argument of Alpöge and Furman \zetaA{} converts a bound on the energy of a matrix into a count. With $w=1$ the quantity to minimize is
+\[
+ R(f)=\frac{Q_1(f)}{(\int_I f)^2}.
+\]
+It enters two lower bounds for limiting proportions. These count simple zeros on the critical line and distinct zeros anywhere, respectively. Both denominators count all zeros with their multiplicities.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Profile & $R$ & $2-R$ & $(3-R)/2$\\
+\midrule
+Uniform & $4/3$ & $2/3$ & $5/6$\\
+Optimal cosine & $1.32749930$ & $0.67250070$ & $0.83625035$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, the mean distance is $1/3$ for the uniform density, and its squared integral norm is one. A gentle tilt toward the center raises the crowding cost a little and saves more in distance.
+
+\step{The exact upstream definition.}{Write $m=\int_I f$. File \repo{} defines the score $c_w(f)=wm^2/\cost(f)$ and gives its value at $v_*(x)=\cos(\sqrt2\,wx)$ for $0<w\le1$. With $\theta=w/\sqrt2$,}
+\[
+ c_*(w)=\frac{\sqrt2\,\sin\theta}{\cos\theta+\theta\sin\theta},\qquad
+ R_{\min}=\frac1{c_*(1)}=\frac12+\frac1{\sqrt2}\cot\frac1{\sqrt2}.
+\]
+We prove $c_w(f)\le c_*(w)$ directly for all continuous real $f$, and characterize equality for nonzero mass. In Lean the score of the zero function is zero because real division is total there.
+
+\step{Scope.}{The classical extremal function was known to Montgomery and Taylor. See Carneiro, Chandee, Littmann and Milinovich \cclm{}, Corollary 14, for a related formulation via a reproducing kernel. Its minimum is $R_{\min}-1$. The numerical bounds above belong to \zetaA{}. The calculations beyond $w=1$ in this note concern the functional itself. Using them for primes would require additional estimates.}
+\newpage
+
+\kicker{02 \quad / \quad REDUCTION}
+\titleof{Turn a distance into a cut}
+Put $a=-1/2$, $b=1/2$, $F(t)=\int_a^t f$, $m=F(b)$. A cut at $t$ separates two points $x,y$ precisely when it lies between them. The set of such cuts has length $|x-y|$. Integrate first over the points on either side of the cut. There are two orders. Hence
+\[
+  \iint_{I^2}|x-y|f(x)f(y)\,dx\,dy =
+  2\int_a^b F(t)\bigl(m-F(t)\bigr)\,dt .
+\]
+This also holds for signed $f$, by absolute integrability on a compact square. The Lean proof uses integration by parts on either side of $x$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[pale] (0,0) rectangle (6.7,.32);
+\fill[spot!14] (6.7,0) rectangle (13.5,.32);
+\draw[ink,thin] (0,0)--(13.5,0);
+\draw[accent,very thick] (3.4,.15)--(9.6,.15);
+\draw[spot,thick] (6.7,-.32)--(6.7,.8);
+\foreach \x/\l in {0/a,3.4/x,6.7/t,9.6/y,13.5/b}
+\node[below] at (\x,-.12) {$\l$};
+\foreach \x in {3.4,9.6} \fill[ink] (\x,.15) circle (.075);
+\node[above,accent] at (3.4,.4) {$F(t)$};
+\node[above,spot] at (9.6,.4) {$m-F(t)$};
+\end{tikzpicture}
+\end{center}
+
+\step{Center the path.}{Set $Z=F-m/2$. Then $Z'=f$ and $Z(a),Z(b)$ are $-m/2,m/2$. Writing $\E_k(Z)=\int_I(Z'^2-k^2Z^2)$ gives}
+\[
+  \cost(f)=w^2m^2/2+\E_k(Z),\qquad k^2=2w^2 .
+\]
+Let $A$ solve $A''=-k^2 A$ with the same two endpoints. If $0<k<2\pi$ we can use
+\[
+ A(x)=\frac{m\sin(kx)}{2\sin(k/2)},\qquad g=A',\qquad H=Z-A .
+\]
+Expand $\E_k(A+H)$. The cross term is $2[A'H]_a^b=0$ because $H$ vanishes at the ends. Also $\E_k(A)=[A'A]_a^b$. Thus
+\[
+ \boxed{\quad \cost(f)=\Qstar m^2+\E_k(H),\qquad
+ \Qstar=\frac{w^2+k\cot(k/2)}{2} .\quad} \tag{1}
+\]
+The remaining question is whether changing the path can make $\E_k(H)$ negative. The answer depends on the interval length.
+
+\newpage
+
+\kicker{03 \quad / \quad STABILITY}
+\titleof{How much does a change cost?}
+Suppose $H$ is continuously differentiable and zero at both ends of a segment of length $\ell$ and midpoint $d$. For $0<s<\pi/\ell$ take $v=s\tan(s(x-d))$. The tangent is finite throughout. Since $v'=s^2+v^2$,
+\[
+ (H'+vH)^2=H'^2-s^2H^2+(vH^2)' .
+\]
+Integrate. The boundary contribution vanishes. Now let $s$ increase to $\pi/\ell$. This proves the sharp Poincaré inequality
+\[
+  (\pi/\ell)^2 \int H^2 \le \int H'^2 .
+\]
+Taking the limit last avoids a singular expression at the endpoints.
+
+\step{First consequence.}{On $I$ we have $\ell=1$ and $H'=f-g$. By (1),}
+\[
+  \cost(f)-\Qstar m^2\ \ge\
+   (1-k^2/\pi^2)\int_I(f-g)^2 . \tag{2}
+\]
+If $0<k<\pi$, only $f=g$ on $I$ can have minimum cost. The sign of $f$ never entered. Also, $g$ is strictly positive on $I$ when $m>0$.
+
+\step{Second consequence.}{If $\int_a^0 f=m/2$ then $H(0)=0$. This holds in particular for any even $f$. Apply the same estimate separately on the two halves. Their length is $1/2$, so (2) improves to}
+\[
+  \cost(f)-\Qstar m^2\ \ge\
+   (1-k^2/(4\pi^2))\int_I(f-g)^2 . \tag{3}
+\]
+At $w=1$ the factors in (2) and (3) are about $0.79736$ and $0.94934$.
+
+\step{Both constants are sharp.}{For (2) choose $H=t\sin(\pi(x-a))$. For (3) double the frequency. Put $f=g+H'$. The integral of $f$ is still $m$. Integration by parts gives $\int H'^2=q^2\int H^2$ at frequency $q$, so these nonzero perturbations give equality. For $m>0$ and $k<\pi$, sufficiently small $|t|$ even preserves positivity. The second perturbation is even after differentiation.}
+
+\newpage
+
+\kicker{04 \quad / \quad AN OBSERVATION AT ONE CUT}
+\titleof{What if we know only one number?}
+Imagine recording only the fraction of points to the left of a fixed cut $c$. Even this one measurement limits how close we can be to the optimum.
+
+Suppose $0<k<\pi$ and $a<c<b$. The departure of the observed mass from the ideal mass on the left is $\delta=F(c)-m/2-A(c)=H(c)$. Write $u=c-a$ and $v=b-c$. Then
+\[
+  \boxed{\quad \cost(f)-\Qstar m^2\ \ge\
+   k\big(\cot(ku)+\cot(kv)\big)\,\delta^2 .\quad} \tag{4}
+\]
+The coefficient is positive. The sum of cotangents is $\sin k/(\sin(ku)\sin(kv))$. This matters when one of the two cotangents is negative.
+
+\step{Proof.}{Compare $H$ to the path $B$ through the three prescribed values $0,\delta,0$, using a separate arc on each side,}
+\[
+ B(x)=
+ \begin{cases}
+  \delta\,\sin(k(x-a))/\sin(ku) & a\le x\le c,\\
+  \delta\,\sin(k(b-x))/\sin(kv) & c\le x\le b .
+ \end{cases}
+\]
+The function $H-B$ vanishes at both ends of each piece. Expanding as on page 3 shows that the two energies of $H-B$ add to $\E_k(H)-\E_k(B)$. Both are nonnegative by page 4. The boundary terms $[BB']$ for $B$ sum to the right-hand side of (4).
+
+\step{A practical bound.}{At $w=m=1$, the coefficient for a cut at zero is $2\sqrt2\cot(1/\sqrt2)=3.309997\ldots$. Putting $60\%$ of the mass on the left costs at least $0.0330999$ above the optimum. Conversely a gap at most $0.001$ forces the left mass to lie within $0.01739$ of one half.}
+
+\step{Equality.}{For a nonzero $\delta$, the two slopes of $B$ at the cut differ by $k\delta(\cot(ku)+\cot(kv))$. Thus equality requires a jump in the density and is impossible among continuous profiles. In the larger class of piecewise continuous signed profiles, $g+B'$ attains the bound.}
+
+For continuous signed profiles the right side is still the exact infimum of the gap. Smooth out the jump by linear interpolation across an interval of width $2\varepsilon$ around $c$. This changes the two masses by $O(\varepsilon)$. Correct them using two fixed continuous functions of integral one supported strictly inside the two subintervals. The new densities approach $g+B'$ in $L^2$. Both terms in the cost are continuous in that norm since $|x-y|\le1$.
+
+\newpage
+
+\kicker{05 \quad / \quad A SECOND SQUARE}
+\titleof{What positivity buys}
+Now require $f\ge0$ on $I$ and $m>0$. Thus $F$ always lies between zero and $m$. Let $S(y)=\sqrt{y(m-y)}$ there. Since $F'=f$, the cut identity becomes
+\[
+ \cost(f)=\int_I\Big(F'^2+k^2S(F)^2\Big).
+\]
+The two terms are squares. Completing the square gives an exact formula at \emph{every} positive $k$,
+\[
+ \boxed{\quad \cost(f)=\frac{\pi k m^2}{4}
+         +\int_I\big(F'-kS(F)\big)^2 .\quad} \tag{5}
+\]
+Indeed the cross term is $2k\int_I F' S(F)=2k\int_0^m S(y)\,dy$. The graph of $S$ is a semicircle of radius $m/2$, so its area is $\pi m^2/8$. The substitution works even when $F$ has flat stretches, by the chain rule for a primitive of $S$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[pale] (1,0) arc(180:0:2.1)--cycle;
+\draw[very thick,accent] (1,0) arc(180:0:2.1);
+\draw[ink,thin] (.6,0)--(5.5,0);
+\draw[dashed,spot] (3.1,0)--(3.1,2.1);
+\node[left,spot] at (3.1,1) {$m/2$};
+\node[below] at (1,0) {$0$};
+\node[below] at (3.1,0) {$m/2$};
+\node[below] at (5.2,0) {$m$};
+\node[anchor=west,align=left,text=ink,font=\small] at (6.2,1.05) {Every rising path crosses the same\\range of mass levels. The cross term\\counts area just once, however long\\the path takes to rise.};
+\end{tikzpicture}
+\end{center}
+
+\step{When can the extra square vanish?}{Continuity forces $F'=kS(F)$ everywhere. As long as $0<F<m$, the speed is positive. Write $U=2F/m-1$. Then $U'=k\sqrt{1-U^2}$, so}
+\[
+     \frac{d}{dx}\arcsin U(x)=k\qquad(-1<U(x)<1).
+\]
+The angle must traverse a distance $\pi$ at speed $k$. That requires exactly $\pi/k$ units of horizontal space. If $k<\pi$ this is longer than our ruler, explaining why the simpler lower bound (5) misses the optimum there.
+
+\newpage
+\kicker{06 \quad / \quad CLASSIFICATION}
+\titleof{A short wave with room to slide}
+Assume $k\ge\pi$. For a center $c$ with $|c|\le(1-\pi/k)/2$, put
+\[
+ B_c(x)=
+ \begin{cases}
+ (km/2)\cos(k(x-c)) & |k(x-c)|\le \pi/2,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+It is continuous and nonnegative. It integrates to $m$ and has cost $\pi k m^2/4$. These are exactly the minimizers among continuous nonnegative profiles of mass $m>0$.
+
+\step{Construction.}{Define the saturated sine $\sigma(t)$ to be $\sin t$ between $-\pi/2$ and $\pi/2$, equal to $-1$ further left and $1$ further right. The slopes match at the joins because cosine vanishes there. Thus}
+\[
+ F_c(x)=\frac m2\big(1+\sigma(k(x-c))\big)
+\]
+is continuously differentiable, $F_c(a)=0$, $F_c(b)=m$ and $F_c'=B_c$. On the rising arc the cosine is nonnegative, so $B_c=k\sqrt{F_c(m-F_c)}$. This also holds where $B_c=0$. Hence equality in (5).
+
+\step{Why this list is complete.}{For an equality case, $F$ is nondecreasing. By continuity the set where $0<F<m$ is one open interval $(d,e)$. Its endpoint limits are $0$ and $m$. Choose $c$ with $F(c)=m/2$. Integrating the angle equation on that open interval gives}
+\[
+ \arcsin(2F(x)/m-1)=k(x-c).
+\]
+Passing to the two endpoints gives $d=c-\pi/(2k)$ and $e=c+\pi/(2k)$. These points must both be on the ruler. Before the rise $F$ is zero, afterwards it equals $m$. This recovers exactly $F_c$ and $B_c$.
+
+\step{At the transition.}{When $k=\pi$, the only allowed center is zero. The cosine touches zero at the two ends of the ruler. The two formulas for the minimum agree because $w^2=\pi^2/2$ and $\cot(\pi/2)=0$.}
+
+\newpage
+
+\kicker{07 \quad / \quad SIGNED PROFILES}
+\titleof{Remove one assumption}
+Allow real profiles of either sign and fix their integral at $m$. The cumulative path can now leave the interval between zero and $m$. We still have the exact cut formula. We lose the square-root argument outside that interval.
+
+\step{Below the transition.}{For $0<k<\pi$ the first calculation covers arbitrary real profiles. The unique optimum on the ruler is $g=A'$, and its cost is $\Qstar m^2$.}
+
+\step{At $k=\pi$.}{Use (1), now with $\Qstar=\pi^2/4$. The sharp lower bound for $\E_\pi(H)$ is zero. Every}
+\[
+  f_t(x)=g(x)+t\pi\cos(\pi(x-a)),\qquad t\in\R
+\]
+attains it. To see that the list is complete, choose $t=H(0)$ and put $J=H-t\sin(\pi(x-a))$. Then $J$ is zero at both ends and the midpoint. The sine solves the oscillator equation with zero endpoints and itself has energy zero. Expanding once more,
+\[
+ \cost(f)-\pi^2 m^2/4=\E_\pi(J)\ge \tfrac34\int_I(f-f_t)^2 .
+\]
+This proves necessity. A nonzero $t$ gives opposite signs at the two endpoints, which explains why requiring nonnegativity leaves a single minimizer.
+
+\step{Above the transition.}{Let $k>\pi$ and let $f_t$ still denote these critical waves. The distance term cancels in the identity}
+\[
+ \pi^2 \cost(f_t)
+ = k^2 Q_{\pi/\sqrt2}(f_t) -(k^2-\pi^2)\int_I f_t^2 .
+\]
+The first term stays fixed. The integral grows without bound, as is already clear from $\int_a^0 f_t=m/2+t$. Indeed $f_t^2\ge 2f_t-1$ on that half. Hence $\cost(f_t)$ can be made smaller than any real number.
+
+\step{Lesson.}{The same formula has a unique minimizer, a whole line of minimizers, or no lower bound, depending on a single parameter. The sign constraint changes two of these three answers.}
+\newpage
+
+\kicker{08 \quad / \quad TRANSFER EXERCISE}
+\titleof{Price the span of a whole sample}
+Take $n\ge2$ independent points with the same continuous density $f$ on $I$, of mass one. Replace the pair distance by the distance from the leftmost to the rightmost point. Minimize
+\[
+  \int_I f^2+w^2\,\mathbb E(\max X_i-\min X_i).
+\]
+A cut contributes unless all points are on one side. Hence the new cost is $\int_I (F'^2+w^2V_n(F))$ with $V_n(y)=1-y^n-(1-y)^n$.
+
+\step{Three points.}{Now $V_3(y)=3y(1-y)$. The entire solution carries over with $k=\sqrt3\,w$ and the coefficient in (1) computed using $k^2/2$ in place of $w^2$. For example, at $w=2$ two points favor a cosine across the whole ruler. Three points favor a shorter wave of width $\pi/(2\sqrt3)\approx0.907$.}
+
+\step{Any sample size.}{For $A\ge0$, let $P_A(y)=\sqrt{A+w^2V_n(y)}$ and $L(A)=\int_0^1 dy/P_A(y)$. The same square gives the exact identity}
+\[
+  \text{cost} = 2\int_0^1 P_A(y)\,dy-A
+                 +\int_I\big(F'-P_A(F)\big)^2 .
+\]
+If $L(0)\le1$, choose $A=0$. Otherwise choose the unique $A>0$ with $L(A)=1$. This exists because $L$ decreases continuously to zero. At $A=0$ the integrand is bounded by $1/(w\sqrt{2y(1-y)})$ in the interior.
+
+Invert $y\mapsto\int_0^y du/P_A(u)$ to obtain the rising part of $F$. It takes length $L(A)$. If there is spare room, $A=0$ and its endpoint slopes are zero, so we may put the unused length at either end. The last square vanishes. Conversely every minimizer has to follow this prescription.
+
+Thus the threshold in $w$ is $\int_0^1 V_n(y)^{-1/2}\,dy$. It decreases to one as $n$ grows, by dominated convergence. For instance, for four points put $z=y(1-y)$. Then $V_4(y)=2z(2-z)$. The answer is given by the inverse integral above even when elementary trigonometric formulas are unavailable.
+
+{\small\color{ink}This page is a mathematical application outside the Lean statements.}
+\newpage
+
+\kicker{09 \quad / \quad REPRODUCIBILITY}
+\titleof{What Lean checks}
+The companion package begins with \lean{Questions.lean}. That file uses Mathlib alone and fixes the interval, cost, normalization, competitors and equality cases. Real profiles are continuous on the whole line. Only their restrictions to the ruler matter. Any continuous profile on the closed interval has a continuous extension, for instance by constant continuation.
+
+\vspace{3pt}\key{Five entry points in \lean{Proof.lean}}\par
+\begin{tabular}{@{}p{.29\linewidth}p{.66\linewidth}@{}}
+\toprule
+\lean{paper} & Optimal score using the exact definitions from \repo{}, and rigidity at the maximum.\\[4pt]
+\lean{stability} & The two sharp estimates on page 4, witnesses at every prescribed mass and the midpoint bound on page 5.\\[4pt]
+\lean{nonnegative} & The minimum and every equality case for continuous nonnegative profiles, both parameter ranges.\\[4pt]
+\lean{at\_transition} & The entire family of signed minimizers at $k=\pi$.\\[4pt]
+\lean{above\_transition} & No finite lower bound for signed profiles at $k>\pi$.\\
+\bottomrule
+\end{tabular}
+
+The arbitrary-cut bound is \lean{MathLab.Window.cost\_cut}. The interval and derivative calculations, the angle argument at the joins and the classification all have formal proofs. The sample-span extension on page 9, the discussion of discontinuous profiles and numerical illustrations are ordinary mathematics.
+
+\step{Local checks.}{All five statements printed just the standard axioms. Lean's checker replayed all 18 modules against their imports. A separate Nanoda run checked 44,674 declarations exported from the five statements and the arbitrary-cut bound, including the Mathlib facts they used. Commands, logs and exact revisions accompany the source.}
+
+\vspace{3pt}\key{Source trail}\par
+{\small
+\zetaA{} L. Alpöge and R. Furman,
+\src{https://arxiv.org/abs/2608.13637v2}{arXiv 2608.13637v2},
+especially equations (2.6), (5.13) and the discussion of sharpness in section 7. The authors describe Claude's role in the research and writing.
+
+\cclm{} E. Carneiro, V. Chandee, F. Littmann and M. B. Milinovich,
+\src{https://arxiv.org/abs/1406.5462v1}{Hilbert spaces and the pair correlation of zeros of the Riemann zeta-function}, Corollary 14 and the paragraph following it.
+
+\repo{} Anthropic, \src{https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/Zeta23/ThmD/Functional.lean}{Zeta23/ThmD/Functional.lean}, revision 6bb031d7. The unmodified file was built with our package on Lean 4.34.1. The original project pins 4.33.0-rc2. Only this file enters these checks from the upstream project.
+}
+\end{document}
+

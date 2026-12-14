@@ -1,0 +1,8 @@
+Exhaustive report arrays and shifts: 956
+Report arrays including seeded larger tests: 1196
+Direct block matrix and derivative checks: 11637
+Prescribed prices with attained polynomial certificates: 20102
+Exhaustive line prices checked by independent enumeration: 6060
+Exhaustive binary rank-one and rank-two prices in three dimensions: 8092
+Winning value counts compared with enumeration including trivial ranks: 18662
+Strict underestimates from intersecting after taking the span: 1941

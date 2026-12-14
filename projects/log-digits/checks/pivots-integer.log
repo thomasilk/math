@@ -1,0 +1,4 @@
+The certified upper margins for 2 at positions 0 through 256 exceed 0.009.
+Independent integer check passed for 13 tails, 14 auxiliary values and 52 pivots.
+247 distinct stage profiles and 140532 integer ratio bounds checked.
+All 4062656 settings covered, including empty prefixes and 64 decimal places.

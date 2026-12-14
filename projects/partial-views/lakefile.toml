@@ -1,0 +1,19 @@
+name = "MathLab"
+defaultTargets = ["Proof"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "MathLab"
+
+[[lean_lib]]
+name = "Questions"
+
+[[lean_lib]]
+name = "Proof"

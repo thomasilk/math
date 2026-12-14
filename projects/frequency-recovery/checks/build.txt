@@ -1,0 +1,24 @@
+✔ [2257/2266] Built MathLab.FrequencySinc (2.7s)
+✔ [2258/2272] Built Questions (2.9s)
+✔ [2266/2273] Built MathLab.FrequencyPositive (2.2s)
+✔ [2272/2334] Built MathLab.FrequencyDetect (2.7s)
+✔ [2794/2796] Built MathLab.FrequencyTail (10s)
+✔ [2795/2796] Built MathLab.FrequencyLocate (2.8s)
+ℹ [2796/2796] Built Proof (2.9s)
+info: Proof.lean:91:0: 'Proof.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:92:0: 'Proof.find' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:93:0: 'Proof.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:94:0: 'Proof.equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:95:0: 'Proof.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:96:0: 'Proof.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:97:0: 'Proof.lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:98:0: 'Proof.copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2796 jobs).
+'Proof.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.find' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.copies' depends on axioms: [propext, Classical.choice, Quot.sound]

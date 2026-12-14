@@ -1,0 +1,932 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={A tree of logarithms},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\emergencystretch=2em
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\newcommand{\acl}{\operatorname{acl}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\vspan}[2]{\langle #1\rangle_{#2}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ep}[1]{\exp(#1)}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\rel}{\mathbin{\sim}}
+\begin{document}
+\fontsize{13.1pt}{15.8pt}\selectfont
+\kicker{01 \quad / \quad A WORKED APPLICATION OF SCHANUEL'S THEOREM}
+\titleof{A tree of logarithms}
+
+Start at the unique positive solution $r$ of $\e^r=r+2$. From any number $x$ already on the page, draw a branch to $\log(x+1)$, another to $\log(x+3)$, then to $\log(x+5)$ and so on. Repeat as often as you like.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={inner sep=3pt,font=\small},line width=.7pt]
+\foreach \x in {-4,0,4}{\draw[accent] (0,0)--(\x,-1.3);}
+\foreach \x in {-4,0,4}{
+  \foreach \u in {-1,0,1}{\draw[accent!65] (\x,-1.3)--(\x+\u,-2.36);
+  \fill[accent] (\x+\u,-2.36) circle (2pt);}
+  \node[anchor=north,text=accent] at (\x,-2.39) {$\cdots$};}
+\node[fill=ink,text=white,rounded corners=3pt] at (0,0) {$r\approx 1.14619$};
+\node[fill=pale,rounded corners=3pt] at (-4,-1.3) {$a=\log(r+1)$};
+\node[fill=pale,rounded corners=3pt] at (0,-1.3) {$b=\log(r+3)$};
+\node[fill=pale,rounded corners=3pt] at (4,-1.3) {$c=\log(r+5)$};
+\end{tikzpicture}
+\end{center}
+
+\key{Take any finite selection from anywhere on this tree.} It satisfies no nonzero polynomial equation, even with coefficients built from rational numbers using arithmetic, algebraic equations, exponentials and logarithms.
+
+There is room to add more numbers. Add $\e^{r^2},\e^{ab},\e^{rc^2}$ and every exponential of a product of at least two tree entries. At the next step use any nonempty product of entries just added. Continue forever. All these numbers, together with the entire tree, are algebraically independent. Products are counted once, with multiplicities allowed.
+
+\step{An apparent paradox.}{Every child was computed from its parent. Why do those precise equations fail to give even one polynomial identity? The answer will be a way of counting how many separate choices an equation can remove.}
+
+\step{A short route.}{For the main idea, read pages 2--5, 9--11 and 21--24. For a proof using derivations, start on page 14. For fresh problems with solutions, turn to page 36.}
+
+\smallfoot{A worked deduction with Lean sources. It uses the derivation theorem from OpenAI's December Schanuel work. The last pages explain exactly what was checked, including local edits to nine files in that large proof. No priority claim is intended.}
+
+\pg{01}{THE EXAMPLE}{What would count as a relation?}
+
+Write $a=\log(r+1)$ and $b=\log(r+3)$. We can immediately exhibit a relation between them,
+\[
+                 \e^b-\e^a=2.
+\]
+It uses the exponential function. A polynomial relation is built by multiplying and adding the chosen entries and fixed coefficients. For instance, each of the following is forbidden by the result,
+\[
+   b=a^2,\qquad 3rab-\pi r^2+7=0,\qquad
+   (r+b)^6=\e^2(a^3-\sqrt{2}) .
+\]
+Here $\e^2$ is a fixed coefficient. One can build it without knowing $a,b,r$.
+
+\step{What if the equation uses a fraction?}{Clear denominators when they are nonzero. A genuine rational identity between these numbers would produce a polynomial identity. Algebraic root extractions cannot help either. A root chosen from a polynomial with coefficients in a field is algebraic over that field.}
+
+\step{What if the two entries are equal?}{Then $X-Y$ is already a nonzero polynomial relation in the two slots. Independence includes the claim that distinct addresses give distinct values. This matters when an infinite picture is defined by a short set of rules.}
+
+\step{What if we allow a branch with shift 2?}{At the root it gives $\log(r+2)=r$. That is the same address disguised as a new one. The restriction on shifts in the example prevents exactly this collision. We will see what the general rule is.}
+
+\smallfoot{An indexed family is algebraically independent over a field when evaluation of polynomials over that field has zero kernel. Every polynomial uses only finitely many variables. The definition works without change for an infinite family.}
+
+\pg{01}{THE EXAMPLE}{A number specified by one equation}
+
+Consider $g(x)=\e^x-x-2$. We have $g(1)=\e-3<0$ and $g(2)=\e^2-4>0$. For instance the exponential series gives $2<\e<3$. On the positive axis $g'(x)=\e^x-1>0$. Continuity gives one solution in $(1,2)$ and strict increase gives uniqueness on the positive axis.
+
+\step{Why every branch is defined.}{For $n=0,1,2,\ldots$ set
+\[
+           L_n(x)=\log(x+2n+1).
+\]
+If $x>0$, then $x+2n+1>1$ and the real logarithm is positive. This supplies every finite branch without any issue about choosing among complex logarithms.}
+
+\step{Addresses.}{Write $x_\varnothing=r$. Put
+\[
+           x_{n::w}=L_n(x_w).
+\]
+The word $n::w$ means the word $w$ with $n$ attached at the front. Read an address from the right. Thus $x_{[0,1]}=\log(\log(r+3)+1)$. A word is finite, although its length has no upper bound.}
+
+\step{The first genuine difficulty.}{Could the number $r$ itself be made from rationals using the allowed operations? Numerical precision tells us little about this. The central claim of this note would fail even for one entry if it could. On page 8 we prove that it cannot.}
+
+\smallfoot{The existence and uniqueness assertion in \lean{Questions.Start} and its proof in \lean{Proof.lean} do not use Schanuel's theorem. For the word convention see \lean{Questions.values}.}
+
+\pg{01}{THE EXAMPLE}{Which constants may we use?}
+
+Work inside the complex numbers. Let $F$ be the smallest field containing $\Q$ with three closure rules.
+\begin{enumerate}
+\item Include the roots of every nonzero polynomial over the field.
+\item Include the exponential of every element.
+\item Include every logarithm of every nonzero element.
+\end{enumerate}
+A logarithm of $u$ means \emph{any} complex $x$ with $\e^x=u$. Start with the algebraic numbers $\A$, apply the rules finitely many times in any order, and take the union. This works since each individual operation uses only finitely many earlier values.
+
+The field includes $\e$, $\sqrt[3]{7}$ and $\pi$, since $\ii\pi$ is a logarithm of $-1$. It includes all possible differences of two logarithms of the same number. In particular changing a branch adds an element of $F$. It also contains constants such as
+\[
+                 \exp\big(\pi\,\log(1+\e^{\sqrt{2}})\big).
+\]
+We call these constants \emph{elementary} in this note. This is a definition of the class being used. It allows solutions of arbitrary algebraic equations.
+
+\step{Two scales of dependence.}{If $v$ is a list of complex numbers, $\acl(F(v))$ denotes the complex numbers algebraic over the field generated by $F$ and $v$. The transcendence degree $\td_F(v)$ counts the largest number of entries of $v$ that are algebraically independent over $F$. It is unchanged by taking algebraic closure.}
+
+\smallfoot{The Lean name for $F$ is \lean{MathLab.ExpCycle.Liouvillian}. One can specify it as an intersection. See \lean{Questions.F}. Definitions of elementary constants elsewhere may differ.}
+
+\pg{02}{COUNTING DIMENSIONS}{The input from Schanuel's work}
+
+For a finite list $z=(z_1,\ldots,z_n)$ write $\e^z$ for the list of exponentials. Let $\rank_{\Q}(z)$ be the dimension of the rational linear span of the entries. The classical formulation of Schanuel's conjecture says
+\[
+                  \td_\Q(z,\e^z)\ \ge\ \rank_{\Q}(z).       \tag{S}
+\]
+The right side only asks about rational sums. The left side allows arbitrary polynomial equations among both lists at once.
+
+\step{One example.}{For $z=(1,\ii\pi)$ the entries are rationally independent. The four numbers $1,\ii\pi,\e,-1$ must therefore contribute at least two algebraically independent quantities. This gives algebraic independence of $\e$ and $\pi$.}
+
+\step{The differential formulation.}{Given any additive map $f\colon\C\to\C$, there exists a field derivation $D$ such that
+\[
+             D x-\frac{D(\e^x)}{\e^x}=f(x) \quad (x\in\C).  \tag{D}
+\]
+A field derivation obeys the sum and product rules. Its behavior on exponentials is extra information. We will use the freedom to choose that behavior.}
+
+\step{Two ways through the proof.}{Pages 6--13 use (S) to explain why an entire class of logarithms can be tested using products. Pages 14--19 use (D) to do more and follow the structure of the accompanying Lean proofs. Both inputs occur as conclusions in the OpenAI development.}
+
+\smallfoot{See the \oa{preprints/Schanuels-conjecture-December-11-2026/paper.pdf}{Schanuel paper}, the \oa{lean/OAI/NumberTheory/Transcendence/Schanuel.lean}{classical endpoint} and the \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{derivation endpoint}. The local verification scope is given at the end.}
+
+\pg{02}{COUNTING DIMENSIONS}{A finite record of the coefficients}
+
+A problem about $F$ might involve only five coefficients. We can record how to build those five in finitely many steps. In this record, allow all the algebraic numbers at the start and take algebraic closure after every step.
+
+There is a list $t_1,\ldots,t_m$ for which
+\[
+       K_0=\A,\qquad K_j=\acl\big(K_{j-1}(t_j,\e^{t_j})\big).
+\]
+At step $j$ at least one of $t_j$ and $\e^{t_j}$ belongs to $K_{j-1}$. To take an exponential, start with the input in $K_{j-1}$. To take a logarithm, start with the output there. The final field contains all five coefficients and lies inside $F$.
+
+\step{Discard redundant steps.}{Suppose $t_j$ is in the rational span of the preceding $t_i$. Clearing denominators expresses $(\e^{t_j})^N$ as a product of integer powers of their exponentials, for some positive integer $N$. Both quantities are then in $K_{j-1}$. Remove this step. After doing so throughout, the remaining inputs are rationally independent.}
+
+\step{What did the list cost?}{Each remaining step adds at most one transcendental quantity. Statement (S) requires at least $m$ in total, so it adds exactly one at every step. Thus
+\[
+                 \td_\Q K_j=j\qquad (0\le j\le m).
+\]
+All ranks and transcendence degrees in this argument concern finite lists.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,line width=.6pt]
+\foreach \x/\k in {0/0,3/1,6/2,9/3}{
+ \node[fill=pale,rounded corners=3pt,inner sep=6pt] at (\x,0) {$K_{\k}$};
+ \node[font=\small,text=accent] at (\x,-.85) {degree $\k$};}
+\foreach \x/\k in {0/1,3/2,6/3}{
+ \draw[accent,->] (\x+.55,0)--(\x+2.42,0);
+ \node[anchor=south,font=\small] at (\x+1.5,.04) {$t_{\k},\e^{t_{\k}}$};}
+\end{tikzpicture}
+\end{center}
+{\small Here degree means transcendence degree over $\Q$. Only one of the two entries on each arrow can be new.}}
+
+\smallfoot{This tower argument is an ordinary proof. Compare Timothy Chow's treatment of towers in \src{https://arxiv.org/abs/math/9805045}{What is a closed-form number?}, Section 3.}
+
+\pg{02}{COUNTING DIMENSIONS}{Make the inequality relative}
+
+For a finite list $z$ let $\rho_F(z)$ be its rational rank modulo $F$. In other words, take the dimension of the span of its images in the rational vector space $\C/F$. We claim that
+\[
+                      \td_F(z,\e^z)\ge \rho_F(z).           \tag{1}
+\]
+
+Choose a maximal list $b$ of algebraically independent entries of $(z,\e^z)$ over $F$. Each remaining entry satisfies a nonzero polynomial equation over $F(b)$. Collect the finitely many coefficients from $F$ used to write these equations, including the denominators of any rational functions.
+
+By page 6 there is a record $t$ ending at $K_m$ that includes them. Therefore all entries are algebraic over $K_m(b)$, and $b$ remains independent over $K_m\subseteq F$. Now
+\[
+\begin{aligned}
+m+\abs{b}
+ &=\td_\Q(t,\e^t,z,\e^z) \\
+ &\ge \rank_{\Q}(t,z)\\
+ &\ge m+\rho_F(z).
+\end{aligned}
+\]
+The last step holds since any rational combination of the $t_i$ belongs to $F$. Cancel $m$ and use $\abs b=\td_F(z,\e^z)$.
+
+\step{A useful lesson.}{Trying to count all the transcendence already inside $F$ would lead to an infinite quantity on each side. Recording just the coefficients used by the proposed equations makes the subtraction legitimate.}
+
+\smallfoot{Only a finite witness to a dependence is ever needed. We will use the same observation to handle larger fields and eventually towers of arbitrary height.}
+
+\pg{02}{COUNTING DIMENSIONS}{Why the starting value is outside the field}
+
+Suppose both $u$ and $\e^u$ are transcendental over $\Q$ but algebraic over one another. We show $u\notin F$. First, if $u\in F$ then both belong to $F$. Take the finite record from page 6 including both. Choose the first $j$ for which $K_j$ contains one of the two, hence both. Then $j\ge1$.
+
+Apply (S) to $t_1,\ldots,t_j,u$. The corresponding inputs and exponentials all lie in $K_j$, whose transcendence degree is $j$. Rational independence of the $t_i$ forces
+\[
+            u=c+q t_j,\qquad
+            c\in\vspan{t_1,\ldots,t_{j-1}}{\Q},\quad q\in\Q .
+\]
+Both $c$ and $\e^c$ belong to $K_{j-1}$, the latter by clearing denominators.
+
+If $t_j\in K_{j-1}$ then $u\in K_{j-1}$. If $\e^{t_j}\in K_{j-1}$ then $\e^u\in K_{j-1}$. Either possibility contradicts the choice of $j$.
+
+\step{Apply this to $r$.}{The equation $\e^r=r+2$ makes $r$ and $\e^r$ algebraic over one another. Since $r\ne0$, (S) forces the pair to have transcendence degree at least one. Thus both are transcendental, and the argument proves $r\notin F$.}
+
+\step{Another example.}{Let $\Omega>0$ solve $\Omega \e^\Omega=1$. The same reasoning gives $\Omega\notin F$. Below we will also prove that $\e^{\Omega^2}$ and $\e^{\Omega^3}$ are independent even over a field already containing $\Omega$ and $r$.}
+
+\smallfoot{The Lean route to exclusion uses the cycle argument of the companion note \emph{Exponential cycles}. See \lean{CyclePolynomial}, \lean{FieldRealTree} and \lean{FieldOmega}.}
+
+\pg{02}{COUNTING DIMENSIONS}{When all the outputs cost nothing extra}
+
+Call a finite set $s$ \emph{closed} here if every $\e^x$ for $x\in s$ is algebraic over $F(s)$. This adjective will refer only to that property. No topology is involved. The singleton $\{r\}$ is closed, as is any finite collection of nodes of our tree that includes the root and all ancestors of its members.
+
+For such a set all the following comparisons are equalities,
+\[
+       \rho_F(s)
+       \ \le\ \td_F(s,\e^s)
+       \ =\ \td_F(s)
+       \ \le\ \rho_F(s).
+\]
+The lower bound is page 7. The middle equality is the definition. For the upper bound, choose a rational basis of the entries modulo $F$. Every other entry is a rational linear combination of those, plus a constant in $F$.
+
+\step{The consequence.}{Any sublist of $s$ that is linearly independent over $\Q$ modulo $F$ is algebraically independent over $F$. Indeed extend it to a basis of the entries modulo $F$. That basis generates $F(s)$, and its size is the transcendence degree, so it is algebraically independent.}
+
+\step{A small example.}{With $a=\log(r+1)$, the set $\{r,a\}$ is closed. To rule out a dependence it suffices to rule out $m r+n a\in F$ with integers $m,n$ not both zero. Exponentiating gives
+\[
+                         (r+2)^m(r+1)^n\in F .
+\]
+An identity at the transcendental number $r$ must hold as a rational function. At $-2$ the order of the left side is $m$, and at $-1$ it is $n$. A nonzero constant has order zero at both.}
+
+\smallfoot{A positive order means a zero, a negative order means a pole. One may instead clear denominators and compare exponents in the factorization of two polynomials.}
+
+\pg{02}{COUNTING DIMENSIONS}{A bigger field with finite witnesses}
+
+We need a field large enough to hold \emph{all} closed sets simultaneously. Put
+\[
+          A=\bigcup_{\text{finite closed }s}\acl(F(s)),\qquad
+          W=\{x\in\C\mid \e^x\in A\}.
+\]
+There are three facts about these definitions that require no transcendence conjecture.
+
+\step{Finite witnesses can be combined.}{The union of two finite closed sets is closed. Every output remains algebraic over the larger field. Consequently any finite list of members of $A$ is algebraic over a single field $F(s)$ of this form.}
+
+\step{$A$ is an algebraically closed field.}{Arithmetic on finitely many members takes place inside a common $\acl(F(s))$. If a polynomial over $A$ is given, put its coefficients inside such a field too. The roots are already there.}
+
+\step{$A$ contains every logarithm of its nonzero elements.}{Suppose $\e^x\in A$. Pick $s$ witnessing this fact. The enlarged set $s\cup\{x\}$ is closed, since the one new output is already algebraic over $F(s)$. So $x\in A$.}
+
+In particular $F\subseteq W\subseteq A$. Moreover $W$ is a rational vector space. For a rational combination of members of $W$, a positive power of its exponential is an integer product of outputs in $A$. Finally,
+\[
+                               A=\acl(F(W))
+\]
+because the entries of every closed set belong to $W$. The two inclusions between $F$, $W$ and $A$ will both turn out to be strict.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[rounded corners=5pt,fill=pale,draw=accent] (0,0) rectangle (11,1.9);
+\draw[rounded corners=4pt,fill=white,draw=accent] (.25,.25) rectangle (7.4,1.65);
+\draw[rounded corners=3pt,fill=ink,draw=ink] (.5,.5) rectangle (3.9,1.4);
+\node[text=white] at (2.2,.95) {$F\quad 1,\pi,\e$};
+\node at (5.65,.95) {$W\quad r$};
+\node at (9.2,.95) {$A\quad r^2$};
+\end{tikzpicture}
+\end{center}
+
+\smallfoot{See \lean{FieldGround}, \lean{FieldEnvelope} and \lean{FieldLogs}. The definition of $A$ allows a different finite witness for every element.}
+
+\pg{02}{COUNTING DIMENSIONS}{A product test for logarithms}
+
+Choose any nonzero $u_i\in A$ and any logarithm $z_i$ of each $u_i$. Then
+\[
+\begin{gathered}
+ z_i\ \text{are algebraically independent over }F\\
+ \Updownarrow\\
+ \prod_i u_i^{m_i}\in F\quad\Longrightarrow\quad
+                      m_i=0\text{ for every }i .
+\end{gathered}                                                    \tag{2}
+\]
+The $m_i$ are integers of finite support. Negative exponents are allowed.
+
+\step{Proof.}{Every finite selection of the $u_i$ has a common witness $s$. Append the corresponding $z_i$ to $s$. The enlarged set is closed, by the same reasoning as on page 10. Thus independence is equivalent to rational independence of these $z_i$ modulo $F$. This also detects repeated entries.}
+
+Failure of rational independence is equivalent, after clearing denominators, to a nontrivial integer sum $\sum_i m_i z_i$ lying in $F$. A complex number belongs to $F$ exactly when its exponential belongs to $F$. Hence the last condition becomes the stated product test.
+
+\step{Why branches do not matter.}{Any other choice differs by a logarithm of 1, which belongs to $F$. The product test uses only the $u_i$.}
+
+\step{A basis interpretation.}{Choose representatives in $W$ of a rational basis of $W/F$. By (2) they are algebraically independent over $F$. Every other member of $W$ is rational affine in them. Since $A=\acl(F(W))$, these representatives form a transcendence basis of $A$ over $F$.}
+
+\smallfoot{The Lean statement \lean{Proof.log\_test} writes the product as the exponential of an integer sum. The two forms agree exactly, including for negative integers.}
+
+\pg{02}{COUNTING DIMENSIONS}{The test in the other direction}
+
+Now choose $x_i\in A$. The test for their exponentials uses a different field,
+\[
+\begin{gathered}
+ \e^{x_i}\ \text{are algebraically independent over } A\\
+ \Updownarrow\\
+ \sum_i m_i x_i\in W\quad\Longrightarrow\quad
+                         m_i=0\text{ for every }i .
+\end{gathered}                                                    \tag{3}
+\]
+The integers again have finite support. If an integer sum belongs to $W$, its exponential belongs to $A$. Clearing negative powers in that product gives a polynomial relation whenever some $m_i$ is nonzero.
+
+For the other direction, take a finite selection $x$ of size $n$ independent modulo $W$. Suppose a nonzero polynomial over $A$ vanishes on $\e^x$. Choose one closed set $s$ witnessing the membership in $A$ of the $x_i$ and of every coefficient. Since $s\subseteq W$, formula (1) gives
+\[
+   \td_F(s,\e^s,x,\e^x)\ \ge\ \rho_F(s)+n .
+\]
+But $\e^s$, the $x_i$ and the coefficients cost nothing over $F(s)$ in transcendence degree. And $\td_F(s)=\rho_F(s)$. Hence the $n$ outputs $\e^x$ must add $n$ independent quantities even over $\acl(F(s))$. That rules out the proposed relation.
+
+\step{The two tests together.}{For inputs in $W$ look for a rational sum in $F$. For exponentials of inputs in $A$ look for a rational sum of the inputs in $W$. The same dimension argument proves both statements.}
+
+\smallfoot{The quantifier over polynomials comes before the choice of finite witness. No one finite set has to account for every possible coefficient.}
+
+\pg{02}{COUNTING DIMENSIONS}{Two questions recover the small field}
+
+A first consequence of (2) deserves a separate argument. Suppose $z_i\in W$ are algebraically independent over $F$. For any $y\in W$ algebraic over $F(z)$ there must be a formula
+\[
+                      y=c+\sum_i q_i z_i,\qquad c\in F,\ q_i\in\Q .
+\]
+Otherwise adjoining $y$ would preserve rational independence modulo $F$, hence algebraic independence by (2). Only finitely many $q_i$ are nonzero.
+
+In particular for a polynomial $P$ with coefficients in $F$,
+\[
+ \e^{P(z)}\in A
+      \quad\Longleftrightarrow\quad
+ P(X)=c+\sum_i q_i X_i\quad(c\in F,\ q_i\in\Q).                 \tag{4}
+\]
+For the forward implication pass from equality of values to equality of polynomials using independence. The reverse implication uses the rational vector space $W$.
+
+\step{Recovery.}{For every complex number $x$,
+\[
+                x\in F\quad\Longleftrightarrow\quad
+                  \e^x\in A\quad\text{and}\quad\e^{x^2}\in A .
+\]
+Indeed, if $\e^x\in A$ yet $x\notin F$, then $x\in W$ is transcendental over $F$. Apply (4) to $P=X^2$. The converse follows from closure of $F$.}
+
+\step{Both gaps are real.}{We have $r\in W\setminus F$ and $r^2\in A\setminus W$. Also $\e^{r^2}\notin A$. Thus closure under logarithms on page 10 is genuinely directional. The two questions are mathematical tests, with no assertion of an algorithm for deciding membership in $A$.}
+
+\smallfoot{See \lean{FieldShadow}, \lean{FieldMany} and \lean{FieldPowers}. The same argument applies with $\ii x$ in place of $x^2$, since $\ii$ is in $F$ and is not rational.}
+
+\pg{03}{FOLLOW THE LEAN PROOF}{A derivative without a moving point}
+
+Think about assigning a complex number $Dx$ to every complex $x$. Interpreting this as a velocity is useful if we remember the precise rules,
+\[
+              D(x+y)=Dx+Dy,\qquad D(xy)=x\,Dy+y\,Dx .
+\]
+This is a field derivation. It kills rational numbers. The quotient rule follows by differentiating $x x^{-1}=1$. We demand no continuity and no limiting procedure.
+
+\step{An algebraic constraint.}{Suppose $D$ kills every member of a field $K$. If $u$ is algebraic over $K$, let $P$ be its minimal polynomial. Differentiating $P(u)=0$ yields $P'(u)Du=0$. Characteristic zero gives $P'(u)\ne0$, so $Du=0$.}
+
+\step{The extra freedom.}{Write
+\[
+                        \delta_D(x)=Dx-\frac{D(\e^x)}{\e^x}.
+\]
+The rule $\e^{x+y}=\e^x\e^y$ implies $\delta_D(x+y)=\delta_D(x)+\delta_D(y)$. Thus this discrepancy is automatically additive, hence rational linear. Statement (D) says we can prescribe \emph{every} such additive map.}
+
+\step{An example.}{Prescribe $\delta_D(1)=1$ by extending from the rational line through $1$. As $D1=0$ we must have $D\e=-\e$. This is possible because the product rule does not require the usual chain rule for an exponential. In particular it rules out $\e$ being algebraic.}
+
+\smallfoot{A nonzero additive map on a rational subspace extends to the whole space by completing a basis. This is a use of choice. The correspondence (D) is the deep input.}
+
+\pg{03}{FOLLOW THE LEAN PROOF}{Keeping the constants still}
+
+Suppose the prescribed additive discrepancy $f$ vanishes on $F$. Take \emph{any} derivation $D$ realizing it. We claim $D$ kills every element of $F$.
+
+Let $B$ be the elements of $F$ killed by $D$. This is a field containing the rationals. The algebraic constraint on page 14 shows that any complex number algebraic over $B$ is in $B$, since it is in $F$ first.
+
+For every $x\in F$,
+\[
+                       D(\e^x)=\e^x Dx .
+\]
+Consequently $B$ is closed under exponentiation. If $\e^x\in B$, then $x\in F$ by the defining property of $F$. The displayed formula now gives $Dx=0$, since $\e^x\ne0$. Thus $B$ is closed under every logarithm as well.
+
+By minimality of $F$ this proves $B=F$.
+
+\step{What we have gained.}{Let $\mathcal D_F$ be the complex vector space of field derivations killing $F$. Given any rational linear map $f$ vanishing on $F$, we can find $D\in\mathcal D_F$ with $\delta_D=f$. There is no need to specify two unrelated sets of conditions on $D$. Its required behavior on the constants follows from the one choice of $f$.}
+
+\step{A point to keep in mind.}{So far we control only $\delta_D(x)$. For a polynomial in the $x$ we would like to control $Dx$ itself. This is where the finite witness for $A$ becomes useful.}
+
+\smallfoot{See \lean{frozen} and \lean{relative} in \lean{FieldGround} in the namespace \lean{MathLab.ClosedTuples}. File names identify modules throughout the note.}
+
+\pg{03}{FOLLOW THE LEAN PROOF}{Two measurements have the same kernel}
+
+Fix a closed finite set $s$. Make two measurements of each $D\in\mathcal D_F$,
+\[
+          V(D)=(Dx)_{x\in s},\qquad
+          B(D)=(\delta_D(x))_{x\in s}.
+\]
+Both are complex linear maps with values in the finite-dimensional space $\C^s$.
+
+\step{First inclusion.}{If $V(D)=0$, then $D$ kills $F(s)$, hence also every output $\e^x$ by closedness. Thus $\ker V\subseteq\ker B$. In particular $B$ factors as a linear map on the image of $V$.}
+
+\step{Second inclusion.}{Each $D$ is itself an additive map vanishing on $F$. Request $D$ as the discrepancy of another derivation $D'$ using page 15. Then $B(D')=V(D)$. This proves $\im V\subseteq\im B$.}
+
+The first inclusion gives $\dim\im B\le\dim\im V$. The second gives the reverse inequality. The factor map from $\im V$ onto $\im B$ is an isomorphism. Consequently
+\[
+                  \im B=\im V,\qquad \ker B=\ker V.          \tag{5}
+\]
+
+\step{Read both conclusions.}{Every additive pattern vanishing on $F$ can be matched on $s$ by the actual values of a derivation in $\mathcal D_F$. And any such derivation with zero discrepancy on $s$ kills $s$ pointwise. One statement lets us move entries. The other lets us hold them fixed.}
+
+\smallfoot{See \lean{Closed.equal} in \lean{FieldTraces}. Its two uses are \lean{Closed.match\_values} and \lean{Closed.lock}. The linear algebra on the finite image is in \lean{FieldLinear}.}
+
+\pg{03}{FOLLOW THE LEAN PROOF}{Motion rules out polynomial equations}
+
+Suppose $z_1,\ldots,z_n$ are in $W$ and rationally independent modulo $F$. Take a finite closed set containing them as on page 11. For any specified slot $j$, the additive prescription
+\[
+                  f(F)=0,\qquad f(z_i)=[i=j]
+\]
+is consistent, where the brackets mean 1 for equality and 0 otherwise. Extend by rational linearity and a basis. Page 16 supplies a field derivation killing $F$ with exactly these \emph{values} on the list.
+
+If a nonzero polynomial $P$ over $F$ vanishes at $z$, choose one of least total degree. Differentiating the relation with the derivation for slot $j$ gives
+\[
+                       (\partial_j P)(z)=0 .
+\]
+Indeed the product rule differentiates each copy of $z_j$ once while the coefficients and all other entries stay fixed.
+
+By minimality, each formal derivative must be the zero polynomial. In characteristic zero this forces $P$ to be constant. A nonzero constant cannot vanish.
+
+\step{Recover the forward test.}{This proves the main direction of (2) directly from (D). The converse is immediate from a rational affine relation, since it is already a polynomial relation. Infinite families reduce to finite selections.}
+
+\step{A useful enrichment.}{With more than one variable, it is often easier to prescribe derivatives of some linear forms in the variables. Arbitrary values can be prescribed on an independent finite list, by adding multiples of the slot derivations.}
+
+\smallfoot{See \lean{FieldPartial}, \lean{FieldForward} and \lean{FieldDuality}. Lean uses the usual formal polynomial derivatives in this step.}
+
+\pg{03}{FOLLOW THE LEAN PROOF}{Holding the whole larger field fixed}
+
+Let $f$ be rational linear, vanishing on $W$. Apply (D) with discrepancy $-f$. The resulting $D$ kills $F$ as before. On \emph{every} closed set $s$ the discrepancy is zero, since $s\subseteq W$. Formula (5) shows that $D$ kills $s$, and therefore kills $\acl(F(s))$. Taking the union, we get
+\[
+       D|_A=0,\qquad D(\e^x)=f(x)\,\e^x \quad (x\in A).         \tag{6}
+\]
+The sign comes from $Dx=0$ on $A$.
+
+Suppose $x_1,\ldots,x_n\in A$ are rationally independent modulo $W$. Prescribe $f$ vanishing on $W$ with $f(x_i)=[i=j]/\e^{x_j}$. Formula (6) makes the actual derivatives of the $\e^{x_i}$ equal to $[i=j]$. The argument of page 17 works over $A$ and proves (3).
+
+\step{A stronger linear statement.}{Suppose only that the $x_i$ have pairwise distinct classes modulo $W$. Then the $\e^{x_i}$ are linearly independent over $A$. Take a nonzero linear relation with the fewest nonzero terms. It must have at least two terms. Pick a pair $i,j$ and choose $f$ with $f(x_i)\ne f(x_j)$ using $x_i-x_j\notin W$. Apply $D$ from (6) to the relation, then subtract $f(x_j)$ times the original relation. Term $j$ disappears and term $i$ survives. This contradicts minimality.}
+
+\smallfoot{Care with the scalar in the last argument is essential. The remaining coefficients must stay in $A$. Choose $f$ rational-valued by taking a rational coordinate on $\C/W$. See \lean{FieldCharacters}.}
+
+\pg{03}{FOLLOW THE LEAN PROOF}{All identities among the logarithms}
+
+Take any family $z_i\in W$. A rational affine relation means a polynomial
+\[
+                      \sum_i q_i X_i+c
+      \qquad(q_i\in\Q,\ c\in F)
+\]
+which vanishes at $z$. We claim that every polynomial relation over $F$ belongs to the ideal generated by such relations. Equivalently it is a finite sum of these relations multiplied by polynomials over $F$.
+
+\step{Choose the independent entries.}{For a finite list choose a sublist $z_j$, $j\in J$, whose images are a rational basis of the span modulo $F$. The product test makes this sublist algebraically independent. Each omitted entry has an expression
+\[
+                     z_i=c_i+\sum_{j\in J} q_{ij}z_j .
+\]
+Write $L_i$ for the corresponding affine polynomial.}
+
+\step{Substitute.}{In a proposed polynomial relation $P$, replace each omitted $X_i$ by $L_i$. The new polynomial has just the independent variables and still vanishes at their values. Hence it is the zero polynomial. The difference caused by each replacement is divisible by $X_i-L_i$, by the identity for the difference of two powers. Adding the differences proves the claim.}
+
+Every relation on an infinite list uses a finite sublist, so the same conclusion holds. Conversely every element of the stated ideal vanishes by evaluation.
+
+\step{Example.}{Write $u=\log(r+1)$ and $v=\log((r+1)^3)$ with real logarithms. Then $v=3u$. With variables for $r,u,v$, all polynomial relations over $F$ are multiples of $X_v-3X_u$ by the independence on page 9.}
+
+\smallfoot{See \lean{affine\_ideal} in \lean{FieldAffine} and the specification \lean{Questions.AllLogRelations}.}
+
+\pg{03}{FOLLOW THE LEAN PROOF}{All identities among the exponentials}
+
+Let $x_i\in A$ and evaluate polynomials over $A$ at $Y_i=\e^{x_i}$. For a monomial $Y^m$ put
+\[
+             s_m=\sum_i m_i x_i,\qquad
+             Y^m(\e^x)=\e^{s_m}.
+\]
+Group the finitely many monomials of a proposed relation by the class of $s_m$ modulo $W$.
+
+In each group choose a representative $n$. Every other member has the same value as $a_mY^n$ at the point in question, where
+\[
+                      a_m=\exp(s_m-s_n)\in A .
+\]
+Thus we can subtract multiples of the vanishing binomials $Y^m-a_mY^n$ and keep just one term for each group. The resulting relation is a linear relation over $A$ between exponentials of representatives of distinct classes. By page 18 all its coefficients vanish.
+
+\step{The conclusion is strong.}{Every polynomial relation is a \emph{linear combination over $A$} of vanishing binomials of the displayed kind. The argument already absorbs any monomial factors in the choice of pairs.}
+
+\step{Example.}{Use $x_1=r^2$ and $x_2=2r^2+r$. The linear part $r$ belongs to $W$. Therefore $Y_2=(r+2)Y_1^2$. By (3) and (4), $Y_1$ is transcendental over $A$. Substituting for $Y_2$ shows that this single binomial generates the whole ideal of relations in these two variables.}
+
+\smallfoot{See \lean{FieldCharacters}, \lean{FieldBinomials} and the specification \lean{Questions.AllExpRelations}. Compare the additive substitution on page 19.}
+
+\pg{04}{THE TREE}{When checking pairs is enough}
+
+Many product tests require checking products of arbitrarily many terms. Here is a large family for which pairs suffice. Define
+\[
+                         E=\spn_F W\ \subseteq A .
+\]
+It contains $F$, since $1$ belongs to $W$. Every finite collection of members of $E$ can be written using common algebraically independent $w_1,\ldots,w_d$ in $W$ as
+\[
+                     u_i=c_i+\sum_{j=1}^d b_{ij}w_j
+                   \qquad(c_i,b_{ij}\in F).
+\]
+Indeed collect the finitely many members of $W$ used, then choose a rational basis of their images modulo $F$. Apply page 11.
+
+\step{Pair test.}{Take nonzero $u_i\in E$. Arbitrary logarithms of them are algebraically independent over $F$ precisely when
+\[
+          u_i\notin F\text{ for all }i,\qquad
+          u_i/u_j\notin F\text{ for }i\ne j .                 \tag{7}
+\]
+A constant argument or a constant ratio gives a failure in (2). For sufficiency, write the $u_i$ as affine polynomials in the common independent $w_j$. The conditions say these are nonconstant, with no two constant multiples of one another. Each is irreducible in the polynomial ring over $F$, by its degree. A product of integer powers in $F$ would give an identity of rational functions. Unique factorization forces every exponent to be zero.}
+
+\step{Why the hypothesis matters.}{With three arguments $r$, $r+1$ and $r(r+1)$ there is no constant argument or constant ratio, yet the logarithms satisfy a relation modulo $F$. The last argument cannot belong to $E$ by the affine description above, including $r$ among the variables.}
+
+\smallfoot{See \lean{FieldSpan}, \lean{FieldBasis} and \lean{FieldLines}. The formal proof of (7) uses the different argument on the next page.}
+
+\pg{04}{THE TREE}{Repeated differentiation separates factors}
+
+Assume (7) and suppose $\prod_i u_i^{m_i}\in F$ in a finite selection. Choose an index $j$. By differentiating one of the common independent coordinates on page 21 we obtain $D$ killing $F$ with all $D u_i\in F$ and $D u_j\ne0$. Indeed choose a coordinate with nonzero coefficient in $u_j$ and use page 17.
+
+Let $y_i=D u_i/u_i$. The product rule, divided by the product itself, gives
+\[
+                    \sum_i m_i y_i=0.
+\]
+Because $D u_i$ is in $F$ we have $D y_i=-y_i^2$. Differentiate the sum, divide by the nonzero integer factor, and repeat to obtain
+\[
+                    \sum_i m_i y_i^k=0\qquad (k\ge1).
+\]
+The number $y_j$ is nonzero and differs from every $y_i$ with $i\ne j$. Otherwise $u_i/u_j=D u_i/D u_j$ would lie in $F$.
+
+Now use a polynomial that vanishes at 0 and at all the unwanted values,
+\[
+                     P(T)=T\prod_{i\ne j}(T-y_i).
+\]
+Expand it into powers. The moment identities give $\sum_i m_iP(y_i)=0$. Only $m_j P(y_j)$ can remain, and $P(y_j)\ne0$, so $m_j=0$. Do this for each $j$.
+
+\step{What makes the trick work?}{We form $P$ only \emph{after} differentiating. Its coefficients need not be killed by $D$. This argument works whenever such a derivation is available for each $j$, even without an explicit description by affine forms.}
+
+\smallfoot{See \lean{FieldMoments} and \lean{FieldProjective}. These are the same finite power sums that appear in interpolation and in the recovery of finitely many frequencies.}
+
+\pg{04}{THE TREE}{The first generation, all at once}
+
+Our root $r$ belongs to $W\setminus F$. For any distinct $a_i\in F$, consider
+\[
+                              \log(r+a_i).
+\]
+The arguments belong to $E$ and are outside $F$. No argument vanishes. An equality $r+a_i=c(r+a_j)$ with $c\in F$ would give $(1-c)r=ca_j-a_i$, forcing $c=1$ and $a_i=a_j$.
+
+By (7) all these logarithms are algebraically independent over $F$. Allowing the shift 2 \emph{once} includes the root itself by choosing its original logarithm. This explains the missing shift 2 in our list of branches.
+
+\step{Several parents.}{Suppose a family of parents $w_p\in W$ is algebraically independent over $F$. For distinct pairs $(p,a)$ with $a\in F$, all the numbers
+\[
+                               \log(w_p+a)
+\]
+are algebraically independent over $F$. For the same parent use the previous argument. Different parents cannot give a constant ratio, since the resulting equation would be a nonzero affine relation between them. The arguments belong to $E$ and are outside $F$. Apply (7).}
+
+\step{An important check.}{This conclusion concerns the listed logarithms. We will also want to include their parents. One cannot generally append variables to an independent list for free. At the next step every parent will reappear as one of the listed logarithms.}
+
+\smallfoot{See \lean{FieldShifts}, \lean{FieldForms} and \lean{FieldGrow}. The general rule permits all complex branches, chosen once at each address.}
+
+\pg{04}{THE TREE}{How to include every earlier generation}
+
+Label a node by its word $w$. For a nonempty word $n::v$ let its parent be $v$ and its shift be $2n+1$. Make the root its own parent with shift 2. Write $p$ and $a$ for these two functions. Then
+\[
+                   \e^{x_w}=x_{p(w)}+a(w)
+                   \quad\text{for every }w.
+\]
+The map $w\mapsto(p(w),a(w))$ is injective, including the root. All the $x_w$ belong to $W$. The root does, and once a parent belongs to $W\subseteq A$, the output equation puts the child in $W$.
+
+\step{Induct on a depth bound.}{At depth zero we have just $r$. It is transcendental over $F$ by page 8 and algebraic closedness of $F$. Assume all entries through depth $k$ are independent.}
+
+Every word of length at most $k+1$ is the logarithm of its parent's value plus its shift, with the sum taken \emph{inside} the logarithm. The parent has depth at most $k$. The several-parent rule on page 23 applies to \emph{all} these words together. It gives the claim through depth $k+1$.
+
+Any finite selection has some depth bound. Thus
+\[
+                (x_w)_{w\text{ a finite word}}
+                \text{ is algebraically independent over }F .
+\]
+
+\step{Why the loop is useful.}{It allows the same formula to handle even the oldest entry. The distinction between the root's shift and all genuine branches guarantees that this device introduces no duplicate argument.}
+
+\smallfoot{See \lean{FieldTree}, \lean{FieldRealTree} and \lean{Proof.tree}. The argument counts addresses before knowing that different addresses have different values.}
+
+\pg{04}{THE TREE}{From one root to an entire forest}
+
+Consider possibly many complex roots $t_j$ satisfying $\e^{t_j}=t_j+a_j$ with $a_j\in F$. Assume each $t_j$ is outside $F$ and their exponentials are distinct. All roots belong to $W$ by the singleton witness. We show that they are already algebraically independent.
+
+First note a general consequence of (7). If $x,y\notin F$, with $\e^x,\e^y\in E$, and $x-cy\in F$ for some $c\in F$, then $x-y\in F$. Indeed, otherwise $\e^x/\e^y$ lies outside $F$ and (7) would make $x,y$ independent. Since $y\notin F$, subtraction now gives $c=1$.
+
+Apply this to $x=t_i$, $y=t_j$. Both exponentials are in $E$. A ratio $\e^{t_i}/\e^{t_j}=c\in F$ would imply
+\[
+                      t_i-c t_j=c a_j-a_i\in F,
+\]
+hence $c=1$, contrary to distinct outputs. Condition (7) now proves independence of the roots.
+
+\step{Grow the forest.}{Give every node a nonnegative integer level, with the roots at zero. Each root points to itself. Each other node points to a parent of strictly lower level. Require $\e^{x_i}=x_{p(i)}+a_i$, $a_i\in F$, with all pairs $(p(i),a_i)$ different. The proof of page 24 applies verbatim using the entire independent set of roots for its base.}
+
+\step{Why distinct outputs?}{The two roots $t$ and $t+2\pi\ii$ have the same exponential. Adjusting the shift keeps the equations valid, but the two numbers differ by an element of $F$.}
+
+\smallfoot{See \lean{FieldTranslate}, \lean{FieldRoots} and \lean{FieldForest}. No assumption is made that every root of every such equation is outside $F$.}
+
+\pg{05}{HIGHER EXPONENTIALS}{Raise every nonlinear monomial at once}
+
+Suppose $(w_i)$ is any algebraically independent family over $F$ contained in $W$. Write $w^m=\prod_i w_i^{m_i}$, where $m_i$ are nonnegative integers of finite support. Its degree is $\sum_i m_i$.
+
+\step{First level.}{All the numbers
+\[
+                        \exp(w^m),\qquad \deg m\ge2 ,
+\]
+are algebraically independent over $A$. Indeed a rational linear combination of distinct such monomials cannot lie in $W$ unless it is zero term by term. By (4), its polynomial would have to be a constant plus a rational linear form. Compare coefficients of degree at least 2. Now use (3).}
+
+\step{Why this includes mixed products.}{For two variables $a,b$ the arguments $a^2,ab,b^2$ obey a polynomial relation, since $(ab)^2=a^2b^2$. No rational linear combination of the three lies in $W$ except the trivial one. This is exactly the weaker condition the exponential test needs. Thus $\e^{a^2},\e^{ab},\e^{b^2}$ are independent even over $A$.}
+
+The original $w_i$ all lie in $A$. A family independent over $A$ can be appended to one in $A$ independent over $F$. Expand any proposed polynomial in the new variables first. Its coefficients would have to vanish in $A$, which independence of the old variables rules out.
+
+\step{The degree cutoff is exact.}{Degree zero gives $\e\in F$ and degree one gives $\exp(w_i)\in A$. For the tree, each degree-one output is already a parent plus its shift.}
+
+\smallfoot{See \lean{FieldMonomials}, \lean{FieldCombined} and \lean{FieldAll}. In the special case of the single input $\Omega$ this proves the independence promised on page 8.}
+
+\pg{05}{HIGHER EXPONENTIALS}{An input space and its field}
+
+To take a second exponential we must know what the first level has added. Here is a rule that can be used repeatedly. Consider a rational vector space $M$ inside a field $K\subseteq\C$, with $\e^M\subseteq K$. Call the pair \emph{rigid} for this proof if
+\[
+       \delta_D|_M=0\quad\Longrightarrow\quad D|_K=0
+       \qquad\text{for all field derivations }D .
+\]
+This simply says that imposing the usual exponential rule on the specified inputs leaves no possible motion of the field.
+
+Three examples are $(0,\A)$, $(F,F)$ and $(W,A)$. The first holds by algebraicity. Page 15 proves the second. For the third, vanishing on $W$ gives vanishing on $F$, and (5) then forces zero velocity on every closed set and thus on all of $A$.
+
+\step{The input space is intrinsic.}{Assuming (D), every rigid pair satisfies
+\[
+                   M=\{x\in K\mid \e^x\in K\}.
+\]
+One inclusion is part of the definition. For the other, suppose $x\in K$ lies outside $M$. Choose $f$ vanishing on $M$ with $f(x)=1$. Realize it as $\delta_D$. Rigidity gives $D|_K=0$. If $\e^x\in K$ as well, both terms in the discrepancy at $x$ vanish, a contradiction.}
+
+\step{A stronger conclusion.}{For an input $x\in K\setminus M$, the exponential is transcendental over $K$, since the same argument applies if $\e^x$ is algebraic over $K$.}
+
+\smallfoot{See \lean{FieldRigid}. The word rigid here abbreviates the displayed quantified implication and does not assume anything about continuity.}
+
+\pg{05}{HIGHER EXPONENTIALS}{Use exponentials and logarithms together}
+
+Fix a rigid pair $(M,K)$. Take $x_i\in K$ and $z_j$ with $\e^{z_j}\in K$. Then the combined family
+\[
+                            (\e^{x_i})_i,\ (z_j)_j
+\]
+is algebraically independent over $K$ exactly when the $x_i$ are rationally independent modulo $M$ and the $z_j$ are rationally independent modulo $K$.
+
+Necessity follows by clearing denominators. A dependency on the first side yields a product in $K$ and one on the second side gives an affine relation over $K$.
+
+\step{Prescribe velocities.}{For any finite selection and desired complex velocities $a_i,b_j$, choose an additive map $f$ with
+\[
+     f(M)=0,\qquad
+     f(x_i)=-a_i/\e^{x_i},\qquad f(z_j)=b_j .
+\]
+First define it on $K$ using independence modulo $M$. Then extend to the $z_j$ using independence modulo $K$, and finally to all of $\C$.}
+
+By (D) choose $D$ with $\delta_D=f$. Rigidity gives $D|_K=0$. Hence
+\[
+                      D(\e^{x_i})=a_i,\qquad Dz_j=b_j .
+\]
+The minimal polynomial argument on page 17 proves the assertion. This simultaneous prescription explains why there is no further interaction condition between the two lists.
+
+\step{Example.}{Use $(0,\A)$, the exponential input $1$ and the logarithm $\ii\pi$ of $-1$. The second number is transcendental by (S) applied to $\ii\pi$. We get independence of $\e$ and $\pi$ over $\A$.}
+
+\smallfoot{See \lean{FieldMixed}, especially \lean{Rigid.mixed\_iff}. The assertion permits repeated values only if the two independence conditions still hold, which the proof shows would be impossible for duplicate entries.}
+
+\pg{05}{HIGHER EXPONENTIALS}{How to go up one level}
+
+Let $(M,K)$ be rigid. Form
+\[
+                    K^+=\acl(K(\e^K)).
+\]
+Then $(K,K^+)$ is rigid. To see it, suppose $D$ has zero discrepancy throughout $K$. In particular the discrepancy vanishes on $M$, so $D$ kills $K$. It must now kill every $\e^x$ for $x\in K$, hence also the field generated by them over $K$ and its algebraic closure.
+
+\step{A two-direction version.}{We can add logarithms in the same round. Put
+\[
+\begin{aligned}
+  N&=\spn_{\Q}\big(K\cup\{x\in\C\mid \e^x\in K\}\big),\\
+  B&=\acl\big(\Q(N,\e^N)\big).
+\end{aligned}
+\]
+This field equals the algebraic closure of the field obtained by adjoining all exponentials and all logarithms of nonzero arguments to $K$. Rational combinations in $N$ only add roots of products to the exponential outputs.}
+
+If $\delta_D$ vanishes on $N$, rigidity first kills $K$. For every $x$ with $\e^x\in K$ the zero discrepancy gives $Dx=0$. Hence $D$ kills all of $N$, then its exponentials, then $B$. Thus $(N,B)$ is rigid too.
+
+\step{Why keep the input space?}{At the next step it is exactly the space one must divide out when testing rational linear independence of new exponential inputs. Discarding it could make the same number look new twice.}
+
+\smallfoot{See \lean{FieldStages}. The simultaneous version starting from algebraic numbers is used in the companion note \emph{Reading a number in logarithms}.}
+
+\pg{05}{HIGHER EXPONENTIALS}{Now repeat the construction}
+
+Start with $K_0=A$, and put $K_{n+1}=\acl(K_n(\e^{K_n}))$. We have rigidity of $(W,K_0)$ and of $(K_n,K_{n+1})$ for each $n\ge0$.
+
+For the original tree $(x_w)$ let $U_0$ consist of all exponentials of monomials of degree at least two in the tree. Each belongs to $K_1$ and together they are independent over $K_0$ by page 26. Define
+\[
+      U_{n+1}=\{\exp(u^m)\mid u\text{ is the family }U_n,\
+                                     \deg m\ge1\}.
+\]
+Use the exponent vector as the index, counting each commutative monomial once.
+
+\step{Inductive step.}{Suppose $U_n$ lies in $K_{n+1}$ and is algebraically independent over $K_n$. Distinct nonconstant monomials in $U_n$ are rationally independent modulo $K_n$. Otherwise a nonzero polynomial with a possible constant term would vanish on $U_n$. The exponential part of page 28 applied to $(K_n,K_{n+1})$ proves that $U_{n+1}$ is algebraically independent over $K_{n+1}$. Its values lie in $K_{n+2}$.}
+
+Combining levels, all $U_n$ together are algebraically independent over $A$. A proposed relation would involve a largest level and its coefficients would be polynomials in earlier levels. Starting with that largest level and descending gives the assertion.
+
+Finally append all these numbers to the tree over $F$ by page 26. This proves the full statement of page 1.
+
+\smallfoot{See \lean{FieldStack}, \lean{FieldLift}, \lean{FieldHeights} and \lean{Proof.all\_heights}. There is a reason for permitting degree one only after the first level. Subsequent levels use a full field as the prior input space.}
+
+\pg{05}{HIGHER EXPONENTIALS}{Which products count as new?}
+
+Use $a=\log(r+1)$ and $b=\log(r+3)$. Set
+\[
+                P=\e^{r^2},\qquad Q=\e^{ab},\qquad R=\e^{b^2}.
+\]
+The following finite list is algebraically independent over $F$,
+\[
+           r,\ a,\ b,\ P,\ Q,\ R,\ \e^P,\ \e^{PQ},\
+           \exp\big(\e^P(\e^{PQ})^2\big).
+\]
+Its first three entries lie on the tree, the next three lie in $U_0$, the following two in $U_1$, and the last in $U_2$.
+
+\step{Change one exponent.}{Replacing $\e^{PQ}$ by $\e^{P+Q}$ can require care. If $\e^Q$ is also among the entries then $\e^{P+Q}=\e^P\e^Q$ gives a polynomial relation. Without $\e^Q$, the two arguments $P$ and $P+Q$ are rationally independent modulo $A$, so their exponentials are independent over $K_1$.}
+
+\step{A mixed degree.}{Adding $\e^{r^2+\sqrt{2}\,r}$ to $P$ preserves independence over $A$. A rational combination of the two arguments in $W$ would have to lose its quadratic term by (4). The remaining linear coefficient would be a rational multiple of $\sqrt{2}$, rational only when that multiple is zero.}
+
+\step{A small change reverses the answer.}{Replace $\sqrt{2}$ by $1/2$. Now
+\[
+                 \big(\e^{r^2+r/2}\big)^2=(r+2)P^2.
+\]
+Reading off the irrational part of a linear coefficient can be as important as reading the degree.}
+
+\smallfoot{These are deductions from the general criteria. The names $P,Q,R$ on this page refer to numbers. No numerical approximation enters an independence test.}
+
+\pg{06}{MORE CONSEQUENCES}{A matrix test for products of factors}
+
+Here are further ordinary deductions from the proved tests. They do not require new assertions about Schanuel's theorem.
+
+Suppose $h_1,\ldots,h_s$ are nonzero members of $E$ outside $F$ and no ratio of two different members lies in $F$. Form products
+\[
+             u_j=c_j\prod_{i=1}^{s}h_i^{m_{ij}},
+             \qquad 0\ne c_j\in F,\quad m_{ij}\in\Z .
+\]
+Then \key{the logarithms of the $u_j$ are algebraically independent over $F$ exactly when the columns of the matrix $m$ are rationally independent.}
+
+Indeed, a product of the $u_j$ with integer exponents $b_j$ has exponent vector $mb$ on the $h_i$. Pages 11 and 21 say the product belongs to $F$ exactly when $mb=0$. Rational dependencies can be cleared to integer dependencies.
+
+\step{An example one can check by hand.}{Let $h_i=r+i$ for $i=1,2,3$ and take $h_1h_2,h_2h_3,h_3h_1$. The matrix is
+\[
+                      \begin{pmatrix}
+                      1&0&1\\1&1&0\\0&1&1
+                      \end{pmatrix}.
+\]
+It has determinant 2. Thus the three logarithms are independent despite every two products sharing a factor. Adding $h_1h_2h_3$ gives a fourth logarithm. Twice this last value equals the sum of the first three for real logarithms. For other branches the difference belongs to $F$.}
+
+\smallfoot{The same method works for products of distinct irreducible polynomials in independent members of $W$, by unique factorization. The exponents of factors can have either sign.}
+
+\pg{06}{MORE CONSEQUENCES}{Why an infinite collection of branches fits}
+
+As an application take every complex number $y\notin F$ satisfying
+\[
+                         \e^y=c_y y,\qquad c_y\in F .
+\]
+Each $y$ belongs to $W$, using its singleton as witness, and $\e^y$ lies in $E$. Distinct such $y$ are algebraically independent over $F$, even taken all together.
+
+To prove this claim, a constant ratio $\e^y/\e^z$ would give both $y-z\in F$ and $y/z\in F$. If $y/z\ne1$, the equation $y-z=(y/z-1)z$ gives $z\in F$, impossible. If the ratio is 1, the entries agree. Apply (7).
+
+\step{Two kinds of parameters.}{The number $r+2$ qualifies because $\e^{r+2}=\e^2(r+2)$. So does $-\lambda$ for every $\lambda$ with $\lambda\e^\lambda=d\in\A^\times$, since
+\[
+                    \e^{-\lambda}=(-1/d)(-\lambda).
+\]
+Page 8 proves the needed exclusion from $F$. There is no collision between the first kind and the second. Equality would give $d=-\e^{-2}$, which is transcendental by (S).}
+
+\step{One family.}{We can therefore take $r$ and \emph{all} such $\lambda$, preserving independence by the elementary affine changes of variables. This includes the positive solution $\Omega$ of $\Omega\e^\Omega=1$. No convention for numbering branches of Lambert's $W$ function is needed.}
+
+\smallfoot{This joint example is an ordinary corollary of (7). The separate Lambert family also has a direct Lean proof in \lean{CycleLambert}. The notation $W$ for our input space is unrelated to the name of the Lambert function.}
+
+\pg{06}{MORE CONSEQUENCES}{Can all those values still be countable?}
+
+Yes. The field $F$ is countable. Algebraic equations have finitely many roots, all logarithms of one nonzero number form a countable set and a finite expression uses only finitely many choices. We show that $A$ is countable as well, assuming (D).
+
+Fix a finite closed set. Choose a basis $x_1,\ldots,x_n$ of its entries modulo $F$, taken from the set itself. The basis entries are algebraically independent over $F$ by page 17. All other entries are rational affine in them. In particular the basis is itself a closed set.
+
+For each $i$, take a minimal polynomial of $\e^{x_i}$ over $F(x)$ and clear denominators. This gives
+\[
+       P_i(X,Y)\in F[X_1,\ldots,X_n,Y],\qquad
+       P_i(x,\e^{x_i})=0,\qquad
+       \partial_Y P_i(x,\e^{x_i})\ne0 .
+\]
+The last condition follows from separability and the fact that the cleared denominators are nonzero. We used independence to treat the $x_j$ as indeterminates.
+
+Consider the $n$ complex analytic functions
+\[
+                       G_i(X)=P_i(X,\exp X_i).
+\]
+The tuple $x$ is a common zero. Such a system might have many zeros. To prove countability it will suffice to know that this particular zero is isolated.
+
+\step{The idea.}{A tangent direction at the zero would prescribe velocities on the $x_j$. The derivations from page 17 can match those velocities. A comparison of the two ways of differentiating the same polynomial then forces the discrepancy to vanish.}
+
+\smallfoot{Pages 34--35 give an ordinary proof. For the wider theory of exponential algebraicity see Jonathan Kirby, \src{https://arxiv.org/abs/0810.4285v2}{Definition 3.1, Theorem 1.1 and Remark 3.4}.}
+
+\pg{06}{MORE CONSEQUENCES}{Why the analytic zero is isolated}
+
+Let $v\in\C^n$ be in the kernel of the complex Jacobian of $G$ at $x$. The ordinary chain rule says, with derivatives evaluated at $(x,\e^{x_i})$,
+\[
+           \sum_j (\partial_{X_j}P_i)v_j
+                  +(\partial_Y P_i)\e^{x_i} v_i=0 .
+\]
+By page 17 choose a field derivation $D$ killing $F$ with $Dx_j=v_j$ for every $j$. Apply $D$ to the polynomial identities \emph{at the point}. This gives a second equation,
+\[
+           \sum_j (\partial_{X_j}P_i)v_j
+                  +(\partial_Y P_i)D(\e^{x_i})=0 .
+\]
+Subtract. The last coefficient is nonzero, so $D(\e^{x_i})=\e^{x_i}v_i$ for all $i$. Thus $\delta_D$ vanishes on the closed set of the $x_i$. Equation (5) forces $v=0$.
+
+The Jacobian is invertible. The complex inverse function theorem makes $x$ an isolated zero. For each fixed system its isolated zeros are countable, since each has a ball from a countable base containing no other zero. There are only countably many finite systems over $F$.
+
+Thus there are only countably many possible basis tuples $x$. Each contributes a countable field $\acl(F(x))$, proving the claim about $A$.
+
+\step{A second interpretation.}{An exponential derivation, in the sense that $\delta_D$ vanishes everywhere, kills $A$. Kirby's comparison theorem therefore also places $A$ in the exponential algebraic closure of the empty set. That closure is countable over the complex numbers.}
+
+\smallfoot{There is no claim here that every isolated exponential system has its coordinates in $A$. The finite witness condition on page 10 is a specific algebraic constraint.}
+
+\pg{07}{PRACTICE}{Three decisions to make}
+
+These questions ask for the right test, then for a proof. In all three, coefficients may come from $F$. The solution page follows.
+
+\step{1. An extra logarithm.}{Let $u=\log(r-1)$ and $v=\log(r+1)$ with real logarithms. What are all polynomial relations among
+\[
+                      u,\quad v,\quad \log(r^2-1)?
+\]
+Does the answer change if the third argument becomes $r^2+1$?}
+
+\step{2. Powers and translations.}{Take $Y=\e^{r^2}$ and $Z=\e^{3r^2+\pi r}$. Are $Y,Z$ algebraically independent even over $A$? What is the answer if the coefficient $\pi$ is replaced by $3/5$?}
+
+\step{3. Change the tree.}{Choose the same positive root, but allow a child
+\[
+                     \log(2x+6)
+\]
+of every node in addition to the previous children. Is the resulting family independent? What if this child replaces the child $\log(x+3)$ everywhere?}
+
+\step{For a new problem.}{Try first to identify the field containing your known quantities. For logarithms, factor the arguments before expanding any polynomial. For exponentials, inspect the rational combinations of the inputs and identify the correct space to divide out. When a level mixes older and newer values, look at its newest entries first.}
+
+\smallfoot{Two operations with very different effects can look alike numerically. A multiplicative constant in an argument of a logarithm and a scalar multiplying its logarithm require different tests.}
+
+\pg{07}{PRACTICE}{Solutions and a boundary case}
+
+\step{1. Factor the arguments.}{The first two logarithms are independent by page 23, since the shifts are $-1,1$. For real logarithms $\log(r^2-1)=u+v$. Every polynomial relation is a multiple of $X_3-X_1-X_2$ by substitution. For $r^2+1$ the factors $r-\ii,r+\ii$ introduce new distinct shifts. Comparing exponents at $\ii$ in a proposed constant product proves the third coefficient zero. All three are independent.}
+
+\step{2. Remove the quadratic term.}{A rational linear combination of the exponents in $W$ would have to cancel the quadratic term. The remaining linear coefficient would be a rational multiple of $\pi$, rational only for the zero multiple. This proves independence by (3). With $3/5$ in place of $\pi$ the actual relation is
+\[
+                      Z^5=Y^{15}(r+2)^3 .
+\]
+This is a relation over $A$. Over $F$ alone, $Y$ and $Z$ in the modified example are still independent. Indeed $r$ is algebraic over $F(Y,Z)$ by the displayed identity, while $r,Y$ are algebraically independent over $F$. Hence $F(Y,Z)$ has transcendence degree at least two.}
+
+\step{3. Compare the arguments up to scale.}{If both children occur, their difference is $\log 2\in F$. If one replaces the other, the new argument is just $2(x+3)$. For one parent the shifts still give pairwise nonproportional affine polynomials. For different parents use independent variables. Apply (7) at each depth, including the root's loop as in page 24. This proves independence of the replacement tree.}
+
+\smallfoot{Question 2 illustrates why the ground field is part of every independence statement. A dependence over the bigger field can disappear when only smaller coefficients are allowed.}
+
+\pg{08}{READ THE SOURCES}{A map from statements to proofs}
+
+Start with \lean{Questions.lean}. It imports only Mathlib. The definitions fix the meaning of the field $F$, the larger field by its finite witnesses and the ordering of every level of the tree. \lean{Proof.lean} proves these specifications using the other files. At the top of that file, \lean{Proof.unique} identifies any field satisfying the specification with $A$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Claim in the note & Declaration in \lean{Proof.lean}\\
+\midrule
+The field $A$ exists and is unique & \lean{field\_exists}\\
+Product test for logarithms & \lean{log\_test}\\
+Exponential test over $A$ & \lean{exp\_test}\\
+Two tests recover $F$ & \lean{recover}\\
+Every logarithmic identity & \lean{log\_relations}\\
+Every exponential identity & \lean{exp\_relations}\\
+Pairwise test on the argument space & \lean{lines}\\
+A unique positive starting value & \lean{start}\\
+All words jointly independent & \lean{tree}\\
+All words with all upper levels & \lean{all\_heights}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{Two additional entry points.}{For a general rooted forest see \lean{Forest.independent} in \lean{FieldForest}. See \lean{Rigid.mixed\_iff} in \lean{FieldMixed} for the combined logarithm and exponential test. Both are in the namespace \lean{MathLab.ClosedTuples}.}
+
+\step{Scope.}{The existence of $A$ and the real starting point require no discrepancy premise. For the other eight specifications the standalone version makes that premise explicit. The supplementary connection discharges it. The alternative dimension proofs, countability argument, exercises and specific worked extensions on pages 31--37 are ordinary mathematical arguments.}
+
+\smallfoot{A verified general statement can have examples discussed only in prose. The table identifies the exact formal targets for this note.}
+
+\pg{08}{READ THE SOURCES}{What was checked}
+
+\step{Standalone.}{All 64 Lean modules built with Lean 4.34.1 and Mathlib revision \lean{d13f23b7}. Lean's checker replayed all 64 on their imported dependencies. Nanoda, an independent checker, accepted 30,828 declarations exported from 18 selected results. Its permitted axioms were propositional extensionality, classical choice and quotient soundness. A premise in a theorem statement remains a premise in this check.}
+
+\step{The connection.}{The separate \lean{bridge/ExpFields.lean} imports the OpenAI theorem on derivation discrepancies. It supplies (D) to the deductions, including the complete statement about all heights from \lean{Questions.lean}. Lean built this file and reported only the three standard axioms for each of the ten selected declarations.}
+
+\step{Important qualification.}{The local build of the large OpenAI development used a separate copy with edits in nine supporting geometry files to stay within memory limits. The derivation theorem and main Schanuel files are unchanged. The source manifest, patches and instructions for both variants are in the archive. The record concerns the local variant. For separate verification of the published complex Schanuel and derivation targets see the \src{https://math.mit.edu/\string~drew/schanuel/}{MIT verification page}.}
+
+\step{What to compare.}{OpenAI's \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{derivation statement} quantifies over additive maps on the full complex numbers. Verify that quantifier, the sign of the discrepancy and the ground field of the derivation. Compare \lean{Questions.Discrepancy} with the declaration \lean{input} in the namespace \lean{MathLab.ClosedTuples.Verified}.}
+
+\smallfoot{In a separate combined check, Nanoda accepted 195,845 declarations from 36 targets, including the ten in this connection and the upstream proof, with the same axiom policy. This check also used the nine local edits.}
+
+\pg{08}{READ THE SOURCES}{Where these ideas come from}
+
+\step{The new input.}{OpenAI, \oa{preprints/Schanuels-conjecture-December-11-2026/paper.pdf}{\emph{Schanuel's conjecture}}, December 2026. Consult the introductory discussion of differentials and the part on derivation discrepancies. The \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L379}{source beginning at line 379} explains how $\diff y/y$ enters. See also \oa{lean/docs/382.md}{the authors' account of formal scope}. The linked files are pinned to revision \lean{0a7d702ba75d}.}
+
+\step{Elementary constants.}{T. Y. Chow, \src{https://arxiv.org/abs/math/9805045}{\emph{What is a closed-form number?}}, Section 3, for towers and the formulation of a result of F.-C. Lin, \emph{Schanuel's conjecture implies Ritt's conjecture}, Chinese J. Math. 11 (1983), 41--50. The exclusion of a single parameter on page 8 has that antecedent.}
+
+\step{Differential algebra.}{J. Kirby, \src{https://doi.org/10.1112/blms/bdq044}{\emph{Exponential algebraicity in exponential fields}}. For the numbering here use the \src{https://arxiv.org/abs/0810.4285v2}{preprint}. See Sections 3--4 on nonsingular equations and derivations, and the proof of Theorem 6.3 following Fact 6.4 for independence of differentials in a related setting.}
+
+\step{Related constructions.}{The \src{https://arxiv.org/abs/0804.3550v2}{work of Cheng and coauthors} compares fields built by repeatedly adjoining exponentials alone and logarithms alone. For the point of view used here, the central step is to allow a finite list whose exponential outputs are algebraic over the list, then keep track of which further inputs still have their outputs inside its field.}
+
+\smallfoot{This note develops applications and gives reproducible proof files. It makes no claim to a new proof of Schanuel's conjecture or to priority for the deductions.}
+\end{document}

@@ -1,0 +1,49 @@
+✔ [2704/2712] Built Questions (5.5s)
+✔ [2705/2712] Built MathLab.FrameTrace (4.1s)
+✔ [2706/2712] Built MathLab.FrameCompression (6.5s)
+✔ [2707/2712] Built MathLab.FrameRestrict (4.6s)
+✔ [2708/2712] Built MathLab.FrameAverage (8.3s)
+✔ [2709/2718] Built MathLab.FrameDiagonal (5.5s)
+✔ [2710/2723] Built MathLab.FrameCut (5.6s)
+✔ [2712/2724] Built MathLab.FrameMass (7.3s)
+✔ [2715/2727] Built MathLab.FrameSource (6.8s)
+✔ [2716/2727] Built MathLab.FrameJensen (3.2s)
+✔ [2717/2727] Built MathLab.FrameFloor (3.6s)
+✔ [2718/2727] Built MathLab.FrameRate (6.1s)
+✔ [2719/2727] Built MathLab.FrameMoments (3.2s)
+✔ [2720/2727] Built MathLab.FrameError (5.4s)
+✔ [2721/2727] Built MathLab.FrameChoice (4.2s)
+✔ [2722/2727] Built MathLab.FrameTarget (4.8s)
+✔ [2723/2728] Built MathLab.FrameMaps (6.7s)
+✔ [2724/2733] Built MathLab.FrameGroup (7.5s)
+✔ [2725/2733] Built MathLab.FrameIndex (7.3s)
+✔ [2726/2733] Built MathLab.FrameOrbit (3.7s)
+✔ [2727/2733] Built MathLab.FrameCoordinates (3.0s)
+✔ [2728/2737] Built MathLab.FrameFill (5.7s)
+✔ [2729/2737] Built MathLab.FrameScaled (6.6s)
+✔ [2730/2738] Built MathLab.FrameRep (3.7s)
+✔ [2731/2738] Built MathLab.FrameStars (4.6s)
+✔ [2733/2741] Built MathLab.FrameCounts (4.8s)
+✔ [2734/2741] Built MathLab.FrameDensity (3.8s)
+✔ [2735/2741] Built MathLab.FrameEquality (10s)
+✔ [2736/2741] Built MathLab.FrameBudgetSharp (4.1s)
+✔ [2737/2741] Built MathLab.FrameSharp (2.8s)
+✔ [2738/2741] Built MathLab.FrameRatio (5.4s)
+✔ [2739/2741] Built MathLab.FrameExtreme (3.7s)
+✔ [2740/2741] Built MathLab.FrameOptimal (3.1s)
+ℹ [2741/2741] Built Proof (4.2s)
+info: Proof.lean:44:0: 'Proof.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:45:0: 'Proof.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:46:0: 'Proof.selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:47:0: 'Proof.translations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:48:0: 'Proof.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:49:0: 'Proof.optimal_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:50:0: 'Proof.optimal_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2741 jobs).
+'Proof.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.translations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.optimal_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.optimal_budget' depends on axioms: [propext, Classical.choice, Quot.sound]

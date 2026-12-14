@@ -1,0 +1,12 @@
+ℹ [2262/2262] Replayed Proof
+info: Proof.lean:25:0: 'Proof.local_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:26:0: 'Proof.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:27:0: 'Proof.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:28:0: 'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:29:0: 'Proof.mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2262 jobs).
+'Proof.local_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.mesh' depends on axioms: [propext, Classical.choice, Quot.sound]

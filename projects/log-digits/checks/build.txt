@@ -1,0 +1,132 @@
+✔ [2383/2386] Built Questions (2.6s)
+✔ [2384/2386] Built MathLab.CycleDerivative (1.8s)
+✔ [2385/2395] Built MathLab.CycleTraces (1.7s)
+✔ [2391/2395] Built MathLab.CycleInterpolation (1.8s)
+✔ [2393/2395] Built MathLab.CycleConstants (1.9s)
+✔ [2394/2421] Built MathLab.CycleElementary (2.3s)
+✔ [2417/2438] Built MathLab.FieldLinear (2.2s)
+✔ [2420/2438] Built MathLab.CycleSlopes (2.8s)
+✔ [2422/2438] Built MathLab.FieldGround (2.6s)
+✔ [2424/2438] Built MathLab.FieldEnvelope (3.3s)
+✔ [2425/2438] Built MathLab.FieldTraces (2.2s)
+✔ [2426/2438] Built MathLab.FieldPartial (2.4s)
+✔ [2427/2438] Built MathLab.FieldLogs (1.9s)
+✔ [2428/2438] Built MathLab.FieldForward (1.0s)
+✔ [2429/2438] Built MathLab.FieldRelations (2.0s)
+✔ [2430/2438] Built MathLab.FieldDuality (1.9s)
+✔ [2431/2438] Built MathLab.FieldRigid (2.1s)
+✔ [2432/2438] Built MathLab.FieldMixed (1.8s)
+✔ [2433/2438] Built MathLab.FieldStages (2.2s)
+✔ [2434/2441] Built MathLab.FieldStack (1.9s)
+✔ [2435/2453] Built MathLab.FieldLift (1.9s)
+✔ [2437/2453] Built MathLab.FieldHeights (3.5s)
+✔ [2438/2453] Built MathLab.CyclePartial (2.5s)
+✔ [2439/2453] Built MathLab.CycleEigen (2.3s)
+✔ [2440/2453] Built MathLab.CodeWeights (2.1s)
+✔ [2441/2453] Built MathLab.CycleSeparation (1.6s)
+✔ [2442/2458] Built MathLab.CycleLines (1.0s)
+✔ [2443/2458] Built MathLab.CycleEdges (1.8s)
+✔ [2444/2458] Built MathLab.CycleVariation (2.0s)
+✔ [2445/2458] Built MathLab.CycleIsolation (1.8s)
+✔ [2446/2458] Built MathLab.CycleDirections (2.7s)
+✔ [2447/2458] Built MathLab.CycleDiagrams (2.1s)
+✔ [2448/2458] Built MathLab.CycleClassification (2.4s)
+✔ [2449/2458] Built MathLab.CyclePolynomial (3.9s)
+✔ [2450/2458] Built MathLab.DepthLevels (2.2s)
+✔ [2451/2458] Built MathLab.DepthUnion (2.2s)
+✔ [2452/2458] Built MathLab.CodeFactors (2.6s)
+✔ [2453/2458] Built MathLab.DepthStairs (2.6s)
+✔ [2454/2458] Built MathLab.CodeHistory (3.9s)
+✔ [2455/2458] Built MathLab.DepthInterval (2.7s)
+✔ [2456/2458] Built MathLab.DepthIndependent (2.7s)
+✔ [2457/2469] Built MathLab.DepthLength (2.7s)
+✔ [2458/2469] Built MathLab.FieldMoments (2.8s)
+✔ [2459/2469] Built MathLab.FieldProjective (2.6s)
+✔ [2460/2469] Built MathLab.FieldForms (3.3s)
+✔ [2461/2469] Built MathLab.FieldGrow (3.8s)
+✔ [2462/2472] Built MathLab.FieldSpan (3.9s)
+✔ [2463/2472] Built MathLab.FieldBasis (2.6s)
+✔ [2464/2472] Built MathLab.CycleDegrees (2.7s)
+✔ [2465/2472] Built MathLab.FieldLines (2.8s)
+✔ [2466/2472] Built MathLab.CycleNormalize (2.4s)
+✔ [2467/2472] Built MathLab.FieldTranslate (2.2s)
+✔ [2468/2472] Built MathLab.CycleApplications (1.8s)
+✔ [2469/2472] Built MathLab.FieldRoots (2.2s)
+✔ [2470/2472] Built MathLab.FieldForest (2.1s)
+✔ [2471/2492] Built MathLab.FieldTree (1.0s)
+✔ [2693/2715] Built MathLab.CycleExample (3.8s)
+✔ [2694/2715] Built MathLab.CodeScale (2.8s)
+✔ [2695/2715] Built MathLab.FieldRealTree (2.9s)
+✔ [2696/2715] Built MathLab.CodeContraction (2.7s)
+✔ [2697/2715] Built MathLab.CodeStreams (4.1s)
+✔ [2698/2715] Built MathLab.CodeSolution (4.4s)
+✔ [2699/2715] Built MathLab.CodeCycles (5.3s)
+✔ [2700/2715] Built MathLab.CodeDigits (3.3s)
+✔ [2701/2715] Built MathLab.CodePeriodic (2.8s)
+✔ [2702/2715] Built MathLab.CodePrefix (2.0s)
+✔ [2703/2715] Built MathLab.CodeBounded (2.6s)
+✔ [2704/2715] Built MathLab.CodeBlocks (2.7s)
+✔ [2705/2715] Built MathLab.CodeGreedy (2.6s)
+✔ [2706/2715] Built MathLab.CodePrediction (2.0s)
+✔ [2707/2715] Built MathLab.CodeDensity (2.4s)
+✔ [2708/2715] Built MathLab.CodeBranches (2.8s)
+✔ [2709/2715] Built MathLab.CodeMinimum (2.3s)
+✔ [2710/2715] Built MathLab.CodeContinuum (2.4s)
+✔ [2711/2715] Built MathLab.CodeInfinite (2.2s)
+✔ [2712/2715] Built MathLab.CodePaths (2.4s)
+✔ [2713/2715] Built MathLab.CodeTree (2.1s)
+✔ [2714/2724] Built MathLab.CodeCriterion (2.3s)
+✔ [2715/2725] Built MathLab.CodeSharp (2.2s)
+✔ [2717/2742] Built MathLab.ProfileBase (2.3s)
+✔ [2719/2742] Built MathLab.ProfileEdges (2.7s)
+✔ [2721/2742] Built MathLab.ProfileShape (2.0s)
+✔ [2723/2742] Built MathLab.ProfileAffine (2.6s)
+✔ [2724/2742] Built MathLab.ProfileDetect (2.3s)
+✔ [2725/2742] Built MathLab.ProfilePlusOne (2.5s)
+✔ [2726/2742] Built MathLab.ProfileIrrational (2.8s)
+✔ [2727/2742] Built MathLab.ProfileNewPower (2.4s)
+✔ [2728/2742] Built MathLab.ProfileStart (2.2s)
+✔ [2729/2742] Built MathLab.ProfileSeeds (2.3s)
+✔ [2730/2742] Built MathLab.ProfilePivots (2.2s)
+✔ [2731/2742] Built MathLab.ProfileProduce (1.7s)
+✔ [2732/2742] Built MathLab.ProfileScale (2.8s)
+✔ [2733/2742] Built MathLab.ProfileCell (2.0s)
+✔ [2734/2742] Built MathLab.ProfileDense (3.2s)
+✔ [2735/2742] Built MathLab.ProfilePrefix (3.3s)
+✔ [2736/2742] Built MathLab.ProfileClassification (3.1s)
+✔ [2737/2742] Built MathLab.ProfileRounds (3.5s)
+✔ [2738/2742] Built MathLab.ProfileCurve (3.6s)
+✔ [2739/2742] Built MathLab.ProfilePrediction (3.4s)
+✔ [2740/2742] Built MathLab.ProfileAll (3.2s)
+✔ [2741/2742] Built MathLab.ProfileCount (3.1s)
+ℹ [2742/2742] Built Proof (3.4s)
+info: Proof.lean:232:0: 'Proof.readable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:233:0: 'Proof.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:234:0: 'Proof.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:235:0: 'Proof.greedy_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:236:0: 'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:237:0: 'Proof.right_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:238:0: 'Proof.periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:239:0: 'Proof.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:240:0: 'Proof.aperiodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:241:0: 'Proof.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:242:0: 'Proof.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:243:0: 'Proof.tail_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:244:0: 'Proof.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:245:0: 'Proof.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:246:0: 'Proof.profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:247:0: 'Proof.realizations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:248:0: 'Proof.prediction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:249:0: 'Proof.returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:250:0: 'Proof.earliest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:251:0: 'Proof.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:252:0: 'Proof.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:253:0: 'Proof.indistinguishable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:254:0: 'Proof.fixedCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:255:0: 'Proof.totalCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:256:0: 'Proof.algebraicInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2742 jobs).
+
+real	4m31.990s
+user	3m57.296s
+sys	1m2.787s

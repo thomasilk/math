@@ -1,0 +1,21 @@
+✔ [2037/2043] Built Questions (2.2s)
+✔ [2040/2048] Built MathLab.LogWaves (3.7s)
+✔ [2041/2050] Built MathLab.WaveSum (2.5s)
+✔ [2044/2054] Built MathLab.SparseCover (3.3s)
+✔ [2049/2054] Built MathLab.SampleBound (4.7s)
+✔ [2050/2054] Built MathLab.SampleSpectrum (3.2s)
+✔ [2051/2054] Built MathLab.PhaseReturn (3.3s)
+✔ [2052/2054] Built MathLab.PeakSum (4.0s)
+✔ [2053/2054] Built MathLab.PeakSpectrum (3.9s)
+ℹ [2054/2054] Built Proof (3.0s)
+info: Proof.lean:29:0: 'Proof.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:30:0: 'Proof.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:31:0: 'Proof.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:32:0: 'Proof.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:33:0: 'Proof.off_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2054 jobs).
+'Proof.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.off_line' depends on axioms: [propext, Classical.choice, Quot.sound]

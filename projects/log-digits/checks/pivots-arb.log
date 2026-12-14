@@ -1,0 +1,4 @@
+python-flint 0.9.0
+Agreement of two interval calculations at 3456 and 4608 bits.
+13 tail enclosures, 52 pivots, 14 auxiliary log values.
+All enclosures in pivots.json checked.

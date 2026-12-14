@@ -1,0 +1,19 @@
+g++ (Debian 14.2.0-19) 14.2.0
+Source SHA-256   6bb51b448feefc4969137028c5221a1d6b2ab75c22ba21f2ea9c936e1259504b
+
+g++ -std=c++17 -Wall -Wextra -Wshadow -O3 staircase.cpp -o stair-base
+./stair-base 32768 > stair-base.csv
+real	0m10.981s
+user	0m7.965s
+sys	0m0.025s
+9ab00c3f13766e18b3a79c7728dde119c6e595a9145ecf189ba91d5cc4882600  stair-base.csv
+
+g++ -std=c++17 -Wall -Wextra -Wshadow -O2 -fsanitize=undefined -fno-sanitize-recover=all staircase.cpp -o stair-verify
+./stair-verify 32768 > stair-verify.csv
+real	0m25.832s
+user	0m14.322s
+sys	0m0.035s
+9ab00c3f13766e18b3a79c7728dde119c6e595a9145ecf189ba91d5cc4882600  stair-verify.csv
+
+9ab00c3f13766e18b3a79c7728dde119c6e595a9145ecf189ba91d5cc4882600  staircase.csv
+All three files are identical.

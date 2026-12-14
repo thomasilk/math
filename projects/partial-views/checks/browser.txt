@@ -1,0 +1,6 @@
+pass 1250 px
+pass 880 px
+pass 810 px
+pass 650 px
+pass 390 px
+pass 320 px

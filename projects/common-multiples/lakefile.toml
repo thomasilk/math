@@ -1,0 +1,26 @@
+name = "LcmCriterion"
+defaultTargets = ["Proof"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "PrimeNumberTheoremAnd"
+
+[[lean_lib]]
+name = "Robin1984"
+
+[[lean_lib]]
+name = "LCM"
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "Questions"
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "Proof"
+leanOptions = { autoImplicit = false }
+

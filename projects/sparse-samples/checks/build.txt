@@ -1,0 +1,12 @@
+ℹ [2054/2054] Replayed Proof
+info: Proof.lean:29:0: 'Proof.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:30:0: 'Proof.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:31:0: 'Proof.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:32:0: 'Proof.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:33:0: 'Proof.off_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2054 jobs).
+'Proof.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.off_line' depends on axioms: [propext, Classical.choice, Quot.sound]

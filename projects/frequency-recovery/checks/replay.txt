@@ -1,0 +1,30 @@
+replaying Proof
+replaying Questions
+replaying MathLab.FrequencyPositive
+replaying MathLab.FrequencyRecovery
+replaying MathLab.FrequencyRate
+replaying MathLab.FrequencyConvex
+replaying MathLab.FrequencyWitness
+replaying MathLab.FrequencySeries
+replaying MathLab.FrequencySquareRate
+replaying MathLab.FrequencyResonance
+replaying MathLab.FrequencyMirror
+replaying MathLab.FrequencyPigeon
+replaying MathLab.FrequencyRead
+replaying MathLab.FrequencyHeight
+replaying MathLab.FrequencyTail
+replaying MathLab.FrequencyDistance
+replaying MathLab.Turn
+replaying MathLab.FrequencySinc
+replaying MathLab.FrequencyDetect
+replaying MathLab.FrequencyLattice
+replaying MathLab.FrequencyBound
+replaying MathLab.FrequencyMean
+replaying MathLab.FrequencyBarrier
+replaying MathLab.FrequencyLocate
+replaying MathLab.FrequencyBox
+
+real	0m55.549s
+user	0m25.556s
+sys	0m29.467s
+All listed modules replayed on imported dependencies.

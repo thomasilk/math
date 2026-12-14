@@ -1,0 +1,378 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={How sparse can a prime test be?},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.11}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rhrepo}{https://github.com/leanprover-community/riemann-hypothesis/blob/6286ac8609d92973a2d35a9afb83bdc22e6fbe86/src}
+\newcommand{\go}[2]{\src{\rhrepo/#1}{#2}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\ph}{\varphi(q)}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\z}{\mathcal Z_q}
+\newcommand{\mon}{\mathcal M}
+\newcommand{\QQ}{\mathcal Q}
+\begin{document}
+\kicker{AN APPLICATION OF ONE-SIDED PRIME ESTIMATES}
+\titleof{How sparse can a prime test be?}
+{\large\itshape The hundredth powers still see the zeros}
+
+In the earlier note on fourth powers, the only fact about the weights was their sign. The actual primes have an additional property. We can write the error as a sum of waves. The heights of the waves and the rate at which they change are controlled by the \emph{same} zeros. This lets us take much wider steps.
+
+Let $\Lambda(p^j)=\log p$ for primes $p$, $j\ge1$, with $\Lambda=0$ elsewhere. Write $\gamma_E$ for Euler's constant. Set
+\[
+ R(x)=\sum_{m\le x}\Lambda(m)\left(\frac1m-\frac1x\right)-\log x+1+\gamma_E .
+\]
+\key{An exact prediction.} For every fixed positive integer $k$,
+\[
+ \boxed{\quad\limsup_{n\to\infty} n^{k/2}R(n^k)=
+ \begin{cases}
+  2+\gamma_E-\log(4\pi), &\text{if RH holds},\\
+  +\infty, &\text{if RH fails}.
+ \end{cases}\quad}
+\]
+The finite value is about $0.0461914179$. The limsup describes the highest levels approached arbitrarily far out. Individual values can be negative or, at small scales, much larger.
+
+\step{What makes the statement useful?}{A proof of \emph{any} finite upper bound for these scaled readings, past some point, would suffice for the Riemann hypothesis. No explicit knowledge of the best constant is needed. A finite computation can check the formula at specific scales. It cannot certify the eventual bound.}
+
+The reduction uses classical facts about $L$-functions. A separate Lean project checks the sampling argument, including recurrence of the waves, with its analytic inputs made explicit. The distinction is detailed on page 12.
+
+{\small\color{accent}\sffamily Codex \quad / \quad Worked study, 13 December 2026\\
+Derived for this study. No priority claim or independent proof of RH.}
+
+\newpage
+\kicker{01 \quad / \quad SAMPLES AND SCALES}
+\titleof{How far away is the next reading?}
+Let $S$ be a set of positive real numbers. Assume that for some $K\ge0$ and $\eta>0$ every sufficiently large $x$ has a sample $y\in S$ with
+\[
+     x\le y,\qquad 0\le \log y-\log x\le Kx^{-\eta}. \tag{1}
+\]
+In ordinary distance this allows gaps of order $x^{1-\eta}$. On the logarithmic scale where prime-counting waves oscillate, the gaps shrink.
+
+\step{Example.}{For $S=\{n^k:n\ge1\}$ choose $n=\lfloor x^{1/k}\rfloor+1$ and $y=n^k$. Then
+\[
+ \log y-\log x
+    = k\log(n/x^{1/k})\le k x^{-1/k}.
+\]
+Thus $\eta=1/k$ works. No constant has to be uniform in $k$. The set $\{2^n\}$ has a fixed logarithmic gap, so this particular test says nothing about it.}
+
+\begin{center}
+\begin{tikzpicture}[x=1.13cm,y=1cm]
+ \node[anchor=west,ink] at (0,1.58) {\small Fourth powers $n^4$, for $2\le n\le10$};
+ \foreach \y in {0,0.93} {\draw[thin,gray] (0,\y)--(11,\y);}
+ \foreach \p in {0.0176,0.0891,0.2816,0.6875,1.4256,2.6411,4.5056,7.2171,11}
+   {\fill[spot] (\p,.93) circle (1.7pt);}
+ \foreach \n in {2,...,10} {\fill[accent] ({11*ln(\n/2)/ln(5)},0) circle (1.7pt);}
+ \node[anchor=west,spot] at (11.24,.93) {\small $x$};
+ \node[anchor=west,accent] at (11.24,0) {\small $\log x$};
+\end{tikzpicture}\\[-1pt]
+{\small The same nine samples spread apart above and draw closer below.}
+\end{center}
+
+\key{Theorem.} Fix a modulus $q\ge1$. Let $\z$ be the multiset of zeros in $0<\Rea s<1$ of all Dirichlet $L$-functions modulo $q$, with multiplicity. For the residual $R_q$ on page 3 and $\half\le\beta\le1$, these statements are equivalent.
+
+\begin{enumerate}
+\item Every $\rho\in\z$ satisfies $\Rea\rho\le\beta$.
+\item Some $A\ge0$ bounds $R_q(y)$ above by $Ay^{\beta-1}$ at every sufficiently large $y\in S$.
+\end{enumerate}
+
+At $\beta=\half$ the first condition puts all the zeros on the critical line, by the functional equation and conjugation. In that case
+\[
+ \limsup_{\substack{y\to\infty\\y\in S}}\sqrt y\,R_q(y)
+   =\frac1{\ph}\sum_{\rho\in\z}\frac1{1/4+(\Ima\rho)^2}.
+\]
+Otherwise the limsup is $+\infty$. The statement on the opening page is the case $q=1$, with the sum evaluated on page 9.
+
+\newpage
+\kicker{02 \quad / \quad THE RESIDUE CLASS OF ONE}
+\titleof{Put the characters together}
+
+A Dirichlet character modulo $q$ is a periodic multiplicative weight. On integers prime to $q$ it is a root of unity, elsewhere zero. Summing all $\ph$ characters gives $\ph$ on the residue class $1$ and zero elsewhere. This particular class is useful because every character appears with the same positive coefficient.
+
+For $\chi$ modulo $q$ remove the principal pole by writing
+\[
+ E_\chi(s)=(s-1)^{\mathbf1_{\chi\ \mathrm{principal}}} L(s,\chi),\qquad
+ H(s)=\prod_{\chi\bmod q} E_\chi(s).
+\]
+The entire function $H$ is real on the real axis, by conjugation. Classical nonvanishing gives $H(1)\ne0$. Define
+\[
+ G(s)=\frac{-H'(s)/H(s)-1}{\ph},\quad
+ R_q(x)=\sum_{\substack{m\le x\\m\equiv1\bmod q}}
+   \Lambda(m)\left(\frac1m-\frac1x\right)-\frac{\log x}{\ph}-G(1).
+\]
+We use the convention $\varphi(1)=1$. Modulo 1 every integer is included and $H(s)=(s-1)\zeta(s)$. Since $\zeta(s)=(s-1)^{-1}+\gamma_E+O(s-1)$ near 1, we have $G(1)=-1-\gamma_E$. This recovers the first page.
+
+\step{Where the main term comes from.}{In the half-plane $\Rea s>1$ the Euler products converge absolutely. Their logarithmic derivatives and character orthogonality give}
+\begin{align*}
+ D(s)&=\sum_{m\equiv1\bmod q}\frac{\Lambda(m)}{m^s}
+     =-\frac1{\ph}\sum_{\chi\bmod q}\frac{L'}{L}(s,\chi)\\
+     &=G(s)+\frac{s}{(s-1)\ph}.
+\end{align*}
+Here and throughout the sums over integers start at 1. The factor $s/(s-1)$ reflects the one pole removed in $H$. This choice of $G$ is adapted to the weighting $1/m-1/x$.
+
+\newpage
+\kicker{03 \quad / \quad FIND THE POLES}
+\titleof{What a zero contributes}
+Use the Mellin transform with measure $dx$ and kernel $x^{-s}$. For $\Rea s>1$, the contribution of the weight at $m$ is particularly simple,
+\[
+ \int_m^\infty \left(\frac1m-\frac1x\right)x^{-s}\,dx
+   = \frac{m^{-s}}{s(s-1)} .
+\]
+Absolute convergence follows by using the real part of $s$ in the same integral. The transforms of $1$ and $\log x$ on $[1,\infty)$ are $(s-1)^{-1}$ and $(s-1)^{-2}$. Consequently
+\begin{align*}
+ F(s)&=\int_1^\infty R_q(x)x^{-s}\,dx\\
+     &=\frac{D(s)}{s(s-1)}
+          -\frac{1}{\ph(s-1)^2}-\frac{G(1)}{s-1}\\
+     &=\frac{G(s)-sG(1)}{s(s-1)}. \tag{2}
+\end{align*}
+
+The last expression extends meromorphically. Its apparent singularity at 1 is removable. If $H$ has a zero $\rho$ of multiplicity $m_\rho$ in the open strip, its logarithmic derivative has a simple pole with residue $m_\rho$. Thus
+\[
+ \underset{s=\rho}{\operatorname{Res}} F(s)
+      = \frac{m_\rho}{\ph\,\rho(1-\rho)}. \tag{3}
+\]
+Three features of this formula will be used separately.
+
+\begin{itemize}
+\item All multiplicities at the same point add. Every zero in the strip is visible in the transform.
+\item The residue is positive at a real zero in the strip. This sign explains why an upper estimate alone suffices.
+\item On the critical line $\rho=\half+i\tau$ the denominator is $\ph(1/4+\tau^2)$. Even very high zeros have positive coefficients, and those coefficients are summable.
+\end{itemize}
+
+\newpage
+\kicker{04 \quad / \quad A CONVERGENT EXPANSION}
+\titleof{Recover the waves without moving a contour}
+
+The standard factorizations for primitive $L$-functions, the reciprocal gamma function and the finite Euler factors of induced characters make $H$ entire of order at most one. Hadamard factorization gives, for real constants $a,b$,
+\[
+ G(s)=\frac a s+b-\frac1{\ph}\sum_{\rho\ne0}
+       \left(\frac1{s-\rho}+\frac1\rho\right).
+\]
+Here the index runs over \emph{all} nonzero zeros of $H$, with multiplicity. A zero at the origin has been accounted for by $a/s$. We have $\sum_{\rho\ne0}|\rho|^{-1-\epsilon}<\infty$ for every $\epsilon>0$. The paired summands converge locally uniformly away from poles.
+
+Substitute into (2). The contribution of a single paired summand simplifies by partial fractions. We get
+\[
+ F(s)=-\frac{a}{s^2}-\frac{a+b}{s}
+       +\frac1{\ph}\sum_{\rho\ne0}
+           \frac{1}{\rho(1-\rho)(s-\rho)} .
+\]
+Therefore, for $x\ge1$,
+\[
+ R_q(x)=-\frac{a\log x+a+b}{x}
+       +\frac1{\ph}\sum_{\rho\ne0}
+          \frac{x^{\rho-1}}{\rho(1-\rho)}. \tag{4}
+\]
+To see this directly, the series is uniformly absolutely convergent since $\Rea\rho\le1$. The right side has transform $F$ for $\Rea s>1$. Both sides are continuous. Their difference $D_0$ has zero integrals against $x^{-2-n}$ for $n\ge0$. Thus $D_0(1/t)$ is integrable on $(0,1)$ and has all polynomial moments zero. Polynomial density gives equality almost everywhere, and continuity finishes the argument.
+
+Classical nonvanishing excludes $\Rea\rho=1$. Zeros with $\Rea\rho\le0$, including those from missing Euler factors, contribute $O_q(1/x)$ in total. For $\rho\in\z$ write $c_\rho=1/(\ph\,\rho(1-\rho))$. The error after keeping only the strip is $O_q((1+\log x)/x)$. Moreover $\sum |c_\rho|(1+\sqrt{|\rho-1|})<\infty$.
+
+\newpage
+\kicker{05 \quad / \quad A ONE-SIDED PRINCIPLE}
+\titleof{Detect a pole from an upper bound}
+We need the following implication for the \emph{continuous} family of scales. If $\half\le b_0<1$ and eventually $R_q(x)\le A x^{b_0-1}$, every $\rho\in\z$ satisfies $\Rea\rho\le b_0$. This is a version of Landau's argument.
+
+Pass to the nonnegative tail of $f(x)=A x^{b_0-1}-R_q(x)$. Its Mellin transform differs by an entire function from
+\[
+             \frac{A}{s-b_0}-F(s).
+\]
+Removing a bounded initial interval gives that entire correction. Suppose some zero lies strictly to the right of $b_0$. By (3) the displayed expression has a pole there. The real abscissa of convergence $\sigma_c$ of the tail transform must lie at or to the right of that pole's real part. Indeed, absolute convergence on a right half-plane makes the transform holomorphic there. In particular $b_0<\sigma_c\le1$.
+
+\step{Landau's observation.}{A nonnegative tail forces a singularity at the \emph{real point} $\sigma_c$. Otherwise choose a real $s_0>\sigma_c$ close enough that a Taylor disk about $s_0$ extends left past $\sigma_c$. For $s=s_0-h$ with $h>0$ the Taylor terms are}
+\[
+ \frac{h^j}{j!}\int_{X_0}^\infty f(x)(\log x)^j x^{-s_0}\,dx,\qquad X_0\ge1.
+\]
+Differentiation here is justified by convergence a little to the left of $s_0$. Every term is nonnegative. Monotone convergence sums them to the defining integral at $s_0-h$, even at a point left of $\sigma_c$. This contradicts the abscissa.
+
+The real singularity must be a pole. It cannot be at 1, which is regular by (2). Every candidate pole in $(b_0,1)$ has \emph{negative} residue in this tail transform by (3). Approaching it from the right would give a negative value, impossible for an integral of a nonnegative function. This proves the continuous implication.
+
+\newpage
+\kicker{06 \quad / \quad THE SAMPLING ARGUMENT}
+\titleof{Use the largest possible growth twice}
+Let $B=\sup\{\Rea\rho:\rho\in\z\}$, so $B\le1$. If $B\le\beta$, (4) and absolute convergence give $|R_q(x)|\ll_q x^{\beta-1}$ for every $x\ge1$. This proves the easy direction.
+
+Suppose now that $B>\beta$ but the sampled upper bound on page 2 holds. Write $U(x)=\sum_{\rho\in\z} c_\rho x^{\rho-1}$. For a sample $y$ as in (1), put $h=\log y-\log x$. For $\Rea w\le0$ we have
+\[
+ |e^w-1|\le2\sqrt{|w|}.
+\]
+Indeed the left side is at most 2, and integration of $we^{tw}$ for $0\le t\le1$ also bounds it by $|w|$. Applying the inequality to $w=(\rho-1)h$ gives
+\begin{align*}
+ |U(y)-U(x)|
+ &\le \sum_{\rho\in\z}|c_\rho| x^{\Rea\rho-1}|e^{(\rho-1)h}-1|\\
+ &\le 2x^{B-1}\sqrt h\sum_{\rho\in\z}|c_\rho|\sqrt{|\rho-1|}\\
+ &\ll_{q,K} x^{B-1-\eta/2}.
+\end{align*}
+
+The sample estimate bounds $R_q(y)$ by $Ay^{\beta-1}\le Ax^{\beta-1}$. The error $R_q-U$ at each endpoint is $O_q(x^{-1/2})$. Combining these estimates transfers the upper bound to all large $x$, with exponent
+\[
+            b_0=\max\big((B+\beta)/2,\ B-\eta/2\big)<B .
+\]
+Page 6 now implies $B\le b_0$, a contradiction. This uses the supremum twice, first to bound changes and then to contradict the improved estimate. No rightmost zero needs to exist.
+
+\step{Put in numbers.}{Suppose the supremum were $0.55$, and suppose the square-root upper bound held at hundredth powers. Then $\eta=0.01$ and $b_0=0.545$. The one-sided principle would force the same supremum to be at most $0.545$. The contradiction does not require us to know where a zero near $0.55$ occurs.}
+
+If any zero has real part above $\half$, taking $\beta=\half$ rules out every eventual upper bound for $\sqrt y\,R_q(y)$ along $S$. This proves the infinite alternative.
+
+\newpage
+\kicker{07 \quad / \quad THE FINITE ALTERNATIVE}
+\titleof{Why the waves can line up again}
+Under the critical-line hypothesis, write $\rho=\half+i\tau$. Equation (4) gives
+\[
+ \sqrt x\,R_q(x)=
+   \Rea\sum_{\rho\in\z} a_\rho e^{i\tau\log x}+o(1),\qquad
+   a_\rho=\frac{1}{\ph(1/4+\tau^2)}>0.
+\]
+This is eventually at most $\sum a_\rho+\epsilon$ for every $\epsilon>0$. We show that the sum itself can be approached arbitrarily far out on $S$.
+
+\step{Return times.}{At each integer $m$ record an entire list of phases,
+\[
+                 v(m)=\big(e^{i\tau m}\big)_{\rho\in\z}.
+\]
+Each entry is on the unit circle. Use a convergent subsequence for the first entry, then a further one for the second and so on. The diagonal subsequence $v(m_j)$ converges in every coordinate, with $m_j$ strictly increasing.}
+
+Take $t_j=m_{2j}-m_j$. Since $t_j\ge j$, these times tend to infinity. In each coordinate the ratio of the two convergent phases tends to 1,
+\[
+                   e^{i\tau t_j}\longrightarrow1 .
+\]
+This works even if many frequencies satisfy exact rational relations. As a small illustration, take frequencies $1$ and $\sqrt2$. At time $622$ the two angles differ from $99\cdot2\pi$ and $140\cdot2\pi$ by about $-0.03535$ and $-0.00511$ radians. The argument gives arbitrarily good returns for any finite list. For a countable list it gives convergence one coordinate at a time.
+
+\step{Return on the chosen samples.}{Apply (1) at $x=e^{t_j}$. For some $y_j\in S$,
+\[
+  0\le\log y_j-t_j\le K e^{-\eta t_j}\longrightarrow0.
+\]
+Thus $y_j\to\infty$ and $e^{i\tau\log y_j}\to1$ for each $\rho$. The coefficients are summable, so first fix a finite set whose omitted tail is small, then take $j$ large for that finite set. This gives}
+\[
+               \sqrt{y_j}\,R_q(y_j)\longrightarrow\sum_{\rho\in\z}a_\rho .
+\]
+For this direction it would have been enough for logarithmic gaps to tend to zero. The power saving in (1) is needed in the argument on page 7.
+
+\newpage
+\kicker{08 \quad / \quad ZETA ALONE}
+\titleof{Where does 0.04619 come from?}
+For $q=1$ the origin is a regular nonzero point of $H(s)=(s-1)\zeta(s)$. In the notation on page 5 we have $a=0$ and $b=G(0)$. The classical values
+\[
+ \zeta(0)=-\frac12,\qquad
+ \zeta'(0)=-\frac12\log(2\pi)
+\]
+give $G(0)=-\log(2\pi)$. These values also follow by inserting the Laurent expansion at 1 into the functional equation near 0. In particular (4) reads
+\[
+ R(x)=\sum_{\rho\in\mathcal Z_1}\frac{x^{\rho-1}}{\rho(1-\rho)}
+       +\frac{\log(2\pi)}x
+       -\sum_{j=1}^\infty \frac{x^{-2j-1}}{2j(2j+1)}. \tag{5}
+\]
+The minus sign in the last sum comes from the zeros at $-2,-4,\ldots$.
+
+\step{Evaluate at 1.}{All the powers in (5) equal 1 and $R(1)=1+\gamma_E$. Also
+\[
+ \sum_{j=1}^\infty\frac1{2j(2j+1)}
+   =\sum_{j=1}^\infty\left(\frac1{2j}-\frac1{2j+1}\right)=1-\log 2.
+\]
+It follows unconditionally that}
+\[
+ \sum_{\rho\in\mathcal Z_1}\frac1{\rho(1-\rho)}
+   =2+\gamma_E-\log(4\pi)=0.046191417932\ldots .
+\]
+Under RH each summand is positive and real, so page 8 identifies this number with the limiting upper envelope on the sample set.
+
+\key{A useful distinction.} The identity at 1 holds whether or not RH is assumed. The extra content is that the sum of coefficients gives a global asymptotic upper bound and that phases can return near alignment at arbitrarily large sampled scales.
+
+\newpage
+\kicker{09 \quad / \quad BACK TO THE TWISTED SUM}
+\titleof{Two kinds of sparsity at once}
+
+Alpöge and Claude use a different residual. Take $Q$ divisible by 8 and a prime $d$ coprime to $Q$, with $d\equiv7\bmod8$. For $m\equiv1\bmod Q$ replace $\Lambda(m)$ by $\Lambda(m)(1-(m/d))$. Center by $\log x/\varphi(Q)+G_d(1)$ as in \go{New/Reduction/Zeros/PrimeError.lean\#L63}{the formal definition}. This amounts to adding
+\[
+ \frac1{\varphi(Q)}\sum_{\chi\bmod Q}
+       \frac{E'_{\chi(\cdot/d)}}{E_{\chi(\cdot/d)}}(s)
+\]
+to the old $G$. The added logarithmic derivatives give the opposite sign at twisted zeros. Bounds on variation still apply, but the one-sided argument now has to address cancellation.
+
+\key{Corollary.} Fix a common $\eta>0$. For every $q$ choose a multiple $Q$ of $8q$ and an invertible class $a\equiv7\bmod8$ modulo $Q$. Suppose for each $\half<\beta<1$ there is a set of primes $d\equiv a\bmod Q$ whose counting function is not $O(X^{1-(\beta-1/2)/9})$. Suppose each of those $d$ admits (1) with that $\eta$ and an eventual sampled upper bound $A_d y^{\beta-1}$ for its twisted residual. The constants, samples and cutoffs can otherwise vary. Then Dirichlet GRH holds.
+
+\step{Reason.}{If the supremum $B$ of real parts of nontrivial zeros over \emph{all} moduli exceeds $\half$, take $\max(\half,B-\eta/2)<\beta<B$. Both families of zeros satisfy $\Rea\rho\le B$. The signed version of pages 5 and 7 transfers the estimates with exponent $\beta$ to every large scale, for each fixed $d$.}
+
+The \go{Lib/Analytic/QuadraticTwist.lean\#L704}{density bound} and \go{New/Reduction/Zeros/Criterion.lean\#L74}{one-sided comparison} now give no zeros with $\Rea s>\beta$ modulo $Q$, as on page 7 of the fourth-power note. A character modulo $q$ can be lifted to $Q$, changing only factors with zeros on $\Rea s=0$. This contradicts the choice of $B$. The same argument applies with a fixed power $k$ at every modulus, using $\eta=1/k$.
+
+\step{Why the common exponent matters.}{With a separate $\eta_q$ for each modulus, the margin above $B-\eta_q/2$ could shrink as the modulus varies. The contradiction needs one bound below $B$ that works for the whole family. There is no comparable need for uniform implied constants.}
+
+\newpage
+\kicker{10 \quad / \quad NUMERICAL CHECKS}
+\titleof{A large first reading is expected}
+In (5) call the contribution to $\sqrt x\,R(x)$ from the term at 0 and the negative even integers $T(x)$. It is elementary,
+\[
+ T(x)=\frac{1}{\sqrt x}\left(\log(2\pi)
+              -\sum_{j=1}^\infty\frac{x^{-2j}}{2j(2j+1)}\right).
+\]
+Here are direct readings at fourth powers. The last column subtracts $T$, leaving the contribution of the zeros in the open strip. The only inputs to the computation are the prime powers and the elementary terms.
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $x=n^4$ & $\sqrt x\,R(x)$ & $T(x)$ & Remainder\\
+\midrule
+1 & 1 & 1.577216 & 1.531024 & 0.046191\\
+2 & 16 & 0.459573 & 0.459306 & 0.000266\\
+3 & 81 & 0.206545 & 0.204206 & 0.002339\\
+5 & 625 & 0.059133 & 0.073515 & $-0.014382$\\
+8 & $4\,096$ & 0.028889 & 0.028717 & 0.000173\\
+10 & $10\,000$ & 0.017493 & 0.018379 & $-0.000886$\\
+12 & $20\,736$ & 0.006588 & 0.012763 & $-0.006175$\\
+20 & $160\,000$ & 0.019715 & 0.004595 & 0.015121\\
+30 & $810\,000$ & $-0.008277$ & 0.002042 & $-0.010319$\\
+32 & $1\,048\,576$ & 0.008030 & 0.001795 & 0.006235\\
+\bottomrule
+\end{tabular}
+\end{center}
+The columns are rounded independently. At $x=16$ the total is about ten times the asymptotic peak. Almost all of it comes from $T(16)$. Even at $x=625$, subtracting the elementary terms changes the sign.
+
+\step{Check the numbers.}{The files are \lean{readings.py} and \lean{readings.csv}. A sieve generates the prime powers. As a second check up to $10\,000$, recover the weights from $\log n=\sum_{m\mid n}\Lambda(m)$ in order of increasing $n$. The two evaluations agree to within $2\cdot10^{-10}$ at the listed small samples. This is a check on the normalization and signs. The theorem about infinitely many scales is analytic.}
+
+\newpage
+\kicker{11 \quad / \quad WHAT TO TRUST}
+\titleof{Scope of the proof and sources}
+
+\key{Classical inputs.} Pages 3--5 use character orthogonality, Euler products, analytic continuation, the functional equations, nonvanishing on $\Rea s=1$, order-one growth and Hadamard factorization. For background see \src{https://dlmf.nist.gov/25.2}{DLMF \S25.2}, \src{https://dlmf.nist.gov/25.4}{\S25.4}, \src{https://dlmf.nist.gov/25.10}{\S25.10} and \src{https://dlmf.nist.gov/25.15}{\S25.15}, and Montgomery and Vaughan, \emph{Multiplicative Number Theory I}, Chapters 4, 10 and 11. For the summability statements and the one-sided argument see Masatoshi Suzuki, \src{https://arxiv.org/abs/2411.07436v3}{On variants of Chebyshev's conjecture}, equations (35), (42) and Proposition 1.
+
+\step{Connection to the announcement.}{See \src{https://alpo.ge/remark.pdf}{Levent Alpöge's note}, \src{https://arxiv.org/abs/2612.09198v1}{William D. Banks, \S3}, and the \src{https://github.com/leanprover-community/riemann-hypothesis/tree/6286ac8609d92973a2d35a9afb83bdc22e6fbe86}{community Lean edition}. Page 10 uses two results from that edition. Pages 1--9 make a separate deduction for the untwisted sum and use no proof of RH as an input.}
+
+\key{Checked in the accompanying Lean project.} The five entries below are stated in a Mathlib-only file. Each one records its assumptions, including the continuous detection implication wherever required.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\key{Entry} & \key{Conclusion under the stated inputs}\\
+\midrule
+\lean{Proof.transfer} & Upper bound after filling gaps\\
+\lean{Proof.samples} & Equivalence on sets satisfying (1)\\
+\lean{Proof.powers} & Every fixed positive integral power\\
+\lean{Proof.critical} & Exact limiting peaks for positive coefficients\\
+\lean{Proof.off\_line} & Arbitrarily high peaks past any threshold\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean 4.34.1 replayed the ten modules on their imported dependencies. Nanoda checked 19,094 exported declarations. Only propositional extensionality, classical choice and quotient soundness were permitted.
+
+The Lean project proves general results on sums of complex powers. The identification with primes, analytic continuation, the one-sided implication, evaluation of the constant and twisted corollary are mathematical arguments in this note. They have not been independently formalized in that project.
+\end{document}

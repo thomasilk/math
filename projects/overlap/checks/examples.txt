@@ -1,0 +1,13 @@
+23 exact examples and 41 invalid or oversized inputs passed.
+Seed 471908
+196 paired calculations, 3079 calls, 1282 redundancy witnesses and 418 shared directions checked using separate rational arithmetic.
+
+real	0m1.394s
+user	0m0.649s
+sys	0m0.040s
+
+Browser checks
+Width 1300 all 8 presets, editing, keyboard, reset, errors, escaping and layout passed with no external requests.
+Width 706 all 8 presets, editing, keyboard, reset, errors, escaping and layout passed with no external requests.
+Width 390 all 8 presets, editing, keyboard, reset, errors, escaping and layout passed with no external requests.
+Width 320 all 8 presets, editing, keyboard, reset, errors, escaping and layout passed with no external requests.

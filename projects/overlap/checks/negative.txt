@@ -1,0 +1,12 @@
+20719a7cfe5f267dfc5856f0c91e33168684784f7f94d06031997bb006ee3b54  discrepancy.ndjson.zst (uncompressed)
+6ce6eab4c1927e03ad95fb2159ccee1311535e5468f5188895f2b94e2010c2b3  applications.ndjson.zst (uncompressed)
+Last conclusion changed from 36398540 to 36333389 with proof 36399835 retained.
+Negative control. Expect the independent checker to fail.
+
+thread 'thread_0' (324887) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+real	10m0.054s
+user	10m36.697s
+sys	0m13.821s

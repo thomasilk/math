@@ -1,0 +1,1403 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={How two calculations overlap},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\emergencystretch=2em
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\newcommand{\acl}{\operatorname{acl}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\vspan}[2]{\langle #1\rangle_{#2}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ep}[1]{\exp(#1)}
+
+\newcommand{\rec}[1]{F(#1)}
+\newcommand{\ED}{\mathcal E}
+\newcommand{\LD}{\mathcal L}
+\newcommand{\dd}[1]{\Delta_{#1}}
+\newcommand{\clos}[1]{\operatorname{acl}\bigl(#1\bigr)}
+\newcommand{\sel}[1]{\langle #1\rangle_{\Q}}
+\newcommand{\pair}[2]{#1,\e^{#2}}
+\newcommand{\RB}{\text{\rm B}}
+\newcommand{\RA}{\text{\rm A}}
+\newcommand{\markt}[1]{\textcolor{spot}{\textbf{#1}}}
+\newcommand{\leanpage}[1]{\smallfoot{Lean files in \texttt{MathLab/}\quad #1}}
+\begin{document}
+\fontsize{13.1pt}{15.8pt}\selectfont
+\kicker{TRANSCENDENCE \quad / \quad A WORKED INVESTIGATION}
+{\fontsize{31}{34}\selectfont\bfseries\color{ink}
+How two calculations\\[2pt]overlap\par}
+\vspace{12pt}
+One person knows the natural logarithms of 6 and 2. Another knows the logarithms of 15 and 5. By subtracting, both can find the same number.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\large}]
+\fill[pale,rounded corners=4pt](-.2,.05) rectangle (5.65,1.2);
+\fill[orange!11,rounded corners=4pt](6.15,.05) rectangle (12,1.2);
+\node[text=ink] at (2.72,.63) {$\log 6-\log 2$};
+\node[text=ink] at (9.07,.63) {$\log 15-\log 5$};
+\draw[thick,accent,->](2.72,0)--(4.9,-.94);
+\draw[thick,spot,->](9.07,0)--(6.9,-.94);
+\node[text=ink] at (5.9,-1.17) {$\log 3$};
+\end{tikzpicture}
+\end{center}
+Now let each person add, multiply, divide by nonzero numbers and solve arbitrary polynomial equations. They can choose any complex root. How much else could both of them find?
+
+\key{The whole answer fits in one line.}
+\[
+ \boxed{\text{Everything algebraic over }\Q(\log 3).}
+\]
+This includes numbers such as $\sqrt{1+(\log 3)^2}$. It leaves no room for a second independent transcendental number.
+
+The easy part is spotting the subtraction. The interesting part is proving that all possible future algebraic work adds no further freedom. The proof scales to nested exponentials and to any choices of logarithm branches.
+
+\smallfoot{This study applies OpenAI's derivation discrepancy theorem. The companion files contain Lean proofs, independent checks and a calculator. Historical sources and scope are given at the end.}
+
+\pg{01}{A way in}{How to use this note}
+\step{For a first reading}{Start with the two examples on the next few pages. Learn to record one number for each exponential or logarithm. Compare the lists by addition and rational multiplication. You can try this in \lean{experiment/Compare.html} without installing anything.}
+
+\step{For the mechanism}{Read the proof that a new direction gives a new number. It uses a derivative that may break the usual rule for differentiating exponentials. One deep theorem lets us specify exactly how that rule will break.}
+
+\step{For the generalization}{Compare whole fields, then work up and down towers of exponentials and logarithms. A separate application gives a way to read polynomial relations directly from finite histories.}
+
+\step{For implementation}{The last part explains the calculator. It uses exact arithmetic for a limited language. The mathematical comparison theorem has a much wider scope.}
+
+\key{One convention.} We work inside the complex numbers. A logarithm of $a\ne0$ means any $z$ with $\e^z=a$. Examples using natural logs of positive numbers take the real value unless a branch is specified.
+
+\smallfoot{The exercises have answers. Terms such as field, algebraic closure and linear disjointness are explained where they first appear.}
+
+\pg{01}{A way in}{What is already free?}
+Give each person every rational number at the outset. Allow them to solve any nonzero polynomial equation whose coefficients they know.
+
+They get $\sqrt{2}$ from $X^2-2=0$ and $\ii$ from $X^2+1=0$. They also get the roots of equations that have no formula in radicals. These are all \key{algebraic numbers}. Write $\A$ for the collection of them.
+
+A \key{field} is a collection of numbers closed under addition, subtraction, multiplication and division by nonzero elements, containing $0$ and $1$. If $S$ is a collection of numbers, write
+\[
+ \clos{S}
+\]
+for the field of everything algebraic over the field generated by $S$ and the rationals.
+
+This is exactly what can be obtained from $S$ by finitely many allowed algebraic operations. An algebraic extension of an algebraic extension is still algebraic. In particular
+\[
+ \clos{\varnothing}=\A,\qquad
+ \clos{\clos{S}}=\clos{S}.
+\]
+
+Every field in our comparison is closed in this sense. The freedom to choose roots matters. A field containing $\e^2$ then contains $\e$, because $\e$ is one of the two square roots.
+
+\smallfoot{Here closure is algebraic. We never take limits of known numbers. Even the rationals alone would recover every real number if arbitrary limits were free.}
+
+\pg{01}{A way in}{What counts as a new number?}
+A number $t$ is \key{transcendental over a field} $K$ if it solves no nonzero polynomial equation with coefficients in $K$.
+
+A list $t_1,\ldots,t_n$ is \key{algebraically independent over $K$} if no nonzero polynomial in $n$ variables over $K$ vanishes on it. For example, $u,v,uv$ are dependent because
+\[
+ P(X,Y,Z)=XY-Z
+\]
+vanishes on that list. Any two of them might still be independent.
+
+An equivalent test is to read from left to right. At each step, the next number must be transcendental over the field generated by $K$ and all previous numbers.
+
+\key{Why the test works.} Regard an alleged polynomial relation as a polynomial in the last variable. Independence of the earlier entries keeps at least one nonzero coefficient from vanishing. Conversely, a relation with coefficients formed from earlier entries gives a polynomial relation after clearing denominators.
+
+The number of independent quantities needed to generate a field up to algebraic closure is its \key{transcendence degree}. For the finite examples here, we will actually find a list that does the job.
+
+\smallfoot{Counting independent answers is different from counting calls. The inputs $1,2,3$ give three exponential calls, yet their answers are $\e,\e^2,\e^3$. Only one degree of freedom is present.}
+
+\pg{01}{The rule}{Write down the same side every time}
+An exponential or a logarithm connects two numbers.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[pale,rounded corners=5pt](0,-.3) rectangle (2.6,1.25);
+\node[text=ink] at (1.3,.48){\Large $z$};
+\draw[->,thick,accent](2.85,.85)--node[above,font=\small]{exponential}(7.1,.85);
+\draw[<-,thick,spot](2.85,.07)--node[below,font=\small]{logarithm}(7.1,.07);
+\node[text=ink] at (8.45,.48){\Large $\e^z$};
+\node[text=accent,font=\small] at (1.3,-.75){record this};
+\end{tikzpicture}
+\end{center}
+If the step takes $z$ to $\e^z$, record the input $z$. If the step takes $\e^z$ to $z$, record the chosen output $z$. Call this the \key{direction} of the step.
+
+Between calls you may use all the free operations. Thus at least one side of the pair must be available before the call.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Call & Answer & Direction\\ \midrule
+$\exp(1)$ & $\e$ & $1$\\
+$\exp(\e)$ & $\e^\e$ & $\e$\\
+$\log(2)$ & $\log 2$ & $\log 2$\\
+$\exp(\e+2\log 2)$ & $4\e^\e$ & $\e+2\log 2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last direction is a sum of previous ones with rational coefficients. The last answer is already known. This works for negative coefficients and fractions too.
+
+\smallfoot{This table uses the real logarithm. In the theorem every complex branch is allowed. One must record the actual value chosen.}
+
+\pg{01}{The rule}{The rank test}
+Write $\sel{z_1,\dots,z_n}$ for all rational linear combinations of the directions. We call this their \key{rational span}. Its dimension is the number of independent directions, or rank.
+
+\key{The rule.} Begin with $\A$. Keep a call if its direction is outside the rational span of the earlier directions. The kept answers are algebraically independent. Every answer is algebraic over the kept ones.
+
+It follows that the transcendence degree of the whole calculation is the rank of the directions. All the answers are algebraically independent exactly when all the directions are rationally linearly independent.
+
+\key{The easy half.} Suppose the next direction $z$ is in the earlier span. Choose a positive integer $m$ clearing denominators. Then
+\[
+ mz=\sum_i n_i z_i,\qquad
+ (\e^z)^m=\prod_i(\e^{z_i})^{n_i},\qquad n_i\in\Z .
+\]
+Both $z_i$ and $\e^{z_i}$ are available after the earlier calls, in either order. We can therefore get $z$ by arithmetic and $\e^z$ by taking a root. Both are already available.
+
+\key{The hard half.} There could conceivably be unforeseen polynomial relations. The deep theorem used in this note rules them out. We will see the short argument after the examples.
+
+\smallfoot{The rank test gives an equivalence. Deciding rational dependence can itself be hard. The calculator handles a class where this step can be carried out.}
+
+\pg{01}{The rule}{The overlap test}
+For a rational vector space $M$ of complex numbers define
+\[
+ \rec M=\clos{\{z,\e^z\mid z\in M\}} .
+\]
+Here the braces mean that both sides of each pair are included. For a calculation with direction space $M$, this is exactly its full field of available numbers, by the denominator argument.
+
+\step{Take the intersection.}{If two calculations have direction spaces $M$ and $N$, their common numbers form the field}
+\[
+ \boxed{\rec M\cap\rec N=\rec{M\cap N}.}
+\]
+Choose any rational basis of the intersection of the two lists' spans. Use both sides of each basis pair, then allow algebraic operations. You get everything the two could possibly share.
+
+\step{Put them together.}{The field obtained by combining both calculations and closing algebraically is $\rec{M+N}$. The second calculation is contained in the first exactly when $N\subseteq M$.}
+
+\step{Count the overlap.}{For finite lists of calls, the common field has transcendence degree $\dim_{\Q}(M\cap N)$. The proof uses an extra fact about linear relations which we derive below.}
+
+\smallfoot{These claims apply to spaces coming from valid calculations. For arbitrary rational subspaces of $\C$, several of the displayed rules can fail.}
+
+\pg{01}{Examples}{Finish the opening puzzle}
+Use the coordinates
+\[
+ \log2,\quad\log3,\quad\log5 .
+\]
+They are independent over the rationals. An integer relation between them would give $2^a3^b5^c=1$. Comparing prime factors gives $a=b=c=0$. Clear denominators for a rational relation.
+\begin{center}
+\begin{tabular}{@{}lrrr@{\qquad}lrrr@{}}
+\toprule
+A & 2 &3 &5 & B & 2 &3 &5\\
+\midrule
+$\log6$ &1&1&0&$\log15$ &0&1&1\\
+$\log2$ &1&0&0&$\log5$ &0&0&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+A spans the plane with third coordinate zero. B spans the plane with first coordinate zero. The intersection is the line with only the middle coordinate free. Its basis is $\log3$.
+
+The overlap test now gives the common field
+\[
+ \clos{\log3,\exp(\log3)}
+ =\clos{\log3,3}
+ =\clos{\log3}.
+\]
+A can get every number in it. B can too. Neither can recover the other person's remaining logarithm by arbitrary polynomial equations.
+
+\smallfoot{This example alone also follows from the algebraic independence of the three prime logarithms. The general overlap proof avoids needing an explicit basis for the entire field of complex numbers in the calculation.}
+
+\pg{01}{Examples}{A product shared by two routes}
+Let $x=\exp(1)$. A computes $x$, then $y=\exp(x)$ and $z=\exp(x^2)$. B computes $x$, then $w=\exp(x+x^2)$.
+
+The rational direction spaces are
+\[
+ M=\sel{1,x,x^2},\qquad N=\sel{1,x+x^2}.
+\]
+Since $x$ is transcendental, $1,x,x^2$ are independent over $\Q$. The second span sits inside the first. It has dimension two.
+
+\begin{center}
+\begin{tikzpicture}
+\node[draw=accent,rounded corners=4pt,fill=pale,text=ink,align=center,inner sep=9pt] (l) at (2.1,0){A knows $x,y,z$\\{\small rank three}};
+\node[draw=spot,rounded corners=4pt,fill=orange!10,text=ink,align=center,inner sep=9pt] (r) at (9.4,0){B knows $x,w$\\{\small rank two}};
+\draw[->,thick,ink] (l)--node[above,font=\small]{$w=yz$}(r);
+\end{tikzpicture}
+\end{center}
+The full field of B is contained in A's field. A can produce the product. B cannot extract either factor by algebraic operations. If it obtained $y$, it would obtain $z=w/y$ too, which would give three independent quantities inside a field of rank two.
+
+This example exhibits the \key{upper bound} we want from a proof. Finding the identity $w=yz$ shows what is shared. The rank count shows how much cannot be recovered.
+
+\smallfoot{Try the first example in the calculator. Replace the sum $x+x^2$ on side B by $x+2x^2$. The common product becomes $yz^2$.}
+
+\pg{01}{Examples}{Identical answers can mislead}
+Consider the two chains
+\[
+ \begin{array}{ll}
+ \RA & a=\log12,\qquad p=\exp(a/2),\\[2pt]
+ \RB & b=\log3,\qquad q=2\exp(b/2).
+ \end{array}
+\]
+The last answers agree. Both are $2\sqrt3$.
+
+The direction spaces are $\Q a$ and $\Q b$. To test their intersection, write $a=2\log2+\log3$. The independence of the two prime logs gives
+\[
+ \Q a\cap\Q b=0 .
+\]
+The common field therefore consists of all algebraic numbers. The last answers were in it before either person began.
+
+\key{Reverse the surprise.} Compare
+\[
+ x=\e,\quad y=\exp(x)
+ \quad\text{and}\quad
+ u=\e,\quad v=\exp(u+10^{-32}).
+\]
+The final values are unequal. Their ratio is a $10^{32}$-nd root of $\e$, so the full fields agree. The direction spaces make it immediate. Each is $\sel{1,\e}$.
+
+\smallfoot{Floating point arithmetic can round the second difference away. Both calculations in these examples admit exact comparisons with rational arithmetic.}
+
+\pg{01}{Examples}{The branch is part of the data}
+One complex logarithm of $1$ is $0$. Another is $2\pi\ii$. An answer that records only the argument $1$ would treat them identically.
+
+Choosing zero contributes nothing. Choosing $2\pi\ii$ introduces a nonzero direction. Since the exponential of that direction is known, the logarithm itself is transcendental by the rank test.
+
+Now put $a=\log2$ with its real value and $b=2\pi\ii$. Three choices of logarithm of $2$ are
+\[
+ a,\qquad a+b,\qquad a+2b.
+\]
+Any two are independent over the rationals. Indeed $a$ is a nonzero real number and $b$ is nonzero and purely imaginary. The three together satisfy a relation,
+\[
+ a-2(a+b)+(a+2b)=0.
+\]
+Any two of the answers are therefore algebraically independent, and all three have rank two. Subtracting any two recovers a nonzero integer multiple of $b$.
+
+\key{A warning for comparisons.} The three one-call fields have only algebraic numbers in common in pairs. Knowing any two fields together gives the third. A pairwise test cannot decide mutual independence of three lists.
+
+\smallfoot{The formulas hold for the actual branches. The calculator restricts logarithms to positive real rational arguments and takes the real branch.}
+
+
+\pg{02}{The method}{A derivative with no time variable}
+A field derivation $d$ on $\C$ is a rule $\C\to\C$ satisfying
+\[
+ d(x+y)=d(x)+d(y),\qquad
+ d(xy)=x\,d(y)+y\,d(x).
+\]
+It obeys the product rule even though its inputs are numbers. Think of $d(x)$ as a permitted first-order change of $x$ preserving all field operations.
+
+Since $d(1)=d(1\cdot1)=2d(1)$, we have $d(1)=0$. Additivity and division imply $d(q)=0$ for all $q\in\Q$ and rational linearity of $d$.
+
+Suppose $d$ vanishes on a field $K$. It vanishes on every element algebraic over $K$. To see this, let $P$ be the minimal polynomial of $a$ over $K$. Apply the product rule to $P(a)=0$ to get
+\[
+ 0=P'(a)d(a).
+\]
+In characteristic zero an irreducible polynomial has no repeated roots. Thus $P'(a)\ne0$ and $d(a)=0$.
+
+\key{A way to prove transcendence.} Find one derivation that vanishes on all known values and moves the candidate. The candidate cannot be algebraic over the known values.
+
+\smallfoot{All derivations in this note fix the rationals. Most of the ones used here are discontinuous. A continuous field derivation on $\C$ would vanish on a dense set of algebraic numbers and therefore vanish everywhere.}
+
+\pg{02}{The method}{Can we always move a free number?}
+Yes. If $a$ is transcendental over $K$, start with the formal derivative of rational functions in $a$ over $K$. Give $a$ derivative one.
+
+If $K\subseteq L\subseteq\C$ and $a\in L$, the following stronger version is useful.
+\[
+ d|_K=0,\qquad d(a)=1,\qquad d(L)\subseteq L.
+\]
+Extend $a$ to a transcendence basis of $L$ over $K$. This means a maximal independent family. Give every other basis element derivative zero and extend by the product and quotient rules.
+
+For an algebraic element $b$ with minimal polynomial $P$, its derivative is forced by
+\[
+ d(b)=-\frac{P^d(b)}{P'(b)} ,
+\]
+where $P^d$ differentiates just the coefficients. This constructs the extension to each simple algebraic extension. The formula respects the defining polynomial, and uniqueness makes the extensions agree on overlaps. All values are in $L$.
+
+Now extend from $L$ to $\C$ in the same way. Values previously set in $L$ do not change.
+
+\smallfoot{In \lean{TwinMove.lean} we use OpenAI's lemma \lean{extend\_derivation} twice. The source is \lean{FieldDerivation.lean}. Preserving $L$ will keep the coefficients of a shorter relation in the correct field.}
+
+\pg{02}{The method}{Where an exponential can move}
+For a field derivation $d$ put
+\[
+ R_d(z)=\frac{d(\e^z)}{\e^z},
+ \qquad \dd d(z)=d(z)-R_d(z).
+\]
+The first quantity is the relative change of $\e^z$. The second measures failure of the usual exponential rule.
+
+The product rule applied to $\e^{u+v}=\e^u\e^v$ gives
+\[
+ R_d(u+v)=R_d(u)+R_d(v).
+\]
+So both maps are rationally linear.
+
+\step{The deep input $\Disc$}{For every additive $f\colon\C\to\C$, there exists a field derivation $d$ for which $\dd d=f$ on all of $\C$.}
+
+Thus we can ask the exponential rule to hold on an entire rational subspace $M$ and fail at any $z$ outside $M$. Choose $f=0$ on $M$, prescribe $f(z)=1$ and extend linearly to the rest of $\C$.
+
+This is OpenAI's differential independence theorem. It is the only deep transcendence input to the arguments in this note.
+
+\smallfoot{\oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L401}{Paper, Theorem 1.5}\quad
+\oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{Lean solution}\quad
+\src{https://math.mit.edu/~drew/schanuel/}{Published checks}\\
+The number-theoretic proof of $\Disc$ is substantial. We use its conclusion here.}
+
+\pg{02}{The method}{One call, one test}
+Suppose a derivation is zero on the numbers already available. Exactly one side of the next pair is supplied as the question. The answer may or may not be known in advance.
+
+\step{Exponential call}{If $z$ is available, then $d(z)=0$ and}
+\[
+ d(\e^z)=-\e^z\dd d(z).
+\]
+The exponential is nonzero. A nonzero discrepancy makes it move.
+
+\step{Logarithm call}{If $\e^z$ is available, then $d(\e^z)=0$ and}
+\[
+ d(z)=\dd d(z).
+\]
+Again a nonzero discrepancy makes the answer move.
+
+Conversely, zero discrepancy forces the answer to have derivative zero whenever the supplied side has derivative zero.
+
+This is why one direction $z$ works for both kinds of call. The absolute change in the logarithm is compared with a relative change in its exponential. They have matching units in the product rule.
+
+\smallfoot{An analytic derivative along a differentiable path on the exponential graph would always have zero discrepancy. We are testing only algebraic constraints, so the rule for the exponential is an additional condition.}
+
+\pg{02}{The method}{The short proof of the rank test}
+Take one proposed call with direction $z$, and let $M$ be the rational span of the preceding directions.
+
+If $z\notin M$, use $\Disc$ to obtain $d$ with $\dd d$ zero on $M$ and $\dd d(z)=1$.
+
+Read every earlier call in order. The derivation vanishes on $\A$. It keeps vanishing whenever we use an algebraic operation. At every earlier exponential or logarithm the discrepancy is zero, so the answer also has derivative zero.
+
+At the proposed call the supplied side is still fixed. The discrepancy is now one. The answer moves. It must therefore be transcendental over all preceding answers.
+
+If $z\in M$, the denominator argument shows that the answer is algebraic over earlier ones. Each redundant call can be omitted while preserving everything available to later calls.
+
+\key{Conclusion.} Keeping exactly the directions that enlarge the span gives an algebraically independent list of answers generating the same full field. This proves both parts of the rule.
+
+\leanpage{\lean{TwinAnswers.lean}, \lean{TwinSelect.lean}. The formal argument also handles countably many calls and a nontrivial initial field.}
+
+\pg{02}{The method}{What a single logarithm costs}
+A short calculation can make more familiar identities transparent. Take $\ell=\log 2$ and $x=\exp(\ell^2)$. The directions are
+\[
+ \ell,\qquad \ell^2 .
+\]
+The first call has nonzero direction, so $\ell$ is transcendental. A rational relation $a\ell+b\ell^2=0$ now forces $a=b=0$. Thus $\ell,x$ are algebraically independent.
+
+Ask next for $\exp(\ell^2+\ell/2)$. Its direction has appeared in the span. Its answer is $x\sqrt2$.
+
+Ask instead for $\exp(\ell^2+1)$. The direction is outside the span, since $1,\ell,\ell^2$ are independent. Its answer is $\e x$. The rank increases to three.
+
+In particular the three numbers $\ell,x,\e$ are algebraically independent. Indeed replacing a nonzero factor $\e x$ by its quotient by $x$ preserves the field, which has rank three.
+
+\key{A general shortcut.} When a new direction is a polynomial in already independent answers, compare its coefficients with the earlier directions. The transcendence theorem has reduced a possible polynomial relation among answers to a linear question among inputs.
+
+\smallfoot{This shortcut is used in the calculator, with extra steps to allow divisions, prime radicals and rational exponents.}
+
+\pg{03}{Full fields}{Keep track of what is forced}
+We now need to compare different lists without pretending that they were built together. The following two properties package exactly what the rank proof used.
+
+A field $K\subseteq\C$ is \key{full} here if it contains every complex number algebraic over it. This is algebraic closedness inside $\C$.
+
+Call a pair $(M,K)$ \key{rigid} when $M$ is a rational vector subspace of $\C$ with the following properties.
+\begin{enumerate}
+\item If $z\in M$ then $z\in K$ and $\e^z\in K$.
+\item For every field derivation $d$, if $\dd d$ vanishes on $M$ then $d$ vanishes on $K$.
+\end{enumerate}
+These names are shorthand for the two conditions in this note.
+
+The initial pair $(0,\A)$ is full and rigid. So is the pair from any valid calculation, by the argument of the last two pages. If a calculation is infinite, a proposed element of its algebraic closure already uses finitely many answers. That is enough for the argument.
+
+\key{Useful reformulation.} If two derivations have the same discrepancy on $M$, they agree on all of $K$. Apply rigidity to their difference.
+
+\leanpage{\lean{TwinRates.lean}, \lean{TwinLedger.lean}. The exact statements use \lean{Questions.Full} and \lean{Questions.Rigid}.}
+
+\pg{03}{Full fields}{Recover the field from the directions}
+Suppose $(M,K)$ is rigid. Then
+\[
+ K\subseteq\rec M .
+\]
+Indeed, if $a\in K$ lies outside $\rec M$, it is transcendental over $\rec M$. Find a derivation killing $\rec M$ and sending $a$ to one.
+
+Every $z\in M$ has both $z$ and $\e^z$ inside $\rec M$. The discrepancy therefore vanishes on $M$. Rigidity says the derivation kills $K$, contradicting $d(a)=1$.
+
+Conversely, if $K$ is full, the inclusion $\rec M\subseteq K$ follows because all the generating pairs are in $K$. Thus
+\[
+ \boxed{K=\rec M\quad\text{for every full rigid pair}.}
+\]
+No use of $\Disc$ was needed in this direction. The movement of a transcendental element came from ordinary field theory.
+
+\key{Application.} When we identify a full rigid pair, we can reconstruct all its elements up to algebraic operations by listing just its directions. This will apply even to fields too large to be built by a sequence of calls.
+
+\leanpage{\lean{TwinMove.lean}, \lean{TwinRecover.lean}. The first checked conclusion is \lean{Proof.reconstruction}.}
+
+\pg{03}{Full fields}{Recover the directions from the field}
+The reverse direction uses the deep theorem. For every rigid pair,
+\[
+ \boxed{M=\{z\in K\mid\e^z\in K\}.}
+\]
+The forward inclusion is in the definition. For the converse suppose both $z,\e^z$ are in $K$ while $z$ is outside $M$.
+
+Use $\Disc$ to choose $\dd d$ zero on $M$ and one on $z$. Rigidity makes $d$ zero on $K$. Since both sides of the pair are in $K$, we must have $\dd d(z)=0$, a contradiction.
+
+For full rigid pairs $(M,K),(N,L)$, it follows that
+\[
+ K\subseteq L\quad\Longleftrightarrow\quad M\subseteq N .
+\]
+In one direction both sides of every generating pair for $K$ lie in $L$. In the other direction, algebraic closure is monotone.
+
+\key{Why the hypotheses matter.} The field $\C$ together with the zero input space fails rigidity. A derivation may move a transcendental number while vanishing on the rationals. Fullness by itself cannot force the reconstruction rule.
+
+\leanpage{\lean{TwinRecover.lean} and the lemma \lean{Rigid.domain} from the earlier field argument. Fullness of the larger field suffices for the order test.}
+
+\pg{03}{Full fields}{Putting calculations together}
+Let $(M,K)$ and $(N,L)$ be rigid. Form the field generated by both $K$ and $L$, then close algebraically. Denote the result by $K\vee L$.
+
+The direction space of the combined pair is the sum. More precisely,
+\[
+ K\vee L=\rec{M+N}.
+\]
+For the inclusion from left to right, use $K\subseteq\rec M$ and $L\subseteq\rec N$. For the other inclusion, an element of $M+N$ has the form $m+n$. Both
+\[
+ m+n,\qquad \exp(m+n)=\exp(m)\exp(n)
+\]
+belong to $K\vee L$.
+
+Moreover the resulting pair is rigid. If $\dd d$ vanishes on $M+N$, it vanishes on each space. Hence $d$ kills both fields, all rational expressions in their members and all algebraic extensions of those expressions.
+
+\key{No transcendence theorem here.} This half of the comparison uses elementary field theory. Intersections are harder. Knowing two ways to produce one number need not exhibit the algebraic operations they have in common.
+
+\leanpage{\lean{TwinJoin.lean}. The checked result \lean{Proof.joint} requires rigidity and allows fields that have not yet been closed algebraically.}
+
+\pg{03}{Full fields}{Split one derivative in two}
+Write $P=M\cap N$. Suppose a derivation $d$ has discrepancy zero on $P$. We can copy its effect on $K$ while making its effect on $L$ zero.
+
+On the rational space $M+N$ set
+\[
+ f(m+n)=\dd d(m).
+\]
+If $m+n=m'+n'$, then $m-m'=n'-n$ lies in $P$, so this formula is well defined. It is rationally linear. Extend $f$ to $\C$ and use $\Disc$ to choose $d_1$ with discrepancy $f$.
+
+The discrepancies of $d_1$ and $d$ agree on $M$, so they agree as derivations on $K$. On $N$ the new discrepancy is zero. Thus
+\[
+ d_1|_K=d|_K,\qquad d_1|_L=0.
+\]
+The other piece $d-d_1$ kills $K$ and agrees with $d$ on $L$.
+
+This is a way of solving two simultaneous prescriptions on large fields. They were reduced to a pair of prescriptions on vector spaces, where compatibility is just equality on the intersection.
+
+\leanpage{\lean{TwinSplit.lean}, \lean{TwinMeet.lean}. The reusable linear extension lemma is called \lean{separate}.}
+
+\pg{03}{Full fields}{Why the overlap test is exact}
+Let $x$ be a member of both $K$ and $L$. Choose any $d$ whose discrepancy vanishes on $M\cap N$. The splitting construction gives
+\[
+ d(x)=d_1(x)=0.
+\]
+The first equality uses $x\in K$. The second uses $x\in L$.
+
+Thus $(M\cap N,K\cap L)$ is rigid. If $K,L$ are full then so is their intersection. A number algebraic over their intersection is algebraic over each field. The reconstruction theorem gives
+\[
+ K\cap L=\rec{M\cap N}.
+\]
+This proves the overlap test, including its upper bound.
+
+\key{A second use of the same trick.} Suppose $d$ and $e$ agree on $K\cap L$. Then $d-e$ has zero discrepancy on $M\cap N$, because both members of every common pair lie in both fields. Split $d-e$ into a piece $h$ agreeing with it on $K$ and vanishing on $L$, and a remainder. Now $h+e$ agrees with $d$ on $K$ and $e$ on $L$.
+
+This gives a simultaneous extension of two consistent derivations. The proof uses only the rational extension above and rigidity.
+
+\leanpage{\lean{TwinMeet.lean}, \lean{TwinRecover.lean}. See \lean{Proof.common} and \lean{Proof.compatible}.}
+
+
+\pg{03}{Full fields}{A law for rearranging a computation}
+Full rigid fields admit two operations. Intersect them, or combine them and take algebraic closure. On the direction side, use ordinary intersection and vector space sum.
+
+Here is one useful consequence. Suppose $K,L,B$ are full rigid fields with $K\subseteq B$. Then
+\[
+ \boxed{K\vee (L\cap B)=(K\vee L)\cap B.}
+\]
+This is called the \key{modular law}. If you know $K$ already, using $L$ and then keeping only what lies in $B$ has the same effect as using just the part of $L$ that was already in $B$.
+
+\key{Proof.} Write $M,N,P$ for the respective direction spaces. Then $M\subseteq P$. We need
+\[
+ M+(N\cap P)=(M+N)\cap P .
+\]
+One containment is immediate. For the other, if $m+n$ is in $P$ and $m$ is in $M$, then $n=(m+n)-m$ also belongs to $P$.
+
+Transfer the equality back using the overlap and combination rules. The assumption on $K$ is precisely what lets us subtract $m$ inside $P$.
+
+\leanpage{\lean{TwinJoin.lean}. The statement \lean{Proof.modularity} only needs fullness of $B$.}
+
+\pg{03}{Full fields}{A stronger kind of separation}
+Set $B=K\cap L$ for two full rigid fields. Suppose
+$x_1,\ldots,x_m$ are elements of $K$ with no nontrivial linear relation over $B$.
+
+Could new coefficients drawn from $L$ give a relation
+\[
+ a_1x_1+\dots+a_mx_m=0,\qquad a_i\in L?
+\]
+If they could, then $L$ would reveal information about $K$ even after we had accounted for every common element.
+
+For these fields the answer is no. This property is called \key{linear disjointness over $B$}. It is stronger than knowing the intersection.
+
+A useful consequence concerns algebraic independence. Apply linear disjointness to the distinct monomials in any independent list from $K$. They are linearly independent over $B$. They remain so over $L$, hence the original list remains algebraically independent over $L$.
+
+We prove the linear statement itself. Our main tool is to shorten a purported relation by differentiating once, while keeping every coefficient in the correct field.
+
+\smallfoot{For a general pair of fields, the equation $B=K\cap L$ by itself need not imply linear disjointness. The proof uses rigidity, fullness and the discrepancy theorem.}
+
+\pg{03}{Full fields}{Remove one term by differentiating}
+Suppose there is a nonzero relation over $L$ and choose one with the fewest terms. Divide through by a nonzero coefficient. The relation now reads
+\[
+ x_1+b_2x_2+\dots+b_mx_m=0.
+\]
+At least one $b_j$ is outside $B$, or we would have a relation over $B$.
+
+Since $B$ is full, $b_j$ is transcendental over it. Choose a derivation $d$ killing $B$, carrying $L$ into itself and sending $b_j$ to one. It agrees on $B$ with the zero derivation on $K$.
+
+The simultaneous extension gives a derivation $h$ on $\C$ agreeing with $d$ on $L$ and vanishing on $K$. Apply $h$ to the normalized relation. All the $x_i$ have zero derivative. Hence
+\[
+ h(b_2)x_2+\dots+h(b_m)x_m=0.
+\]
+The new coefficients still lie in $L$. At least one of them is one. The coefficient of $x_1$ has disappeared. This contradicts minimality.
+
+\key{The important order.} Normalize first. Choose what to move second. Differentiate last. The derivative of the chosen unit coefficient is then guaranteed to vanish.
+
+\leanpage{\lean{TwinRelation.lean}, \lean{TwinAmalgam.lean}. Lean uses induction on the finite set of terms to implement the same shortening argument.}
+
+\pg{03}{Full fields}{Counting independent shared quantities}
+Suppose $K$ and $L$ are the full fields of two finite calculations starting at $\A$. Put $B=K\cap L$.
+
+Choose a transcendence basis $T$ of $B$ over $\A$. Extend $T$ by lists $U,V$ to bases of $K,L$ respectively. Then $U$ is independent over $B$ and remains independent over $L$, by linear disjointness. Consequently
+\[
+ T,\ V,\ U
+\]
+together form an independent list over $\A$. They generate $K\vee L$ up to algebraic closure.
+
+It follows by adding the list lengths that
+\[
+ \td_{\A}B=\td_{\A}K+\td_{\A}L-\td_{\A}(K\vee L).
+\]
+If the direction spaces are $M,N$, the right side is
+\[
+ \dim M+\dim N-\dim(M+N)=\dim(M\cap N).
+\]
+We used the rank test on each calculation and on the concatenation of the two. There was no need to turn the intersection itself into a valid sequence of calls.
+
+\smallfoot{The count is a written consequence of the proved rank and linear disjointness results. A list of common directions may require both members of a pair to describe the common field.}
+
+\pg{03}{Full fields}{Start from a larger stock of numbers}
+A calculation can start from any full rigid pair $(P,B)$. Treat all members of $B$ as available at the start.
+
+For directions $(z_i)$ the initial space $P$ has already been paid for. Keep $z_i$ only if
+\[
+ z_i\notin P+\sel{z_j\mid j<i}.
+\]
+The kept answers are algebraically independent over $B$. The argument is the same. Prescribing zero discrepancy on $P$ kills $B$, and the induction can begin.
+
+For two calculations write $M,N$ for the enlarged direction spaces, both including $P$. Their full fields are linearly disjoint over $B$ exactly when
+\[
+ M\cap N=P .
+\]
+Sufficiency follows from the overlap rule and linear disjointness over the intersection.
+
+For necessity, if the two fields shared an element $x$ outside $B$, the two numbers $1,x$ would be independent over $B$ and dependent over the other field. Thus the common field is $B$. Taking its directions gives the equality.
+
+\leanpage{\lean{TwinAmalgam.lean}, \lean{TwinPair.lean}. The implication for an arbitrary base is called \lean{Proof.relative}.}
+
+\pg{03}{Full fields}{Infinite calculations and pruning}
+We allow a countable sequence of calls with some positions left unused. At position $i$ the supplied side must be algebraic over the initial field and the earlier answers. No instruction uses future data.
+
+Keep the calls passing the rank test. Then the retained calls still form a valid sequence, and their answers generate the same full field.
+
+\step{Why validity survives}{At each finite prefix the span is unchanged. Removing a skipped direction removes a vector already in the previous span. The field of that prefix is therefore unchanged. The next supplied side is still available.}
+
+\step{Why independence survives}{Any polynomial relation uses only finitely many answers. It would contradict independence at a finite prefix containing them.}
+
+\step{Why the final fields agree}{Every algebraic expression uses only a finite number of inputs. The union of the increasing prefix fields is already full. In particular the final field is the least full field containing the starting field and all retained answers.}
+
+This statement permits arbitrary algebraic choices from an earlier field. They are treated as free operations. An effective recipe for picking a particular root is a separate computational matter.
+
+\leanpage{\lean{TwinRecipe.lean}, \lean{TwinSelect.lean} and \lean{TwinPair.lean}. See \lean{Proof.recipe}, \lean{optimal} and \lean{compare}.}
+
+\pg{03}{Full fields}{A less visible overlap}
+Choose nonzero algebraic $\alpha,\beta,\gamma$ independent over $\Q$. For instance take $1,\sqrt2,\sqrt3$. Put
+\[
+ a=\e^\alpha,\quad b=\e^\beta,\quad c=ab,\quad d=\e^\gamma.
+\]
+A computes $a,b,p=\exp(ab),t=\exp(a)$. B computes $c=\exp(\alpha+\beta),d,r=\exp(c+d),s=\exp(d)$.
+
+We can spot the shared numbers $c=ab$ and $p=r/s$. We want the whole common field. The direction spaces are
+\[
+ M=\sel{\alpha,\beta,c,a},\qquad
+ N=\sel{\alpha+\beta,\gamma,c+d,d}.
+\]
+Since $a,b,d$ are algebraically independent over $\A$, the distinct monomials $1,a,d,ab$ in them are linearly independent over $\A$.
+
+In a common vector the coefficient of $a$ must vanish. So must the coefficient of $d$. The constant parts must agree, leaving just a rational multiple of $\alpha+\beta$. The coefficient of $c$ is free. Thus
+\[
+ M\cap N=\sel{\alpha+\beta,c},\qquad
+ \rec M\cap\rec N=\clos{c,p}.
+\]
+Each original field has rank four, their union after closure has rank six, and their intersection has rank two.
+
+\smallfoot{The hidden quotient $r/s$ is forced by the cancellation of the $d$ coordinate. This approach can find a common element even when no single call is shared.}
+
+\pg{04}{Two towers}{Ask for every possible call of one kind}
+Start from a full rigid pair $(M,K)$. Instead of choosing particular inputs, apply one operation to every permissible input at once.
+\[
+ \begin{aligned}
+ E_0&=K,&
+ E_{n+1}&=\clos{E_n,\exp(E_n)},\\
+ L_0&=K,&
+ L_{n+1}&=\clos{L_n,\{z\mid\e^z\in L_n\}} .
+ \end{aligned}
+\]
+An exponential of a set means the set of its exponential values. The logarithm step uses every branch of every nonzero number in $L_n$.
+
+Write
+\[
+ \ED=\bigcup_{n\ge0}E_n,\qquad
+ \LD=\bigcup_{n\ge0}L_n .
+\]
+Both unions are fields, and full. A polynomial has finitely many coefficients. In an increasing sequence all those coefficients occur in a single field.
+
+When $K=\A$, a 2008 paper by Cheng and eight coauthors deduced from Schanuel's conjecture that these two towers are linearly disjoint over $\A$. We will prove that conclusion and its relative version using the discrepancy theorem.
+
+\smallfoot{\src{https://arxiv.org/abs/0804.3550v2}{Cheng et al., Theorem 1}. The induction below uses all branches. The towers do not alternate logarithms and exponentials.}
+
+\pg{04}{Two towers}{Each level is rigid}
+For the exponential tower the direction space of $E_{n+1}$ is $E_n$, viewed as a rational vector space.
+
+Indeed, if the discrepancy vanishes on $E_n$, it vanishes on all preceding direction spaces, including $M$. Thus the derivation kills $E_n$ by induction. It then kills all exponentials of $E_n$, proving rigidity at the next level.
+
+For the logarithm tower write
+\[
+ P_n=\{z\in\C\mid \e^z\in L_n\}.
+\]
+This is a rational space. Exponentials of sums are products, and clearing denominators makes each exponential of a rational multiple a root of a polynomial over $L_n$. Fullness supplies the chosen root.
+
+The field $L_{n+1}$ has direction space $P_n$. A derivation with discrepancy zero on $P_n$ kills $L_n$ by induction, since $P_n$ contains the preceding inputs. It then kills every logarithm $z$ of a number in $L_n$, since
+\[
+ d(z)=\dd d(z)+d(\e^z)/\e^z=0.
+\]
+This proves the other rigidity assertion.
+
+\leanpage{\lean{TwinHeights.lean}, \lean{TwinLogs.lean}. The formula identifying each exact direction space also uses the recovery rule from Section 03.}
+
+\pg{04}{Two towers}{One crossing is possible}
+The two towers obey a simple test. We have
+\[
+ \boxed{x\in\ED\ \ \text{and}\ \ \e^x\in\LD
+      \quad\Longleftrightarrow\quad x\in M.}
+\]
+In words, a number obtainable by going up whose exponential is obtainable by going down must be an original direction.
+
+\step{First suppose $\e^x\in K$.}{Choose $n$ with $x\in E_n$. If $n>0$, both $x$ and $\e^x$ lie in $E_n$. By recovery of the directions, $x\in E_{n-1}$. Repeat until $x\in K$. Recovery at the base gives $x\in M$.}
+
+\step{Now suppose $\e^x\in L_{m+1}$.}{Start the whole upward construction at $L_{m+1}$ instead of $K$. Its union contains $\ED$. By the preceding paragraph, $x$ belongs to the direction space of this new base. That space is $P_m$. Hence $\e^x\in L_m$.}
+
+Repeat the second argument until the exponential is in $K$. The forward implication follows. For the converse use $M\subseteq K$ and $\exp(M)\subseteq K$.
+
+\leanpage{\lean{TwinRates.lean}, \lean{TwinSeparation.lean}. The two descending arguments are called \lean{descend} and \lean{crossing}.}
+
+
+\pg{04}{Two towers}{The towers part at the base}
+Their direction spaces are particularly simple. For $\ED$ the space is $\ED$ itself. Every member of $\ED$ has its exponential one level higher.
+
+For $\LD$ the space is
+\[
+ P_\infty=\{z\mid\e^z\in\LD\}.
+\]
+A logarithm of any nonzero member of $\LD$ appears one level deeper. Both pairs are rigid because any failure of rigidity would occur at some finite level.
+
+The crossing test now says exactly
+\[
+ \ED\cap P_\infty=M .
+\]
+The comparison theorem for full rigid pairs gives
+\[
+ \ED\cap\LD=K,\qquad
+ \ED\text{ and }\LD\text{ are linearly disjoint over }K.
+\]
+In particular for $K=\A$ we know that $\e$ cannot be obtained by taking logarithms and algebraic operations alone. Similarly $\pi$ cannot be obtained by taking exponentials and algebraic operations alone. Here $\pi$ belongs to $\LD$ since $\pi\ii$ is a logarithm of $-1$.
+
+\leanpage{\lean{TwinDisjoint.lean}, \lean{TwinAmalgam.lean}. The formal proof also gives a direct extension of derivatives between the two towers. See \lean{Proof.cheng} and \lean{Proof.towers}.}
+
+\pg{04}{Two towers}{The roots of polynomial relations}
+An issue remains. Suppose we ask about only a selection of high exponentials $\e^{u_i}$, ignoring the calls used to construct their inputs. A dependence among the full list of calls might disappear after we omit some.
+
+There is an exact rule for this selection when $u_i\in\ED$.
+\[
+ \{\e^{u_i}\}_i\ \text{independent over }\LD
+ \quad\Longleftrightarrow\quad
+ (u_i)_i\ \text{rationally independent modulo }M .
+\]
+Here independence on the left is algebraic. Repeated entries count as repeated entries. Independence modulo $M$ means that a rational combination lying in $M$ has all coefficients zero.
+
+There is also a linear version. If $u_i-u_j$ lies outside $M$ whenever $i\ne j$, then the exponentials are \emph{linearly} independent over $\LD$.
+
+For $M=0$, distinct inputs suffice for linear independence. For example $\e,\e^2$ are linearly independent over the entire logarithm tower, yet the second is the square of the first. The two tests answer different questions.
+
+\smallfoot{The next three pages prove these rules by prescribing relative changes and by comparing monomials. Every polynomial or linear relation uses only a finite sublist.}
+
+\pg{04}{Two towers}{Prescribe relative changes}
+Let $g\colon\C\to\C$ be rationally linear and zero on $M$. At any fixed height $n$ we can choose $d$ killing $K$ and satisfying
+\[
+ R_d(z)=g(z)\qquad(z\in E_n).
+\]
+
+\step{Base}{Prescribe $\dd d=-g$. Rigidity kills $K$, so on $K$ we have $-R_d=-g$.}
+
+\step{Step}{Suppose $d_0$ works through $E_n$. Use $\Disc$ to prescribe}
+\[
+ \dd d=d_0-g.
+\]
+On $E_n$ the right side equals $d_0-R_{d_0}=\dd{d_0}$. Rigidity of the next level thus gives $d=d_0$ on all of $E_{n+1}$. For $z$ in that level,
+\[
+ R_d(z)=d(z)-\dd d(z)=d_0(z)-(d_0(z)-g(z))=g(z).
+\]
+In particular $d$ still kills $K$.
+
+\key{What made the induction work?} The new discrepancy agrees with the old one on a whole layer. Agreement there fixes both derivations on the next layer. That leaves exactly the freedom to impose a new relative change one step higher.
+
+\leanpage{\lean{TwinRates.lean}, theorem \lean{upward}. We need one derivation for each finite height. No limiting construction of derivations is needed.}
+
+\pg{04}{Two towers}{Separate two terms}
+Suppose we have a shortest nontrivial relation
+\[
+ \sum_i a_i\e^{u_i}=0,\qquad a_i\in K,\quad u_i\in\ED,
+\]
+with distinct classes of inputs modulo $M$. Take all coefficients nonzero. There must be at least two terms.
+
+Choose a rational linear map $g\colon\C\to\Q$ killing $M$ that separates $u_1$ and $u_2$. This is possible because $u_1-u_2\notin M$. Choose a height containing all the inputs and use the preceding construction.
+
+Differentiate the relation, then subtract $g(u_1)$ times the original relation. We get
+\[
+ \sum_i (g(u_i)-g(u_1))a_i\e^{u_i}=0 .
+\]
+Every new coefficient belongs to $K$ since $g$ is rational valued. The first term is gone. The second remains. This contradicts minimality.
+
+The result persists over $\LD$ because the exponential values belong to $\ED$ and the towers are linearly disjoint. Alternatively, start the upward argument at $\LD$ and use the crossing test on each difference.
+
+\leanpage{\lean{TwinSpectral.lean}, \lean{TwinSums.lean}. The checked theorem \lean{Proof.separation} permits arbitrary index sets.}
+
+\pg{04}{Two towers}{Collect polynomial terms by their inputs}
+For a monomial in the selected exponentials, the product rule for exponentials gives
+\[
+ \prod_i (\e^{u_i})^{m_i}=\exp\!\left(\sum_i m_i u_i\right).
+\]
+If the $u_i$ are independent modulo $M$, distinct monomials have distinct input classes. The linear theorem rules out any nontrivial polynomial relation over $\LD$.
+
+Conversely, a nontrivial rational dependence modulo $M$ gives, after clearing denominators, $\sum_i n_i u_i=v\in M$. Hence
+\[
+ \prod_{n_i>0}(\e^{u_i})^{n_i}
+   -\e^v\prod_{n_i<0}(\e^{u_i})^{-n_i}=0.
+\]
+The two monomials are different and $\e^v\in K$. This is a genuine relation.
+
+\key{Even when dependence is present} we can test an arbitrary polynomial. Group its monomials by input class. Choose one representative in each group. A term differing from that representative by $v\in M$ gets the extra factor $\e^v\in K$ in its coefficient. The polynomial vanishes exactly when each resulting group sum vanishes.
+
+\leanpage{\lean{TwinHeights.lean}, \lean{TwinSeparation.lean}. The finite grouping identity is implemented for the affine histories below in \lean{TwinMerge.lean}.}
+
+\pg{04}{Two towers}{The logarithmic argument runs backwards}
+For a rationally linear $g$ vanishing on $K$, we can choose $d$ killing $K$ with
+\[
+ d(z)=g(z)\quad\text{whenever }\e^z\in L_n .
+\]
+At depth zero prescribe $\dd d=g$. This kills $K$ and gives the desired values because the exponential of each chosen input is fixed.
+
+Suppose $d_0$ works at depth $n$. Prescribe
+\[
+ \dd d=g-R_{d_0}.
+\]
+On $P_n$ the right side equals $\dd{d_0}$. Thus $d=d_0$ on $L_{n+1}$ by rigidity. For $\e^z\in L_{n+1}$ we have $R_d(z)=R_{d_0}(z)$, proving the formula.
+
+Now take a finite list $v_j$ with $\e^{v_j}\in\LD$. If the list is rationally independent modulo $K$, give one $v_j$ derivative one and every other entry derivative zero. These prescriptions extend to a suitable $g$.
+
+The chosen $v_j$ cannot be algebraic over the others and $K$. Doing this for each index proves algebraic independence. The converse follows from the linear relation furnished by any failure of independence modulo $K$.
+
+\leanpage{\lean{TwinReverse.lean}. The construction works at the largest depth needed by the finite list.}
+
+\pg{04}{Two towers}{No extra test between the two lists}
+Suppose $u_i\in\ED$ and $\e^{v_j}\in\LD$. To decide whether the combined list
+\[
+  (\e^{u_i})_i,\qquad (v_j)_j
+\]
+is algebraically independent over $K$, make two tests.
+\begin{enumerate}
+\item The $u_i$ must be rationally independent modulo $M$.
+\item The $v_j$ must be rationally independent modulo $M$.
+\end{enumerate}
+These tests suffice. For the second one, a rational combination of the $v_j$ that lies in $K$ has its exponential in $\LD$, since $\LD$ is full. By the crossing test that combination belongs to $M$. So the logarithmic criterion modulo $K$ applies.
+
+The $v_j$ are therefore independent over $K$, and all lie in $\LD$. The exponentials are independent over the entire field $\LD$. Treating a polynomial in the combined list as one in the exponentials with coefficients in the $v_j$ proves the assertion.
+
+Necessity follows by taking the two sublists separately. At $K=\A$ the two tests are simply ordinary rational independence, one test for each list.
+
+\leanpage{\lean{TwinTogether.lean}. The general result is \lean{together}. The specialization to the algebraic numbers is \lean{Proof.both}.}
+
+\pg{04}{Two towers}{Build an infinite independent list}
+At the algebraic base define
+\[
+ x_0=1,\quad x_{n+1}=\exp(x_n),\qquad
+ v_0=\pi\ii,\quad \exp(v_{n+1})=v_n .
+\]
+For the logarithms, choose any branch at each step. The choices never get stuck.
+
+For the exponential side, the first direction is nonzero. Each new answer is transcendental over the preceding field, so as a direction it lies outside the span of all the previous ones. Inductively $x_1,x_2,\ldots$ are independent.
+
+For the logarithmic side, $v_0$ is transcendental. Suppose $v_0,\ldots,v_n$ are independent. Then $v_n$ is nonzero and has logarithms. If $v_{n+1}$ were in the rational span of the earlier $v_i$, clearing denominators and exponentiating would give
+\[
+ v_n^m=(-1)^{a_0}\prod_{i=1}^n v_{i-1}^{a_i}
+ \quad(m>0,\ a_i\in\Z).
+\]
+This contradicts transcendence of $v_n$ over its predecessors. The rank test continues.
+
+Every finite selection from the two infinite lists together is therefore algebraically independent over $\A$.
+
+\smallfoot{This illustrates the line of examples in \src{https://arxiv.org/abs/0804.3550v2}{Cheng et al.} The logarithm tower contains $\pi\ii$ because its exponential is $-1$.}
+
+
+\pg{05}{Branching calculations}{Histories made of affine steps}
+Return to $K=\A$. Choose any nonzero algebraic seed $t$. Apply a finite list of steps of the form
+\[
+             w\ \longmapsto\ a\e^w+b,
+ \qquad a,b\in\A,\quad a\ne0 .
+\]
+A \key{history} records the starting value and all ordered pairs $(a,b)$ used so far. Write $V(p)$ for the value of history $p$.
+
+We allow all such histories at once. They form a collection of rooted trees. A child of $p$ is obtained by one more step.
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small,inner sep=3pt},x=1cm,y=1cm]
+\node (p) at (5.5,0) {$t=1$};
+\node (a) at (2.4,-1.1) {$\e+2$};
+\node (b) at (8.6,-1.1) {$2\e-1$};
+\node (c) at (1,-2.3) {$\exp(\e+2)$};
+\node (d) at (4.8,-2.3) {$2\exp(\e+2)+1$};
+\node (e) at (9.4,-2.3) {$\exp(2\e-1)$};
+\foreach \a/\b in {p/a,p/b,a/c,a/d,b/e}{\draw[thick,->,accent] (\a)--(\b);}
+\end{tikzpicture}
+\end{center}
+Can two distinct histories ever yield the same value? Can we recognize independence of some terminal answers without calculating even one exponential?
+
+The tests below use just algebraic coefficients and the identities of earlier histories. Their justification is the linear independence of exponentials from the upward tower.
+
+\leanpage{\lean{TwinData.lean}, \lean{TwinBranch.lean}. Equality of algebraic coefficients means equality of numbers, regardless of the formulas used to write them.}
+
+\pg{05}{Branching calculations}{A value remembers its entire history}
+Every seed is nonzero. If a parent has nonzero value $x$, the numbers $1=\exp(0)$ and $\exp(x)$ are linearly independent over $\A$. Thus a child $a\e^x+b$ with $a\ne0$ is transcendental. In particular it is nonzero and cannot equal a seed.
+
+Equality of two child values means
+\[
+ a\e^x+b=c\e^y+d.
+\]
+Both $x$ and $y$ are nonzero. If they are distinct, $0,x,y$ are three different elements of the upward tower. Their exponentials are linearly independent over $\A$, contradicting the displayed equation.
+
+Thus $x=y$. The independence of $1,\e^x$ now gives $a=c$ and $b=d$. Repeat with the two parent histories. Either both are seeds, which must agree, or we can peel off another identical step.
+
+\[
+ \boxed{V(p)=V(q)\quad\Longleftrightarrow\quad p=q.}
+\]
+
+\key{Why exclude zero?} Starting with zero gives $\exp(0)=1$, so a child could be another algebraic seed. A zero multiplier could erase a previous history outright.
+
+\leanpage{\lean{TwinIdentity.lean}. The conclusion \lean{Proof.histories} combines injectivity with nonvanishing.}
+
+\pg{05}{Branching calculations}{A short vector for every node}
+Use a formal symbol $*$ for the constant $1$ and one symbol $[p]$ for each history $p$, representing $\exp(V(p))$. A finite vector of algebraic coefficients describes a sum of these numbers.
+
+Assign a weight $W$ to each history.
+\[
+ \begin{aligned}
+ W(\text{seed }t)&=t\,*,\\
+ W(\text{child of }p\text{ with }a,b)&=b\,*+a[p].
+ \end{aligned}
+\]
+For example, with seed $1$ denoted by $p$, the values $\e+2$ and $2\e-1$ have weights $2*+[p]$ and $- * +2[p]$.
+
+Replacing the symbols by their numbers gives the original value. This replacement is injective on finite vectors. Indeed the exponential inputs are zero and the distinct nonzero $V(p)$, so the corresponding exponentials are linearly independent over $\A$.
+
+It follows that a rational linear combination of node values is zero exactly when the same combination of their weights is zero. Equalities between complicated transcendental inputs are reduced to entries in an ordinary vector.
+
+\smallfoot{The vector entries are algebraic numbers. The scalars in the dependence test are rational numbers. Allowing algebraic multipliers in this test would change the answer.}
+
+\pg{05}{Branching calculations}{Read independence one level earlier}
+Select any children
+\[
+ y_i=a_i\exp(V(p_i))+b_i,\qquad a_i\ne0 .
+\]
+Each terminal affine transformation is invertible over $\A$. Thus it preserves algebraic independence over every field containing $\A$.
+
+For every intermediate coefficient field $\A\subseteq B\subseteq\LD$, the preceding results give the exact rule
+\[
+ \begin{aligned}
+ &(y_i)_i\text{ algebraically independent over }B\\
+ &\qquad\Longleftrightarrow
+ (W(p_i))_i\text{ linearly independent over }\Q .
+ \end{aligned}
+\]
+Sufficiency holds even over $\LD$. Necessity follows already over $\A$ from the multiplicative relation obtained by clearing denominators.
+
+\key{Example.} Take the parent values $1,\e+2,2\e-1$. Their weights live on just two coordinates. They satisfy
+\[
+ (2\e-1)-2(\e+2)+5=0 .
+\]
+For the three unshifted children $X=\e$, $Y=\exp(\e+2)$, $Z=\exp(2\e-1)$ this gives $ZX^5=Y^2$. The rank is two, so any independent pair of parent weights gives an independent pair of children.
+
+\leanpage{\lean{TwinWeights.lean} and \lean{TwinBranchTest.lean}. Repeated parents are allowed.}
+
+\pg{05}{Branching calculations}{Read every polynomial relation}
+Normalize a terminal child by setting $X_i=(y_i-b_i)/a_i$. Each $X_i$ is $\exp(V(p_i))$.
+
+Consider any finite polynomial expression
+\[
+ Q(X)=\sum_j c_j\prod_i X_i^{m_{ji}},
+ \qquad c_j\in\LD,\qquad m_{ji}\in\{0,1,2,\ldots\}.
+\]
+Give term $j$ the vector
+\[
+ U_j=\sum_i m_{ji}W(p_i).
+\]
+Two terms with the same vector give the same exponential factor. Distinct vectors give exponentials of distinct upward inputs, hence linearly independent values over $\LD$.
+
+Consequently
+\[
+ \boxed{Q(X)=0\quad\Longleftrightarrow\quad
+          \sum_{j\ :\ U_j=U}c_j=0\text{ for every }U.}
+\]
+For a polynomial originally given in the children, replace $y_i$ by $a_iX_i+b_i$ and expand first.
+
+This is a test of all relations at once. It leaves a coefficient equality in $\LD$ for each group. The statement makes no algorithmic assumption about arbitrary numbers supplied from that field.
+
+\leanpage{\lean{TwinMerge.lean}. The entries of a finite map give the sums in \lean{Questions.Relations}.}
+
+\pg{05}{Branching calculations}{What if the first level is free?}
+Suppose the starting field already contains every exponential of an algebraic number. Take it to be exactly
+\[
+ H=\clos{\A,\exp(\A)}=E_1 .
+\]
+Its direction space is $\A$. Apply the independence test relative to this larger base. The inputs of the terminal exponentials now need to be independent modulo $\A$.
+
+Take two steps from each history $p_i$.
+\[
+ z_i=a_i\exp(V(p_i))+b_i,\qquad
+ y_i=c_i\exp(z_i)+d_i .
+\]
+The multipliers $a_i,c_i$ are nonzero algebraic numbers. All offsets are algebraic.
+
+In weights, reducing $z_i$ modulo $\A$ discards exactly its constant coordinate $b_i\,*$. The other coordinates cannot sum to a nonzero algebraic number, by independence from the constant $1$. Thus
+\[
+ (y_i)_i\text{ independent over }H
+ \quad\Longleftrightarrow\quad
+ (a_i[p_i])_i\text{ independent over }\Q .
+\]
+The last affine transformation and the preceding translation play no role. The preceding multiplier can still matter.
+
+\leanpage{\lean{TwinQuotient.lean}, \lean{TwinDelay.lean}. See \lean{Proof.delay}.}
+
+\pg{05}{Branching calculations}{The two-step delay}
+Consider only translations after each exponential, so all the multipliers are one. For a list of endpoints at least two steps from their seeds, discard the last two steps of each recorded history.
+
+\key{The remaining prefixes are all different exactly when the endpoints are algebraically independent over $H$.}
+
+The prefixes include the starting seeds. This is the last page's vector test with all retained vectors equal to unit symbols $[p_i]$.
+
+For instance compare the two endpoints
+\[
+ Y=\exp(\e+2)+7,\qquad Z=\exp(\e-4)-3.
+\]
+Both have seed $1$ and the same prefix after two deletions. Their relation over $H$ is
+\[
+ Y-7=\e^6(Z+3).
+\]
+Over $\A$ their parent weights $(2,1)$ and $(-4,1)$ are independent, so $Y$ and $Z$ are algebraically independent over that smaller field.
+
+This is why a one-digit difference in an iterative code can take another two steps to show up as independence over a field containing the first layer of exponentials.
+
+\smallfoot{Lean gives \lean{Proof.prefixes}. In the companion study \emph{Reading a number in logarithms}, the recursion $z\mapsto\e^z-(2+k)$ has a digit $k$ as part of the translation.}
+
+\pg{05}{Branching calculations}{Why a multiplier can still matter}
+Fix a history $p$ and let $X=\exp(V(p))$. With another exponential step consider
+\[
+ Y_1=\exp(X),\quad Y_2=\exp(2X),\quad
+ Y_3=\exp(\sqrt2\,X).
+\]
+All the shortened histories are the same. The retained weights are
+\[
+ [p],\qquad 2[p],\qquad \sqrt2\,[p].
+\]
+The first two are rationally proportional, and indeed $Y_2=Y_1^2$. The first and third are independent over the rationals, because $\sqrt2$ is irrational. Thus $Y_1,Y_3$ are algebraically independent even over $H$.
+
+\key{The general version.} Group the indices by their shortened history. In each group check rational independence of the penultimate multipliers. Distinct groups use distinct coordinates and cannot cancel one another.
+
+For translations alone, a group passes the test exactly when it contains a single member. With general nonzero algebraic multipliers, an arbitrarily large group can pass. Choose the multipliers to be rationally independent algebraic numbers.
+
+\smallfoot{For instance $1,\theta,\ldots,\theta^{m-1}$ with $\theta=2^{1/m}$ are rationally independent, since $X^m-2$ is irreducible by Eisenstein's criterion.}
+
+
+\pg{06}{Exact arithmetic}{A language that admits a decision procedure}
+Can we actually perform the rank tests? For arbitrary complex numbers this question needs a precise way of giving the inputs.
+
+The companion calculator accepts finite calculations with
+\begin{itemize}
+\item rational constants, including finite decimals,
+\item addition, subtraction, multiplication, division by a nonzero expression and signed integer powers,
+\item the real natural logarithm of a positive rational literal,
+\item the real exponential of any earlier expression, with nesting.
+\end{itemize}
+All variables represent real numbers. Their full fields remain algebraic closures inside $\C$. No numerical value of an exponential or logarithm is used in the computation.
+
+\key{Sample input}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\lean{t = log(2)} & Take the real logarithm.\\
+\lean{r = exp(t/3)} & Obtain a positive cube root.\\
+\lean{x = exp(r)} & Add a new direction.\\
+\lean{y = exp(1/(1+x))} & Allow a rational function.\\
+\lean{z = exp(x/(1+x))} & Compare with earlier directions.
+\end{tabular}
+\end{center}
+The implementation has finite size and work limits. The argument below gives a terminating procedure for finite expressions of this kind when resources are unlimited.
+
+\smallfoot{This section justifies the algorithm mathematically. The software was tested separately. Its implementation is outside the formal Lean proof.}
+
+\pg{06}{Exact arithmetic}{First collect the prime logarithms}
+Factor the numerators and denominators appearing in every log call on both sides. For each prime $p$ that occurs, introduce one symbol
+\[
+ T_p=\log p.
+\]
+These numbers are rationally independent by unique factorization. The rank theorem makes them algebraically independent over $\A$.
+
+Evaluate every logarithm by adding the corresponding integer multiples. For instance
+\[
+ \log(12/5)=2T_2+T_3-T_5.
+\]
+For the purpose of representing numbers we can imagine taking all the prime logs first, even if a particular calculation never calls one of them.
+
+\key{Important distinction.} The extra prime logs give a common coordinate system. When reporting ranks and intersections, we keep only the vectors of the actual calls.
+
+For example $\log 6$ needs two coordinates but adds just one direction. The list consisting of $\log 6$ alone cannot recover $\log 2$. The span of $(1,1)$ does not contain $(1,0)$.
+
+\smallfoot{We next enlarge the coordinate system one exponential at a time. Earlier expressions may use variables representing transcendental answers, but the operations on their symbolic coefficients remain exact.}
+
+\pg{06}{Exact arithmetic}{When a new exponential arrives}
+Imagine processing the calls of A and then those of B, after the preparatory logs. Keep a rational basis of directions consisting of the $T_p$ and some exponential inputs $u_i$. Put $X_i=\exp(u_i)$.
+
+By the rank test the symbols $T_p,X_i$ denote algebraically independent numbers over $\A$. We have kept a valid sequence. Every earlier skipped answer is available algebraically.
+
+Given an exponential input $w$, try to solve
+\[
+ w=\sum_p q_p T_p+\sum_i s_i u_i,\qquad q_p,s_i\in\Q.
+\]
+If there is no solution, add $w$ as a basis direction and its exponential as a new independent variable.
+
+If there is a solution, its coefficients are unique and
+\[
+ \boxed{\exp(w)=\prod_p p^{q_p}\prod_i X_i^{s_i}.}
+\]
+All these factors are positive real numbers, so rational powers are unambiguous. Rational exponents on the $X_i$ can be kept as fractions. A prime power can be split into a rational factor and a radical with exponent in $[0,1)$.
+
+\key{What remains to justify?} We need a way to solve the displayed equation without assuming an oracle for equality of real numbers. We also need to know that our radical coordinates do not hide additive relations.
+
+\pg{06}{Exact arithmetic}{Why prime radicals have unique coordinates}
+Fix finitely many primes $p$ and consider a finite collection of distinct products
+\[
+ A_j=\prod_p p^{r_{jp}},\qquad r_{jp}\in\Q\cap[0,1).
+\]
+They are linearly independent over $\Q$. Here is an algebraic argument.
+
+Take a common denominator $m$ and $F=\Q(\zeta_m)$, with $\zeta_m$ a primitive $m$-th root of unity. Choose a finite splitting field $S$ containing $F$ and the roots of all the polynomials $X^m-A_j^m$. These polynomials have rational coefficients.
+
+Each automorphism $\sigma$ of $S$ fixing $F$ satisfies
+\[
+ \sigma(A_j)=\chi_j(\sigma)A_j,\qquad \chi_j(\sigma)^m=1 .
+\]
+The multiplier lies in $F$ and the rule $\chi_j$ is multiplicative in $\sigma$.
+
+Group the $A_j$ by equal multiplier rules. A rational relation must hold separately within each group. Otherwise take a shortest relation over $F$ among nonzero group sums with different rules. Apply an automorphism distinguishing two of them, then subtract the first multiplier times the relation. A shorter nonzero relation remains.
+
+\smallfoot{This uses the same shortening argument as the proof for exponentials, now with automorphisms in place of derivations. We handle a single group on the next page.}
+
+\pg{06}{Exact arithmetic}{Separate the remaining square roots}
+Within one group, divide every term by a fixed member $A_0$ of the group. Each resulting ratio $a_j=A_j/A_0$ is fixed by every automorphism over $F$. It lies in $F$.
+
+The number $a_j$ is real. Every conjugate of it in the cyclotomic field $F$ is real as well. Indeed complex conjugation commutes with every automorphism of $F$ over $\Q$ since the group is abelian.
+
+Also $a_j^m$ is rational. Each conjugate is therefore either $a_j$ or $-a_j$. This gives a new multiplier rule with values in $\{1,-1\}$ for each ratio.
+
+These rules are distinct. If two were the same, $a_i/a_j=A_i/A_j$ would be rational. Raising that ratio to the $m$-th power and comparing prime valuations shows each $r_{ip}-r_{jp}$ would be an integer. Each difference has absolute value less than one, so the products would be identical.
+
+Apply the shortest-relation argument again, now over $\Q$. Every coefficient is zero. This proves the claimed independence.
+
+\smallfoot{The only Galois facts needed are the fixed-field theorem for a finite splitting field in characteristic zero and the abelian Galois group of a cyclotomic field. No claim of novelty is intended for this radical lemma.}
+
+\pg{06}{Exact arithmetic}{Turn the input test into a matrix}
+At every stage represent each number as a quotient of two finite sums of monomials
+\[
+ c\left(\prod_p p^{r_p}\right)
+  \left(\prod_p T_p^{k_p}\right)
+  \left(\prod_i X_i^{s_i}\right)
+\]
+where $c\in\Q$, $0\le r_p<1$ are rational, the $k_p$ are integers and the $s_i$ are rational.
+
+In a finite sum, choose a positive common denominator $m$ for all the $s_i$. Replacing $X_i$ by $Y_i^m$ with $Y_i=X_i^{1/m}$ preserves algebraic independence together with the $T_p$. In fact the two families generate fields with the same transcendence degree and the same number of entries.
+
+Clear any negative powers. Distinct monomials in the $Y_i,T_p$ now have independent coefficients in the sense that a polynomial vanishes only if each coefficient does. The radical lemma separates those coefficients further into rational coordinates.
+
+To compare several fractions, multiply them all by a common denominator. This preserves every rational linear relation. Read off one rational column for each monomial and use ordinary Gaussian elimination. The desired test has become finite rational arithmetic.
+
+\smallfoot{Equality of two outputs is even simpler. Cross-multiply their fractions, subtract and inspect the coefficients. A proposed zero denominator is detected by the same rule before division.}
+
+\pg{06}{Exact arithmetic}{A calculation with a denominator}
+Let $x=\exp(1)$ and consider the three inputs
+\[
+ u=1,\qquad v=\frac{1}{1+x},\qquad w=\frac{x}{1+x}.
+\]
+The first gives $x$. The other two are used in later exponentials.
+
+Multiply the input list by $1+x$. In the coordinates $1,x$ the resulting rows are
+\[
+ \begin{array}{c|cc}
+  &1&x\\\hline
+  u(1+x)&1&1\\
+  v(1+x)&1&0\\
+  w(1+x)&0&1
+ \end{array}
+\]
+because $x$ is transcendental. The first two rows are independent. The last is the first minus the second.
+
+The three exponential answers therefore have rank two. We recover the identity
+\[
+ \exp(w)=\frac{x}{\exp(v)}.
+\]
+There is no polynomial relation over $\A$ between $x$ and $\exp(v)$.
+
+\key{Try changing the denominator.} Replace $w$ by $x/(2+x)$. Multiplication by $(1+x)(2+x)$ gives three independent quadratic coefficient vectors, so the new calculation has rank three.
+
+\smallfoot{The program keeps a sparse list of coefficients. A common denominator need only be a nonzero multiple of the denominators. Finding the least such multiple is unnecessary.}
+
+\pg{06}{Exact arithmetic}{Find a basis of shared directions}
+For each calculation, scan the vectors of its actual directions in order. Retain one when it is outside the span of earlier rows. Store the coefficients used for every dependent row.
+
+Now start with the retained vectors of A and insert those of B in order. When a new retained B vector lies in the combined span, elimination gives
+\[
+ b_j=\sum_i r_i a_i+\sum_{k<j}s_k b_k.
+\]
+Rearranging gives a shared direction
+\[
+ \sum_i r_i a_i=b_j-\sum_{k<j}s_k b_k .
+\]
+It is nonzero by independence of the retained B vectors. Different such equalities are independent because each has a different latest B vector with coefficient one.
+
+How many equalities appear? Exactly
+\[
+ \rank A+\rank B-\rank(A+B).
+\]
+This is the dimension of the common span. Thus the displayed equalities form a basis of that space and account for the entire common field.
+
+\smallfoot{Each equality shown by the calculator refers to directions of calls. Algebraic lines such as \lean{out = x*y} affect the last value but cannot by themselves add a direction.}
+
+\pg{06}{Exact arithmetic}{What the tests cover}
+The file \lean{experiment/Compare.html} contains the full calculator. It can be opened offline. The separate \lean{engine.js} file is the same arithmetic code in a form usable from Node.
+
+\step{Examples}{The JavaScript tests check 23 exact computations and 41 invalid or oversized inputs. They include cancellation, radicals, nested calls, negative powers, division by an expression that vanishes and nearly equal inputs.}
+
+\step{Independent arithmetic}{A Python program supplies its own rational coordinates for 196 pairs of calculations. It checks ranks, dependence witnesses and bases of common directions. There are 3,079 calls, 1,282 skipped directions and 418 shared directions in this test.}
+
+\step{Interface}{The eight editable examples were tested at four screen widths, including 320 pixels. The checks include keyboard activation, input errors and offline operation.}
+
+The comparison argument gives a mathematical decision procedure for the stated restricted language. These finite software tests can catch implementation mistakes. They leave the usual possibility of undetected bugs.
+
+\smallfoot{The formal Lean statements concern arbitrary valid schedules subject to their mathematical hypotheses. They do not assert termination, performance or correctness of a JavaScript interpreter.}
+
+
+\pg{07}{A second route}{A dimension count checks the finite case}
+Here is a way to check the central finite result using just Schanuel's inequality. For a finite-dimensional rational space $M$ put
+\[
+ h(M)=\td_{\A}\rec M-\dim_{\Q}M .
+\]
+The inequality says $h(M)\ge0$. Indeed choose a rational basis of $M$ and apply Schanuel's bound to the basis and its exponentials. Clearing denominators shows that these pairs generate $\rec M$ up to algebraic closure.
+
+For a valid finite calculation starting from $\A$, every new direction adds at most one transcendence degree, because one side is already known. A repeated direction or a rational combination adds none. Therefore $h(M)\le0$.
+
+The two bounds force $h(M)=0$. This gives the rank count. In particular an independent list of directions produces as many independent quantities as there are answers. All answers must therefore be algebraically independent.
+
+This proof emphasizes the role of the order condition. It supplies the upper bound which matches Schanuel's lower bound. A list of arbitrary pairs in the exponential graph can have two independent entries per pair.
+
+\smallfoot{The function $h$ is a form of the predimension used in the model theory of exponential fields. See \src{https://arxiv.org/abs/0912.4019v3}{Kirby, Lemma 7.1} for the relevant submodularity argument.}
+
+\pg{07}{A second route}{Squeeze the intersection}
+Let $M,N$ come from finite valid calculations. Put $K=\rec M$, $L=\rec N$. Then
+\[
+ \td(K\cap L)+\td(K\vee L)
+ \le \td K+\td L ,
+\]
+with transcendence degrees over $\A$. To see this, start with a basis for the common field and extend it separately to bases of $K$ and $L$. Their union generates the combined field up to algebraic closure. Its length gives the upper bound.
+
+The easy inclusions and Schanuel's inequality give
+\[
+ \begin{aligned}
+ \td(K\cap L)&\ge \td\rec{M\cap N}\ge\dim(M\cap N),\\
+ \td(K\vee L)&\ge\dim(M+N).
+ \end{aligned}
+\]
+But $\td K+\td L=\dim M+\dim N$. The two lower bounds already add up to this same number. There is no slack.
+
+Hence $\rec{M\cap N}\subseteq K\cap L$ has equal finite transcendence degree on both sides. The larger field is algebraic over the smaller one. The smaller one is full, so they are equal.
+
+\key{Two proofs with different strengths.} This count is short for finite lists. The derivative argument gives direct control of coefficients, arbitrary rigid fields and relative versions without subtracting infinite dimensions.
+
+\pg{07}{A second route}{A boundary case that fails}
+It would be tempting to apply the intersection formula to all rational subspaces of $\C$. Consider
+\[
+ M=\Q\cdot1,\qquad N=\Q\cdot(1+2\pi\ii).
+\]
+Their intersection is zero because the second direction is nonreal. Nevertheless
+\[
+ \exp(1)=\exp(1+2\pi\ii)=\e.
+\]
+Thus $\rec M\cap\rec N$ contains the transcendental number $\e$, whereas $\rec{M\cap N}=\A$.
+
+What went wrong? Neither $1+2\pi\ii$ nor its exponential $\e$ is available at the algebraic base. The single pair defining $N$ is not a valid first call.
+
+In fact $\rec N$ contains both $1$ and $\e$ but $1\notin N$. The field-to-directions test therefore detects the failure of rigidity. If we first compute $\e$, the chosen logarithm $1+2\pi\ii$ becomes a valid second answer. The direction list must then include $1$ as well.
+
+\smallfoot{Recording every call, including calls whose answers are used only in an intermediate step, prevents this mistake. A final formula alone cannot stand in for the whole calculation.}
+
+\pg{08}{Problems}{Three ways to use the test}
+\step{1 \quad A hidden ratio}{A computes $\log 10,\log 14$. B computes $\log 15,\log 21$. Identify their common field. How many independent numbers do the four logs contain?}
+
+\step{2 \quad A rational function}{Take $x=\e$. For distinct positive integers $a_1,\ldots,a_n$ consider}
+\[
+ x,\ \exp\!\left(\frac1{x+a_1}\right),\ldots,
+ \exp\!\left(\frac1{x+a_n}\right).
+\]
+Prove algebraic independence. Does the proof survive if the list is countably infinite?
+
+\step{3 \quad Two offsets and a root}{Let $x=\e$ and define}
+\[
+ U=\exp(x+1),\quad V=\exp(x+2),\quad
+ W=\exp(\sqrt2\,x+5).
+\]
+Find the transcendence degree of the three numbers over $\A$ and again over $H=\clos{\A,\exp(\A)}$.
+
+\smallfoot{For the second question, multiply through by a polynomial before invoking transcendence of $x$. For the third, keep the constant coordinate until the coefficient field contains the first exponential layer.}
+
+\pg{08}{Solutions}{Coordinates reveal the ratio}
+In the coordinates $\log2,\log3,\log5,\log7$, the two spans for problem 1 are
+\[
+ \begin{aligned}
+ M&=\{(u+v,0,u,v)\mid u,v\in\Q\},\\
+ N&=\{(0,r+s,r,s)\mid r,s\in\Q\}.
+ \end{aligned}
+\]
+Common vectors have $v=-u$, $s=-r$, and $u=r$. A basis is $(0,0,1,-1)$. The common field is therefore
+\[
+ \clos{\log(5/7)} .
+\]
+The four logs together have rank $2+2-1=3$.
+
+For problem 2 the directions are $1$ and $1/(x+a_i)$. A rational dependence would give a polynomial vanishing at $x=\e$ after multiplication by $\prod_i(x+a_i)$. It must be the zero polynomial.
+
+Evaluate that polynomial at $-a_j$. Every term except the one from $1/(x+a_j)$ vanishes. Its other factors are nonzero, so its coefficient is zero. Then the constant term of the original rational combination must also have coefficient zero.
+
+The directions are independent, and the calls are valid in order. This proves the finite result and hence the result for all distinct positive integers together.
+
+\pg{08}{Solutions}{Changing the field changes the rank}
+For problem 3 the relevant inputs are
+\[
+ x+1,\qquad x+2,\qquad \sqrt2\,x+5.
+\]
+Over $\A$, apply the exponential selection test from Section 04. A rational relation with coefficients $a,b,c$ gives
+\[
+ (a+b+\sqrt2 c)x+(a+2b+5c)=0 .
+\]
+Because $x$ is transcendental over $\A$, both coefficients are zero. Irrationality of $\sqrt2$ forces $c=0$. Then $a=b=0$. Thus the three exponentials are algebraically independent over $\A$.
+
+Over $H$, discard the constant coordinate. The retained coefficients of the parent symbol are $1,1,\sqrt2$. They have rational rank two. Indeed
+\[
+ V=\e U,\qquad \e\in H ,
+\]
+whereas $U,W$ are algebraically independent over $H$.
+
+There is no contradiction. The ratio $V/U$ supplies the additional quantity $\e$ which was missing over $\A$. A larger coefficient field can make a previously inaccessible relation visible.
+
+\smallfoot{The calculator measures the full fields of programs starting at $\A$. This question asks only about a selection of endpoints, and changes the base in its second part. The distinction is essential.}
+
+\pg{09}{Formal proof}{Find the statement first}
+Start with \lean{Questions.lean} in the companion archive. The only study definitions it imports are the data of a call, a finite branch and its weights. Its other imports are from Mathlib. The file \lean{Proof.lean} proves the statements using the remaining modules.
+
+\begin{center}
+{\small
+\begin{tabular}{@{}l p{9.3cm}@{}}
+\toprule
+Topic & Names after \lean{Proof.}\\
+\midrule
+Fields & \lean{reconstruction}, \lean{joint}, \lean{common}, \lean{modularity}, \lean{compatible}, \lean{shared}, \lean{relative}\\[4pt]
+Towers & \lean{cheng}, \lean{towers}, \lean{both}, \lean{separation}, \lean{exponentials}\\[4pt]
+Calculations & \lean{recipe}, \lean{absolute}, \lean{optimal}, \lean{compare}\\[4pt]
+Histories & \lean{histories}, \lean{forest}, \lean{delay}, \lean{prefixes}, \lean{relations}\\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+The first two field theorems are proved directly. The other nineteen are implications with $\Disc$ as an argument. The full check adds a closed proof of $\Disc$ and explicitly applies each of those implications to it.
+
+The 68 local Lean modules include one unaltered OpenAI utility for extending derivations. The main arithmetic proof is supplied separately by the published export. The written exposition and its extra examples are outside the kernel's task.
+
+\smallfoot{The supplied build used Lean 4.34.1 and Mathlib revision \lean{d13f23b7}. The files \lean{targets.txt} and \lean{clients.txt} distinguish all 21 targets from the 19 applications.}
+
+\pg{09}{Formal proof}{How the proof was checked}
+\step{Local source}{A fresh Lean build checked all local modules. Lean's checker replayed them on their imported dependencies. The standalone export of 21 targets was also checked by Nanoda, an independent implementation of a Lean kernel. It checked 35,378 declarations.}
+
+\step{Published arithmetic}{Andrew Sutherland's site at MIT supplies the published solution export. Its decompressed bytes were verified against the published digest. The file is the unchanged first part of the input to the combined check.}
+
+\step{Extension}{A Rust program reindexes the local application export and appends the new declarations. A separate Python program compared structure and proof contents. It matched all 33,823 local records, including 33,365 already shared with the arithmetic proof. It found exactly the expected nineteen additional applications and checked their conclusions.}
+
+\step{Together}{Nanoda accepted 179,740 declarations in the combined stream. The only permitted axioms were \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The count includes dependencies. A single exchange record can represent several declarations.}
+
+\smallfoot{The archive includes logs, pinned source links, digests and commands. The public data are hosted at \src{https://math.mit.edu/~drew/schanuel/}{MIT}. The check uses their solution file. It does not rerun every comparison published on that site.}
+
+\pg{09}{Sources}{Where the ideas come from}
+\step{The arithmetic theorem}{OpenAI, \emph{Schanuel's conjecture}, December 2026. See \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L401}{Theorem 1.5} on the discrepancy, \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L324}{the two towers} and the \oa{lean/ComparatorChallenges/SchanuelDiscrepancies.lean\#L25}{formal challenge}. The proof study uses the theorem in the direction stated in the paper.}
+
+\step{The exponential and logarithmic towers}{C. Cheng, B. Dietel, M. Herblot, J. Huang, H. Krieger, D. Marques, J. Mason, M. Mereb and S. R. Wilson, \src{https://arxiv.org/abs/0804.3550v2}{Some consequences of Schanuel's Conjecture}, Theorem 1. The algebraic-base tower conclusion was known as a consequence of Schanuel's conjecture.}
+
+\step{Derivations and predimension}{See J. Kirby, \src{https://arxiv.org/abs/0810.4285v2}{Exponential algebraicity in exponential fields}, especially Sections 4--6, and \src{https://arxiv.org/abs/0912.4019v3}{Finitely presented exponential fields}, Lemma 7.1. For the broader setting see B. Zilber, \src{https://doi.org/10.1016/j.apal.2004.07.001}{Pseudo-exponentiation on algebraically closed fields of characteristic zero}.}
+
+\step{Formal tools}{OpenAI's \oa{lean/OAI/NumberTheory/Transcendence/Shared/FieldDerivation.lean\#L143}{field derivation lemma}, \src{https://github.com/leanprover/lean4export/tree/076e8e57707e813375e8f9da8bf989799ace9680}{lean4export} and \src{https://github.com/ammkrn/nanoda_lib/tree/0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929}{Nanoda}. The application proofs, examples and calculator are study material. No historical priority is claimed.}
+
+\smallfoot{A practical method to take away is to write the direction of each call, identify which directions your coefficient field has already paid for, and look for the first direction outside their rational span.}
+\end{document}
+

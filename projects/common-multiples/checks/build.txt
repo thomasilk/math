@@ -1,0 +1,288 @@
+✔ [3236/3245] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Complex.LogBounds (3.1s)
+✔ [3237/3245] Built Questions (3.3s)
+✔ [3238/3251] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.Norm (1.7s)
+✔ [3243/3254] Built LCM.Boxes (3.6s)
+✔ [3244/3254] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.WeierstrassFactor (3.6s)
+✔ [3245/3258] Built LCM.Endpoint (4.4s)
+✔ [3247/3260] Built LCM.Factorial (3.7s)
+✔ [3248/3262] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.CanonicalProduct (2.9s)
+✔ [3251/3262] Built LCM.Scale (3.4s)
+✔ [3252/3262] Built LCM.Thirty (3.1s)
+✔ [3255/3262] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.LocallyUniformLimit (1.9s)
+✔ [3256/3262] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Meromorphic.DivisorSupport (1.6s)
+✔ [3257/3276] Built LCM.Chebyshev (3.8s)
+✔ [3265/3276] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorIndex (2.9s)
+✔ [3266/3276] Built PrimeNumberTheoremAnd.Mathlib.Topology.MetricSpace.Annulus (2.5s)
+✔ [3267/3296] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorUnits (2.6s)
+✔ [3295/3314] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.PosLog (2.2s)
+⚠ [3296/3316] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorConvergence (4.3s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorConvergence.lean:46:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorConvergence.lean:48:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorConvergence.lean:85:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorConvergence.lean:306:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [3298/3316] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Exp (2.2s)
+✔ [3299/3316] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Meromorphic.DivisorHolomorphic (2.2s)
+⚠ [3300/3316] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorFiber (3.5s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorFiber.lean:100:4: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [3302/3316] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.Dyadic (2.9s)
+✔ [3306/3320] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.ExpGrowth (2.4s)
+✔ [3307/3321] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Basic (3.4s)
+⚠ [3309/3324] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorComplement (5.5s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorComplement.lean:375:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [3312/3324] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorPartialProductFactor (2.8s)
+✔ [3315/3329] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Growth (4.9s)
+✔ [3319/3332] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.AbsMax (2.7s)
+✔ [3323/3332] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorQuotientConvergence (5.5s)
+✔ [3324/3332] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.CartanProductBound (1.8s)
+✔ [3325/3333] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.DivisorQuotientRemovable (4.2s)
+⚠ [3326/3334] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.CartanBound (7.0s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanBound.lean:741:11: `intervalIntegral.integral_lt_integral_of_ae_le_of_measure_setOf_lt_ne_zero` has been deprecated: Use `intervalIntegral.integral_lt_integral_of_ae_le_of_measure_setOfPred_lt_ne_zero` instead
+✔ [3328/3334] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.Divisor (3.6s)
+✔ [3330/3334] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.CartanInverseFactorBound (3.7s)
+✔ [3331/3334] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.HadamardFactorization (5.5s)
+⚠ [3332/3346] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.CartanMajorantBound (15s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanMajorantBound.lean:36:59: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanMajorantBound.lean:44:27: `if_neg` has been deprecated: Use `ite_eq_right` instead
+⚠ [3335/3348] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.HadamardFactorization.Summability (7.6s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Summability.lean:242:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Summability.lean:341:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Summability.lean:431:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Summability.lean:434:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Summability.lean:509:4: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [3339/3350] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Calculus.Deriv.Polynomial (2.1s)
+✔ [3341/3350] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.ZetaFunctionalEquation (2.0s)
+✔ [3342/3350] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.Basic (1.8s)
+✔ [3343/3350] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.Trigonometric (1.5s)
+✔ [3344/3352] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.CompletedXi (3.4s)
+⚠ [3346/3356] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.BorelCaratheodory (3.6s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/BorelCaratheodory.lean:34:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+✔ [3348/3357] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Gamma.IntegralBounds (3.0s)
+✔ [3349/3357] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.GammaBounds (4.7s)
+✔ [3350/3357] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.ExpPoly (9.4s)
+✔ [3351/3357] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Gamma.GammaStirlingAux (2.3s)
+✔ [3352/3357] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Pow.Real (2.3s)
+✔ [3353/3357] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.ExpPoly.Growth (6.1s)
+✔ [3354/3374] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Gamma.StripBounds (9.6s)
+⚠ [3371/3374] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.HadamardFactorization.Growth (9.5s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Growth.lean:149:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [3372/3433] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZeta (6.9s)
+✔ [3443/3450] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.HadamardFactorization.Order (4.8s)
+⚠ [3447/3452] Built PrimeNumberTheoremAnd.Mathlib.Analysis.Complex.Convex (4.1s)
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/Convex.lean:31:15: `Set.setOf_and` has been deprecated: Use `Set.ofPred_and` instead
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/Convex.lean:35:15: `Set.setOf_and` has been deprecated: Use `Set.ofPred_and` instead
+warning: PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/Convex.lean:39:15: `Set.setOf_and` has been deprecated: Use `Set.ofPred_and` instead
+✔ [3448/3453] Built PrimeNumberTheoremAnd.Mathlib.MeasureTheory.Integral.IntegrableOn (2.3s)
+✔ [3449/3453] Built PrimeNumberTheoremAnd.Mathlib.Algebra.Order.Floor.Ring (1.7s)
+✔ [3450/3453] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Pow.Deriv (3.0s)
+✔ [3451/3499] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.ImproperIntegrals (3.6s)
+✔ [3777/3825] Built PrimeNumberTheoremAnd.Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic (2.6s)
+✔ [3810/3828] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.AbelSummation (3.1s)
+✔ [3813/3830] Built Robin1984.NicolasLandau.ZeroConstantBound (16s)
+✔ [3814/3830] Built LCM.Substitution (13s)
+✔ [3816/3835] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaValues (5.7s)
+✔ [3821/3835] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaAbelKernel (6.2s)
+✔ [3822/3840] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaPartialSum (9.0s)
+⚠ [3823/3840] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaAbelContinuation (10s)
+warning: PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaAbelContinuation.lean:188:53: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+✔ [3825/3843] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaConvexity (3.4s)
+✔ [3826/3843] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaStripBound (2.3s)
+✔ [3827/3850] Built PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Gamma.DigammaSeries (31s)
+✔ [3828/3852] Built PrimeNumberTheoremAnd.IEANTN.HadamardLogDerivative (11s)
+✔ [3829/3852] Built LCM.Finite (8.6s)
+⚠ [3830/3852] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.ZetaFiniteOrder (21s)
+warning: PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/ZetaFiniteOrder.lean:689:22: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/ZetaFiniteOrder.lean:690:20: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✔ [3831/3865] Built LCM.Transfer (7.7s)
+✔ [3899/3940] Built LCM.PsiTransform (3.0s)
+✔ [3900/3940] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannZetaHadamard (5.0s)
+✔ [3903/3940] Built LCM.Reflect (4.2s)
+✔ [3904/3940] Built LCM.AverageTransform (4.3s)
+✔ [3905/3940] Built Robin1984.GRH.LogDerivative (3.4s)
+✔ [3906/3940] Built PrimeNumberTheoremAnd.Mathlib.NumberTheory.LSeries.RiemannXiDivisorZeros (4.1s)
+✔ [3908/3940] Built Robin1984.GRH.PositiveMellinMeasure (4.0s)
+✔ [3909/3940] Built PrimeNumberTheoremAnd.IEANTN.RobinXiZeroSummability (5.0s)
+✔ [3912/3940] Built Robin1984.NicolasLandau.XiDivisorCriticalLine (7.5s)
+✔ [3913/3940] Built Robin1984.Mathlib.Probability.Moments.MGFAnalyticContinuation (6.5s)
+✔ [3914/3940] Built Robin1984.NicolasLandau.XiZeroConstant (6.9s)
+✔ [3915/3940] Built Robin1984.GRH.LandauFrontier (4.4s)
+ℹ [3916/3940] Built Robin1984.Mathlib.NumberTheory.LSeries.RiemannZetaReal (5.0s)
+info: Robin1984/Mathlib/NumberTheory/LSeries/RiemannZetaReal.lean:298:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [3917/3940] Built Robin1984.NicolasLandau.XiLogDerivative (6.7s)
+✔ [3918/3940] Built LCM.Kernel (8.6s)
+⚠ [3919/3940] Built Robin1984.NicolasLandau.RobinWeightedIntegral (14s)
+warning: Robin1984/NicolasLandau/RobinWeightedIntegral.lean:606:15: Variable name `hn` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hn
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Robin1984/NicolasLandau/RobinWeightedIntegral.lean:962:32: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [3920/3940] Built LCM.Comparison (10s)
+⚠ [3921/3940] Built Robin1984.NicolasLandau.WeightedMellin (11s)
+warning: Robin1984/NicolasLandau/WeightedMellin.lean:65:36: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Robin1984/NicolasLandau/WeightedMellin.lean:75:36: `if_neg` has been deprecated: Use `ite_eq_right` instead
+✔ [3922/3940] Built LCM.Weights (7.4s)
+✔ [3923/3940] Built LCM.Moments (6.2s)
+⚠ [3924/3940] Built Robin1984.NicolasLandau.WeightedZeroPairing (6.2s)
+warning: Robin1984/NicolasLandau/WeightedZeroPairing.lean:90:42: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Robin1984/NicolasLandau/WeightedZeroPairing.lean:90:55: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Robin1984/NicolasLandau/WeightedZeroPairing.lean:109:36: `if_pos` has been deprecated: Use `ite_eq_left` instead
+✔ [3925/3940] Built LCM.Landau (8.8s)
+⚠ [3926/3940] Built Robin1984.NicolasLandau.WeightedZeroInterchange (11s)
+warning: Robin1984/NicolasLandau/WeightedZeroInterchange.lean:337:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [3927/3940] Built LCM.Strip (6.2s)
+⚠ [3928/3940] Built Robin1984.NicolasLandau.WeightedGammaPairing (7.3s)
+warning: Robin1984/NicolasLandau/WeightedGammaPairing.lean:78:28: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3929/3940] Built Robin1984.NicolasLandau.WeightedPsiIntegral (5.2s)
+warning: Robin1984/NicolasLandau/WeightedPsiIntegral.lean:41:38: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Robin1984/NicolasLandau/WeightedPsiIntegral.lean:48:38: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: Robin1984/NicolasLandau/WeightedPsiIntegral.lean:132:38: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Robin1984/NicolasLandau/WeightedPsiIntegral.lean:148:38: `if_neg` has been deprecated: Use `ite_eq_right` instead
+⚠ [3930/3940] Built Robin1984.NicolasLandau.WeightedExplicitFormula (7.0s)
+warning: Robin1984/NicolasLandau/WeightedExplicitFormula.lean:62:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [3931/3940] Built Robin1984.NicolasLandau.WeightedTrivialCorrection (5.5s)
+warning: Robin1984/NicolasLandau/WeightedTrivialCorrection.lean:113:55: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Robin1984/NicolasLandau/WeightedTrivialCorrection.lean:113:55: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Robin1984/NicolasLandau/WeightedTrivialCorrection.lean:195:38: `if_pos` has been deprecated: Use `ite_eq_left` instead
+⚠ [3932/3940] Built Robin1984.NicolasLandau.WeightedPsiError (4.4s)
+warning: Robin1984/NicolasLandau/WeightedPsiError.lean:80:24: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Robin1984/NicolasLandau/WeightedPsiError.lean:80:24: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [3933/3940] Built LCM.Means (4.7s)
+✔ [3934/3940] Built LCM.Forward (3.3s)
+✔ [3935/3940] Built LCM.Margin (6.7s)
+✔ [3936/3940] Built LCM.Grid (4.0s)
+✔ [3937/3940] Built LCM.Rate (3.8s)
+✔ [3938/3940] Built LCM.Swings (3.3s)
+ℹ [3939/3940] Built Proof (4.5s)
+info: Proof.lean:46:0: 'Proof.every' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:47:0: 'Proof.eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:48:0: 'Proof.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:49:0: 'Proof.tail_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:50:0: 'Proof.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:51:0: 'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:52:0: 'Proof.swings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:53:0: 'LCM.oscillate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3940 jobs).
+
+real	5m33.053s
+user	8m26.831s
+sys	1m40.649s

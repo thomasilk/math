@@ -1,0 +1,30 @@
+Test copy with one change. The original Proof.lean file is unchanged.
+--- original/Questions.lean	2026-12-14 03:27:27.953412069 +0100
++++ Questions.lean	2026-12-14 03:39:34.553001749 +0100
+@@ -58,3 +58,3 @@
+      if m = 3 then (if k = 0 then 111 else 110)
+-     else (if k = 0 then 374 else 371)) ≤ B)
++     else (if k = 0 then 374 else 374)) ≤ B)
+ 
+Proof.lean:68:20: error: Application type mismatch: The argument
+  sharp hm
+has type
+  Delay m ?m.17 ?m.18 ↔ m ≤ 4 ∧ price m ?m.18 ≤ ?m.17
+but is expected to have type
+  Delay m B k ↔
+    m ≤ 4 ∧
+      (if m = 1 then 5
+        else if m = 2 then 29 else if m = 3 then if k = 0 then 111 else 110 else if k = 0 then 374 else 374) ≤
+        B
+in the application
+  Iff.trans delay (sharp hm)
+'Proof.seedValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.singleWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.atEquality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.thresholdTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.alphabet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.prices' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Proof.allFuture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.noMessage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean exit code 1

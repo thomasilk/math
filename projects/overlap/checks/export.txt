@@ -1,0 +1,36 @@
+Targets
+Proof.reconstruction
+Proof.joint
+Proof.common
+Proof.modularity
+Proof.compatible
+Proof.shared
+Proof.relative
+Proof.cheng
+Proof.towers
+Proof.both
+Proof.separation
+Proof.exponentials
+Proof.recipe
+Proof.absolute
+Proof.optimal
+Proof.compare
+Proof.histories
+Proof.forest
+Proof.delay
+Proof.prefixes
+Proof.relations
+
+First build
+
+real	0m26.844s
+user	0m16.838s
+sys	0m2.131s
+e7410ac64743a44bb1b9d91313f873a269587979b9bf80bb3e70261e803c9e49  -
+
+Fresh Lake build
+
+real	0m27.183s
+user	0m15.702s
+sys	0m2.569s
+e7410ac64743a44bb1b9d91313f873a269587979b9bf80bb3e70261e803c9e49  -

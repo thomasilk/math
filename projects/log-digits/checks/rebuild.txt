@@ -1,0 +1,68 @@
+ℹ [2742/2742] Replayed Proof
+info: Proof.lean:232:0: 'Proof.readable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:233:0: 'Proof.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:234:0: 'Proof.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:235:0: 'Proof.greedy_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:236:0: 'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:237:0: 'Proof.right_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:238:0: 'Proof.periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:239:0: 'Proof.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:240:0: 'Proof.aperiodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:241:0: 'Proof.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:242:0: 'Proof.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:243:0: 'Proof.tail_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:244:0: 'Proof.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:245:0: 'Proof.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:246:0: 'Proof.profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:247:0: 'Proof.realizations' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:248:0: 'Proof.prediction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:249:0: 'Proof.returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:250:0: 'Proof.earliest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:251:0: 'Proof.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:252:0: 'Proof.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:253:0: 'Proof.indistinguishable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:254:0: 'Proof.fixedCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:255:0: 'Proof.totalCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:256:0: 'Proof.algebraicInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2742 jobs).
+fe1c1019637749600a31e64fc426f1f5fad590d98d648eacbb51c1d8e0b392ff  clients.ndjson.zst (uncompressed)
+20719a7cfe5f267dfc5856f0c91e33168684784f7f94d06031997bb006ee3b54  discrepancy.ndjson.zst (uncompressed)
+   Compiling apply_export v0.1.0 (join)
+    Finished `release` profile [optimized] target(s) in 3.26s
+Original export: 1164148 names, 10871 levels, 36313773 expressions, 173164 declaration records
+Using theorem OAI.NumberTheory.Transcendence.Schanuel.exists_derivation_discrepancy_eq (name 1164145)
+Identical shared declaration records: 29141
+After client import: 1169634 names, 10871 levels, 36588502 expressions, 174305 declaration records
+Proof.periodic.applied  type 36461683  proof 36588504
+Proof.collision.applied  type 36461855  proof 36588506
+Proof.aperiodic.applied  type 36461951  proof 36588508
+Proof.recurrence.applied  type 36468022  proof 36588510
+Proof.two.applied  type 36481955  proof 36588512
+Proof.tail_test.applied  type 36492103  proof 36588514
+Proof.path.applied  type 36492464  proof 36588516
+Proof.cutoff.applied  type 36492702  proof 36588518
+Proof.profiles.applied  type 36542581  proof 36588520
+Proof.realizations.applied  type 36542692  proof 36588522
+Proof.prediction.applied  type 36563475  proof 36588524
+Proof.returns.applied  type 36570221  proof 36588526
+Proof.earliest.applied  type 36570834  proof 36588528
+Proof.universal.applied  type 36575060  proof 36588530
+Proof.classify.applied  type 36575538  proof 36588532
+Proof.indistinguishable.applied  type 36575592  proof 36588534
+Proof.fixedCount.applied  type 36576127  proof 36588536
+Proof.totalCount.applied  type 36588427  proof 36588538
+Proof.algebraicInput.applied  type 36588482  proof 36588540
+Final export: 1169653 names, 10871 levels, 36588541 expressions, 174324 declaration records
+ffdfb695d9766fdd81a6369ecea75fa186f24b4356003bc7af529876c8decfe0  rebuilt.ndjson.zst (uncompressed)
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 180436 declarations with no errors
+
+real	5m39.991s
+user	9m0.438s
+sys	0m19.652s
+exit code 0

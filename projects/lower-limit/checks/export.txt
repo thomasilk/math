@@ -1,0 +1,5 @@
+
+real	0m54.023s
+user	0m27.339s
+sys	0m4.385s
+7be8bb7aba9781ee6823392bfb48f6c2b827eb8f22afbec3a11df07f39266a0c  proof.ndjson

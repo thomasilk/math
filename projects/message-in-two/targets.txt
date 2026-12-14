@@ -1,0 +1,9 @@
+Proof.seedValue
+Proof.singleWord
+Proof.atEquality
+Proof.above
+Proof.thresholdTest
+Proof.alphabet
+Proof.prices
+Proof.allFuture
+Proof.noMessage

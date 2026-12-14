@@ -1,0 +1,766 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={A message in the number 2},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\emergencystretch=2em
+\newcommand{\leanpage}[1]{\smallfoot{Lean files in \texttt{MathLab/}\quad #1}}
+\newcommand{\Lk}[2]{L_{#1}(#2)}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\capa}{\text{cap}}
+\newcommand{\receipt}[1]{{\sffamily\color{accent}#1}}
+\newcommand{\wide}[1]{\begin{center}\colorbox{pale}{\parbox{.923\linewidth}{\centering\vspace{4pt}#1\vspace{4pt}}}\end{center}}
+\begin{document}
+\fontsize{13.1pt}{15.8pt}\selectfont
+\kicker{A WORKED INVESTIGATION \quad / \quad LOGARITHMS}
+{\fontsize{31}{35}\selectfont\bfseries\color{ink}A message in the number 2\par}
+\vspace{11pt}
+
+Here are two ways to start writing the same number. Focus on the two colored columns.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\normalsize}]
+\fill[pale,rounded corners=4pt](5.55,-.35) rectangle (8,2.38);
+\foreach \x/\a/\b/\r in {0/1/1/1,1/76/76/0,2/7/7/3,3/48/48/0,4/57/57/1,5/231/235/3,6/374/2/2,7/1/13/1}{
+\node[text=ink] at (1.03+.01+1.045*\x,2) {$\a$};
+\node[text=ink] at (1.03+.01+1.045*\x,1.15) {$\b$};
+\node[text=accent] at (1.03+.01+1.045*\x,.05) {$\r$};}
+\draw[accent!55] (.55,.59)--(9,.59);
+\node[anchor=east,text=ink] at (.4,2) {\sffamily A};
+\node[anchor=east,text=ink] at (.4,1.15) {\sffamily B};
+\node[anchor=east,text=accent] at (.4,.05) {\sffamily Read};
+\node[anchor=west,text=ink] at (9.15,2) {\sffamily\small current symbol};
+\node[anchor=west,text=ink] at (9.15,1.15) {\sffamily\small one symbol ahead};
+\node[anchor=west,text=accent] at (9.15,.05) {\sffamily\small remainder by 4};
+\end{tikzpicture}
+\end{center}
+Dividing by four gives the same remainders in both rows. The first four remainders spell the letter L and the next four spell y. The next two letters in our example are r and a.
+
+\key{What makes it a spelling of 2?} Each written digit $d$ stands for a rule. Add $d+2$ to the rest, then take the natural logarithm. Keep the chain going. Both rows can be continued so the answer is exactly 2.
+
+\key{What changes when we look ahead?} Seeing the seventh symbol in time to write the sixth digit lets us choose 235. Then we can write 2 in the next place. With a single rule that must cope with every continuation, 374 can be necessary.
+
+\wide{\key{One symbol of advance warning is as useful as knowing the whole future.} We will prove the exact limits.}
+
+\smallfoot{Worked out for this study. The bounds have Lean proofs with no number-theory conjecture as input. The final power-series application is a written argument. No claim of publication priority is made.}
+
+\pg{01}{First contact}{What is being sent?}
+A number can have many descriptions. The choice of description can carry information. A familiar pair is $1/2=2/4$. Choose one fraction for yes and the other for no. The recipient needs the written fraction to learn your choice.
+
+We will give one number a whole sequence of choices. Each item in the sequence is an ordinary nonnegative integer. We call that item a \emph{digit}, even if it takes several decimal places to print.
+
+\step{The message}{Split a byte into four groups of two bits. Each group is a symbol from $\{0,1,2,3\}$. The byte for the letter L has value 76.}
+\[
+     76=1\cdot4^3+0\cdot4^2+3\cdot4+0.
+\]
+So the four symbols are $1,0,3,0$.
+
+\step{The written digits}{Choose $1,76,7,48$. Take each digit modulo 4 to recover the four symbols. For example, $7=4+3$.}
+\[
+\begin{array}{r|rrrr}
+\text{digit}&1&76&7&48\\
+\text{remainder}&1&0&3&0
+\end{array}
+\]
+
+\step{The constraint}{The digits also have to fit together as a chain of logarithms with value 2. Being able to spell the message is the easy part. Keeping the chain at the right value is the problem.}
+
+A receiver with the digits, the length and the convention can read the text. A receiver given only the real number 2 learns no message. This scheme provides no secrecy.
+
+\smallfoot{Try \texttt{experiment/Encode.html}. It runs offline. Text uses UTF-8 and each byte contributes four symbols, most significant first.}
+
+\pg{02}{First contact}{Read backward, choose forward}
+Let $x$ be the number we want the current part of the chain to equal. If the next written digit is $d$ and the rest of the chain has value $y$, we need
+\[
+   x=\log(y+d+2).
+\]
+Equivalently, the remaining job is to spell the number
+\[
+   \boxed{y=\e^x-d-2.}
+\]
+There is no guessing the next value once we choose $d$.
+
+\begin{center}
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+Step & Current $x$ & Digit $d$ & Remaining $y$\\
+\midrule
+1&2.000000&1&4.389056\\
+2&4.389056&76&2.564338\\
+3&2.564338&7&3.992059\\
+4&3.992059&48&4.166296\\
+\bottomrule
+\end{tabular}
+\end{center}
+Values in the table are rounded. Reading backward from the true final value gives exactly 2. Reading backward from zero gives
+\[
+  \log\big(3+\log(78+\log(9+\log(50)))\big)
+       \simeq 1.999989619102.
+\]
+Keeping more digits improves the estimate. The trick is to keep the remaining values bounded.
+
+\key{One practical warning.} Carrying only six decimal places forward can quickly choose a wrong digit. We print small numbers here for orientation. Every choice affecting the bounds below will be justified by inequalities with outward rounding.
+
+\smallfoot{Indexing in the proof starts at 0. The first digit is $b_0$, the value before it is $x_0=2$, and the next value is $x_1$.}
+
+\pg{03}{The question}{How much freedom do we have?}
+Fix a positive integer $m$. The sender sees symbols $a_i$ in $\{0,\ldots,m-1\}$. A valid spelling of $t$ consists of nonnegative integer digits $b_i$ and positive bounded real values $x_i$ satisfying
+\[
+  x_0=t,\qquad \e^{x_i}=x_{i+1}+b_i+2,\qquad b_i\bmod m=a_i.
+\]
+The symbols can continue forever. A finite message can be followed by zero symbols. The written digits used for those zeros can be positive multiples of $m$.
+
+\step{The alphabet limit}{For $t>0$, every message on $m$ symbols can be sent with bounded digits precisely when}
+\[
+       \boxed{m+1\le \e^t-t.}
+\]
+In particular, 2 permits four symbols. Five fail.
+
+\step{The digit limit at 2}{The table gives the least $B$ that works for all messages if digits must lie in $0,\ldots,B$.}
+\begin{center}
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+$m$ & Current and past & One ahead & All future\\
+\midrule
+1 & 5 & 5 & 5\\
+2 & 29 & 29 & 29\\
+3 & 111 & 110 & 110\\
+4 & 374 & 371 & 371\\
+\bottomrule
+\end{tabular}
+\end{center}
+Having two, three or any greater number of future symbols gives the same column as one. Even the very first row is interesting. It says that no bounded spelling of 2 can use only $0,1,2,3,4$.
+
+\smallfoot{The alphabet test on page 8 and all the entries of this table are proved in Lean. See the statements in \texttt{Questions.lean}.}
+
+
+\pg{04}{The baseline}{An infinite chain has a definite value}
+For any $k\ge0$, define $R_k$ as the positive solution of
+\[
+       \e^{R_k}=R_k+k+2.
+\]
+There is exactly one since $\e^s-s$ increases strictly from 1 to infinity on $[0,\infty)$. The constant stream $k,k,\ldots$ reads as $R_k$. Write $r=R_0$. In particular $1<r<4/3$.
+
+Suppose $0\le b_i\le B$. Put $L_d(s)=\log(s+d+2)$. Every $L_d$ for $0\le d\le B$ takes $[r,R_B]$ into itself. The smallest possible output is $L_0(r)=r$ and the largest is $L_B(R_B)=R_B$.
+
+On the whole nonnegative line the derivative of $L_d$ is at most $1/(d+2)\le 1/2$. Read the first $n$ digits backward starting with $r$. Adding any number of further digits changes the result by at most
+\[
+             (R_B-r)\,2^{-n}.
+\]
+Thus these estimates converge. Repeat for each suffix. Continuity gives a valid reading, and any two bounded readings agree by applying the same estimate to their bounded difference through arbitrarily many digits.
+
+\key{Notation.} Write $X(b)$ for the answer. Every tail also lies between $r$ and $R_B$. More generally, if all digits from some point on lie in $[u,v]$, the value at that point lies in $[R_u,R_v]$. This follows by starting the same argument there.
+
+In the other direction, bounded positive readings automatically have bounded digits since $b_i<\e^{x_i}$.
+
+\leanpage{CodeBounded, CodeInfinite, MessageOrder, MessageUniversal}
+
+\pg{05}{The baseline}{The cheapest spelling of a message}
+Given a message $a$, first use the symbol itself as the digit. This gives a baseline value $X(a)$ and baseline tails $\alpha_i$.
+
+Every spelling carrying that message uses digits of the form
+\[
+           b_i=a_i+m j_i,\qquad j_i=0,1,2,\ldots.
+\]
+Increasing even one digit increases the value if none of the other digits decreases.
+
+\step{Weak inequality}{Read two finite prefixes backward from the same $r$. Each step is increasing in the digit and the tail. The inequalities survive when we take limits. This applies at every suffix, so $x_i\ge\alpha_i$ for every $i$.}
+
+\step{Strict inequality}{If there is a first digit where $b_i>a_i$, then $x_{i+1}\ge\alpha_{i+1}$ makes $x_i>\alpha_i$. The same earlier logarithms propagate that strict inequality back to the start.}
+
+This already sorts two of the three cases.
+\begin{center}
+\begin{tabular}{@{}l l@{}}
+\toprule
+Target & Spellings carrying $a$\\
+\midrule
+$t<X(a)$ & None\\
+$t=X(a)$ & Exactly one, namely $a$\\
+$t>X(a)$ & As many as there are infinite bit strings\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row is the surprising one. No matter how little extra room we have at the start, eventually we can choose between two digits at \emph{every} step while preserving the message.
+
+\leanpage{MessageOrder, MessageLift}
+
+\pg{06}{The baseline}{How to keep spare room forever}
+Assume $x_0=t>\alpha_0$ and put $g_i=x_i-\alpha_i$. Let
+\[
+           D_i=\e^{x_i}-\e^{\alpha_i}.
+\]
+When $g_i\ge0$, the inequality $\e^s\ge 1+s$ gives
+\[
+      D_i\ge \e^{\alpha_i}g_i\ge (r+2)g_i>3g_i
+         \qquad\text{if }g_i>0.
+\]
+The next gap is exactly $g_{i+1}=D_i-m j_i$.
+
+\step{Grow the gap}{Choose $j_i=0$ until $g_i\ge m$. This takes finitely many steps since each positive gap at least doubles.}
+
+\step{Keep the gap}{Once $g_i\ge m$, calculate}
+\[
+          q_i=\left\lfloor\frac{D_i-m}{m}\right\rfloor.
+\]
+Then $q_i\ge2$. Choose $j_i=q_i$ or $j_i=q_i-1$. In the first case $m\le g_{i+1}<2m$, and in the second $2m\le g_{i+1}<3m$.
+
+From the next step onward all tails are bounded by $R_{m-1}+3m$. Every subsequent choice is legal. Two different bit strings first choose different digits at the first position where their bits differ. This gives an injection of infinite bit strings into the spellings.
+
+There are at most that many integer sequences, since we can encode each integer by a run of ones followed by a zero. This proves the last row of the previous table.
+
+\leanpage{MessageChoice, MessageRun, MessageLift}
+
+\pg{07}{The alphabet}{A single hard message gives the answer}
+Which message has the largest baseline value? The constant message with symbol $m-1$ at every position. It is at least as large as every other message coordinate by coordinate.
+
+Its value $R_{m-1}$ therefore determines the cutoff. For any $t>0$,
+\[
+\begin{aligned}
+  &\text{every message can be written at }t\\
+  &\qquad\Longleftrightarrow R_{m-1}\le t\\
+  &\qquad\Longleftrightarrow m+1\le\e^t-t.
+\end{aligned}
+\]
+The last step uses strict increase of $\e^s-s$ for positive $s$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[ink,->,thick](0,0)--(12.8,0);
+\foreach \p/\name/\lab in {1/0/1.146,4.4/1/1.505,6.9/2/1.749,8.8/3/1.937,10.45/4/2.091}{
+\draw[accent,thick] (\p,-.13)--(\p,.15);
+\node[text=accent,above] at (\p,.17) {$R_{\name}$};
+\node[text=ink,below] at (\p,-.15) {\small $\lab$};}
+\draw[spot,very thick](9.5,-.14)--(9.5,1.04);
+\node[above,text=spot] at (9.5,1.04) {\sffamily\bfseries Target 2};
+\end{tikzpicture}
+\end{center}
+
+As $7<\e^2<8$, the largest possible $m$ at 2 is 4. Moreover $2>R_3$, so each four-symbol message has continuum many spellings if we impose no common cap.
+
+The same argument works without changing any other part of the construction at $t=3$. Here $20<\e^3<21$, so the maximum alphabet has 16 symbols. An increase of one in the target produces a fourfold increase in this capacity.
+
+\leanpage{MessageUniversal. The example at 3 follows by substitution.}
+
+\pg{08}{Uniform caps}{When must the decision be made?}
+From now on the target is 2 and we want a single cap $B$ that works for all messages with a given alphabet.
+
+\step{No lookahead}{At step $n$, the written digit can depend on the input symbols $a_0,\ldots,a_n$. We call such a rule causal. If two messages agree through $a_n$, their first $n+1$ digits agree.}
+
+\step{Lookahead of $k$}{The digit at step $n$ may depend on all symbols through $a_{n+k}$. The same rule has to work for every message.}
+
+\step{The whole future}{For every message there need only exist some valid bounded spelling with the prescribed cap. No dependence on finite prefixes is required.}
+
+These choices give two useful directions of reasoning.
+\[
+\begin{array}{c}
+\text{A causal construction works with any delay.}\\[3pt]
+\Downarrow\\[3pt]
+\text{One more symbol can only help.}\\[3pt]
+\Downarrow\\[3pt]
+\text{A failure with the whole future rules out every delay.}
+\end{array}
+\]
+To prove sharpness we will build causal and one-symbol rules. We will then find individual messages that defeat every method at a cap one unit below the best one-symbol cap. A separate argument forces a higher cost for causal rules in the last two rows.
+
+\key{Watch the quantifiers.} A formula producing all digits from the whole infinite message does not immediately give an online method. That distinction accounts for the differences 111 versus 110 and 374 versus 371.
+
+\leanpage{MessageDelay. The scope of each quantifier is explicit in Questions.lean.}
+
+
+\pg{09}{Construction}{Tile the possible next values}
+The hardest part of an infinite problem is deciding what information must survive to the next step. Here a single interval is enough.
+
+For each symbol $a$ choose an interval $I_a=[L_a,L_a+m]$, initially containing 2. Suppose the current value $x$ lies in $I_a$ and the next symbol is $c$. We want to put the next value in $I_c$.
+
+The allowed written digits are $a,a+m,\ldots,a+m k_a$, where $k_a=\lfloor(B-a)/m\rfloor$. Assume $B\ge m-1$. For the digit $a+m j$ the precise condition is
+\[
+          \e^x\in [L_c+a+2+m j,\ L_c+a+2+m(j+1)].
+\]
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \j in {0,...,3}{
+\fill[accent!12] (3*\j,0) rectangle ++(3,.94);
+\draw[accent,thick] (3*\j,0) rectangle ++(3,.94);
+\node[text=ink] at (1.5+3*\j,.47) {$j=\j$};}
+\node[below,anchor=north west,text=ink] at (0,-.11) {$L_c+a+2$};
+\node[below,anchor=north east,text=ink] at (12,-.11) {$L_c+a+2+4m$};
+\draw[spot,very thick,->] (7.8,1.68)--(7.8,.97);
+\node[above,text=spot] at (7.8,1.65) {$\e^x$};
+\end{tikzpicture}
+\end{center}
+The right endpoint of each interval is the left endpoint of the next. For four choices of $j$ the picture has four tiles. For a hundred choices the same argument works.
+
+Only the two outside edges need checking. This replaces an infinite search through sequences by two inequalities for each pair of symbols.
+
+\leanpage{MessageTile}
+
+\pg{10}{Construction}{Two checks and one formula}
+The tests for every pair $a,c$ are
+\[
+ \begin{aligned}
+  \e^{L_a}&\ge L_c+a+2,\\
+  \e^{L_a+m}&\le L_c+m+a+2+m k_a.
+ \end{aligned}
+\]
+They cover the entire interval $I_a$ because the exponential is increasing. Now set
+\[
+ W=\e^x-L_c-a-2,\qquad
+ j=\min\bigl(k_a,\lfloor W/m\rfloor\bigr).
+\]
+Then $0\le W\le m(k_a+1)$ and $mj\le W\le m(j+1)$. The minimum handles the very last endpoint. Write $b=a+mj$. This leaves
+\[
+        x_{\rm next}=\e^x-b-2=L_c+W-mj\in I_c.
+\]
+
+\step{Why this runs forever}{We started inside every $I_a$. After one step we are ready for the next symbol. Induction keeps the values inside a finite union of bounded positive intervals.}
+
+\step{Why the delay is one}{The current value depends on earlier choices. The only fresh input apart from $a$ is the interval for the following symbol $c$. If two messages agree through that symbol, all computations for the present digit agree.}
+
+\step{Why sometimes zero}{When every $L_c$ is the same, its value is known without seeing $c$. That gives a causal rule.}
+
+\leanpage{MessageTile, MessageInvariant, MessageEncoder}
+
+\pg{11}{Construction}{A complete set of interval choices}
+Here are the left endpoints. Each interval has length $m$. Entries terminating after three decimals are exact rationals. Repeated entries within a row have the same role.
+
+{\small
+\begin{center}
+\begin{tabular}{@{}rrr rrrr@{}}
+\toprule
+$m$ & Lookahead & $B$ & $L_0$ & $L_1$ & $L_2$ & $L_3$\\
+\midrule
+1&0&5&1.147&&&\\
+2&0&29&1.506&1.506&&\\
+3&0&111&1.750&1.750&1.750&\\
+3&1&110&1.600&1.600&1.750&\\
+4&0&374&1.937&1.937&1.937&1.937\\
+4&1&371&1.900&1.900&1.900&1.937\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\key{Check the last row by hand.} All $k_a$ are 92, so the largest written digits by residue are 368, 369, 370 and 371.
+
+For the lower tests the most demanding next interval starts at 1.937. For $a=0,1,2$ it suffices to check $\e^{1.900}>5.937$. For $a=3$ the test is $\e^{1.937}>6.937$.
+
+For the upper tests take the smallest next start, 1.900. For $a=0,1,2$ check $\e^{5.900}<375.900$. For $a=3$ check $\e^{5.937}<378.900$.
+
+The smallest margin among the last row's tests is just over $0.000906$. On page 19 we explain an integer proof of all the comparisons. We now have upper bounds for every entry of the table on page 4.
+
+\leanpage{MessagePlans, MessageOne. The interval values in Lean use the function \texttt{q} for thousandths.}
+
+\pg{12}{Construction}{How the word Lyra uses advance warning}
+The four UTF-8 bytes of Lyra give the following symbols.
+\[
+       \underbrace{1030}_{\rm L}\quad\underbrace{1321}_{\rm y}
+       \quad\underbrace{1302}_{\rm r}\quad\underbrace{1201}_{\rm a}
+\]
+After five written digits the remaining value is about $5.4761925873$. The next symbol is 3. Two plausible written digits are 231 and 235. Subtracting them after applying the exponential and subtracting 2 leaves the values shown below.
+\begin{center}
+\begin{tabular}{@{}r r l@{}}
+\toprule
+Digit & Remainder of the chain & Can serve next symbol\\
+\midrule
+231 & $5.9352482369$ & 3 in the one-ahead rule\\
+235 & $1.9352482369$ & 0, 1 or 2 in that rule\\
+\bottomrule
+\end{tabular}
+\end{center}
+The causal rule has to keep the state in $[1.937,5.937]$, so it picks 231. The one-ahead rule sees the next symbol 2 and needs $[1.900,5.900]$, so it picks 235. The next digits are then 374 and 2 respectively.
+
+The two complete prefixes for the four letters are
+\begin{center}
+{\small\ttfamily
+1 76 7 48 57 231 374 1 225 163 260 106 41 30 188 145\\[4pt]
+1 76 7 48 57 235 2 13 33 23 220 42 325 46 12 21.}
+\end{center}
+Both give exactly the listed symbols as residues. Follow them with the same zero \emph{message} and continue choosing written digits by the corresponding rules. The two infinite spellings have equal value.
+
+\smallfoot{These digits come from the interval algorithm and the experiment. The next pages prove lower bounds against all possible algorithms.}
+
+\pg{13}{Lower bounds}{How to disprove a cap}
+We must rule out every way to spell a message. A failed attempt by one strategy will not do that. The following search keeps \emph{all} possibilities until each has a reason to fail.
+
+\step{Before the message}{Write down the single possible value 2.}
+
+\step{At each symbol $a$}{For every value $x$ still on the list, try every digit $b$ with $0\le b\le B$ and $b\bmod m=a$. Add $\e^x-b-2$ to the next list if it could be a legal remaining value.}
+
+\step{Which values can we discard?}{If the entire spelling uses digits at most $B$, the suffix argument on page 5 puts every value in $[R_0,R_B]$. So we may use any larger interval and discard everything outside it.}
+
+\step{At the end of the test word}{Suppose we now repeat the symbol $m-1$ forever. If its largest allowable digit is $H$, every remaining digit lies between $m-1$ and $H$. The value must be in $[R_{m-1},R_H]$.}
+
+For the caps we test against this continuation, $B$ is a multiple of $m$. Thus $H=B+1-m$. If the final list is empty, the test word followed by that constant continuation defeats the cap, even for a sender who has read the entire message.
+
+\wide{\key{It is safe to keep too many candidates.} An impossibility proof needs only the guarantee that a genuine candidate could never have been lost.}
+
+\leanpage{MessageBounds, MessageEliminate, MessageAbsolute}
+
+
+\pg{14}{Lower bounds}{A message that defeats 370}
+Take $m=4$, $B=370$. Send
+\[
+                   0,\ 1,\ 0,\ 1,\ 2,\ 3,\ 3,\ 3,\ \ldots
+\]
+with all further symbols equal to 3. Throughout, use the loose bound $1\le x\le6$. After five symbols every later digit is at least 3 and at most 367. At that point
+\[
+       1.935\le R_3\le x\le R_{367}\le5.930.
+\]
+
+Here are the surviving values after the loose test. The table shows decimals rounded for reading. The certificate operates with intervals.
+\begin{center}
+\begin{tabular}{@{}l r r@{}}
+\toprule
+Symbols seen & \multicolumn{2}{c}{Possible remaining values}\\
+\midrule
+None & 2 & \\
+0 & 5.389056 & 1.389056\\
+01 & 3.996577 & 1.011062\\
+010 & 4.411573 & \\
+0101 & 3.398942 & \\
+01012 & 5.932408 & 1.932408\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two values are on opposite sides of the permitted interval. The first is too large by more than $0.002$. The second is too small by more than $0.002$.
+
+In the last step the two relevant digits are 22 and 26. The four-unit spacing that let us tile intervals is now the obstruction. The target interval sits wholly between consecutive possibilities.
+
+\leanpage{MessageObstructions, theorem \texttt{exclude370}. The preceding constant digit bound uses MessageUniversal.}
+
+\pg{15}{Lower bounds}{The other three tests}
+Here are the remaining tests when the entire future is available. For each row, send the listed word followed by $m-1$ forever. The first word consists of thirty zeros.
+{\small
+\begin{center}
+\begin{tabular}{@{}rrlll@{}}
+\toprule
+$m$ & $B$ & Word & Throughout & At the end\\
+\midrule
+1&4&$0^{30}$&$[1.146,2.091]$&$[1.146,2.091]$\\
+2&28&01001&$[1,4]$&$[1.500,3.485]$\\
+3&109&0111&$[1,5]$&$[1.748,4.738]$\\
+\bottomrule
+\end{tabular}
+\end{center}}
+The possible values nearest the required final interval fall on opposite sides. Values farther away are discarded too.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$m$ & Below & Above\\
+\midrule
+1 & 1.102778 & 2.102778\\
+2 & 1.492245 & 3.492245\\
+3 & 1.743939 & 4.743939\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first row has no message choice at all. For 29 steps there is exactly one surviving path. At the thirtieth step the gap between adjacent possible values defeats the cap. In fact $R_4-R_0<1$, so already at the start at most one digit can ever survive at each step.
+
+These examples give lower bounds of 5, 29 and 110. Combined with the previous page this proves the whole-future and one-symbol columns. It also settles the causal cases with one and two symbols.
+
+\leanpage{MessageOne, MessageObstructions. See \texttt{experiment/check.py} for an independent numerical search through the same branches.}
+
+\pg{16}{Lower bounds}{The future constrains the present}
+Consider any causal method. After any fixed prefix of $n$ symbols, its first $n$ written digits are fixed, hence so is its remaining value $x_n$.
+
+We can now choose between two different continuations. Each choice must still be possible, starting at that same $x_n$.
+
+\step{Force a large lower limit}{Continue with the symbol $m-1$ forever. All future digits are at least $m-1$, so $x_n\ge R_{m-1}$.}
+
+\step{Force a small upper limit}{Put $H=B+1-m$ and continue with the residue of $H$ modulo $m$. We may assume $B\ge m-1$. No future digit can exceed $H$ since the next representative is $H+m=B+1$. Thus $x_n\le R_H$.}
+
+Combining the two gives
+\[
+          \boxed{R_{m-1}\le x_n\le R_{B+1-m}
+                         \quad\text{at every step}.}
+\]
+This is stronger than the bound $R_0\le x_n\le R_B$ used previously.
+
+A method with one symbol of lookahead has an escape. When we change the continuation, we can change the last written digit of the prefix. That changes $x_n$. The two continuations can therefore impose bounds on \emph{different} values. This is exactly what happened in the word Lyra.
+
+\smallfoot{The two continuation arguments are combined in \lean{all\_options} in MessageFuture, under \lean{MathLab.LogCode.Residue}. The lemma \lean{at\_most} in MessageDelay proves the residue bound.}
+
+\pg{17}{Lower bounds}{The two causal gaps}
+Apply the branch test using the stronger interval on the previous page at every step.
+\begin{center}
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$m$ & $B$ & Prefix & Required throughout\\
+\midrule
+3 & 110 & 0111 & $[1.748,4.743]$\\
+4 & 373 & 103013 & $[1.936,5.935]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With three symbols, the first three steps force the values
+\[
+         2.389056\ \text{(approximately)},\quad
+         1.903198,\quad 3.707307.
+\]
+The next symbol leaves possibilities near $4.743939$ and $1.743939$. Neither fits.
+
+With four symbols, the first five written digits are forced to be $1,76,7,48,57$. At the next step the possibilities nearest the required interval are
+\[
+            1.9352482368\ldots
+          \quad\text{and}\quad 5.9352482368\ldots.
+\]
+The larger one exceeds the upper bound by less than $0.00025$. Rounded arithmetic might miss that. No written digit leaves both continuations possible.
+
+Thus 111 and 374 are necessary for causal encoding. We already have constructions at those caps. All the bounds on page 4 now match.
+
+\wide{\key{What was the scarce resource?} The sender had to keep enough choices open for a symbol that had not yet arrived.}
+
+\leanpage{MessageFuture, MessageObstructions, MessageSharp}
+
+\pg{18}{Numerical proof}{How integers certify the exponential}
+Comparisons of exponentials appear in the construction, the bounds on $R_k$ and the lower-bound searches. We can verify all three with one small lemma.
+
+Suppose we want to enclose $\e^x$ for a grid point $x=d/P$, where $P=10^{24}$. Put $N=2^{100}$, $K=PN$, $S=10^{80}$. For $0\le d<K$, apply $\e^u\ge1+u$ at $u=d/K$ and at $-u$. It gives
+\[
+              1+\frac{d}{K}\le \e^{x/N}
+                    \le\frac{K}{K-d}.
+\]
+Start with integer bounds in units of $1/S$,
+\[
+ \ell=\left\lfloor S\frac{K+d}{K}\right\rfloor,\qquad
+ h=\left\lfloor S\frac{K}{K-d}\right\rfloor+1.
+\]
+Square 100 times, updating both integers at every step.
+\[
+  \ell\gets\lfloor\ell^2/S\rfloor,\qquad
+  h\gets\lfloor h^2/S\rfloor+1.
+\]
+Positivity and monotonicity of squaring show that the lower bound remains below the desired value and the upper bound stays above it. At step 100 the exponent is $x$. Convert the resulting bounds to units of $1/P$ with one more outward division.
+
+The proof needs no estimate of how many decimal places survive. If the interval is too wide the check simply cannot certify the desired separation.
+
+\leanpage{MessageSquaring, MessageSmall, MessageGrid}
+
+\pg{19}{Numerical proof}{Why no branch disappears by accident}
+Suppose the true current value lies in $[\ell/P,h/P]$. Use the lower exponential bound at $\ell/P$ and the upper at $h/P$. Subtract $b+2$ from each to enclose the next possible value.
+
+For integer arithmetic we can clip a negative endpoint up to zero. This keeps every positive candidate. If an upper endpoint was negative, there was no positive candidate for that transition.
+
+\step{When to reject}{Reject a branch only when its entire interval lies strictly to one side of the permitted interval. Touching even one endpoint is enough to keep it. If an exponential bound would require an input outside its proved range, the test fails to certify the rejection.}
+
+\step{What is proved}{Induct on the length of the remaining test word. A genuine spelling must have some allowed next digit and a next value in the corresponding interval. The induction hypothesis guarantees that this branch cannot be rejected. Therefore a successful rejection of every branch rules out a genuine spelling.}
+
+\step{How the constants are checked}{For positive $u$, compare $\e^u$ with $u+k+2$ to decide on which side of $R_k$ the number $u$ lies. This uses exactly the same exponential bounds.}
+
+The final comparisons reduce to natural-number arithmetic in the Lean kernel using \lean{decide +kernel}. Independent replay of the exported terms with Nanoda checked 16,994 declarations. Only propositional extensionality, choice and quotient soundness were permitted as axioms.
+
+\leanpage{MessageBounds, MessageEliminate, MessageObstructions, MessageOne}
+
+
+\pg{20}{The experiment}{Check the browser calculation}
+Open \texttt{experiment/Encode.html}. Choose UTF-8 text or a sequence of symbols. Set the delay and select a position. The page displays the interval for the next value and the spelling so far.
+
+\step{The forward calculation}{The page uses arbitrary-size integers and outward rounding. It computes the exponential by a different method from Lean. For $0\le x\le6$, first take the series at $y=x/128\le1/16$. Bound every term $y^j/j!$ and sum outward. If a term is already at most one grid unit, all later terms together are at most $1/15$ of a unit. With a fixed fallback cutoff the same conclusion follows from the geometric series. Add an extra unit above and square seven times.}
+
+\step{The comparison}{The program chooses a digit only if the two bounds give the same tile and the next interval is certified. An ambiguous comparison triggers another pass at higher precision. If still undecided, the program reports that. This is a finite implementation of a rule proved over exact real numbers.}
+
+\step{The backward calculation}{For $n$ written digits the exact error made by inserting zero at the end is positive and strictly less than}
+\[
+             \frac{6}{\prod_{i<n}(b_i+2)}.
+\]
+This follows by multiplying the derivative bounds on page 5. The remaining value is below 6. The short decimal estimate on screen is for display only.
+
+\smallfoot{The Python test independently checks 11,760 steps in 254 messages with Arb at 2,304 bits. The browser accepts up to 160 symbols or 40 UTF-8 bytes at a time. These are interface limits.}
+
+\pg{21}{A further application}{Same value, unrelated power series}
+Here is a new question to test the argument on. Given the digits of a spelling $b$, make an ordinary power series
+\[
+              G_b(z)=b_0+b_1z+b_2z^2+\cdots .
+\]
+The series converges for $|z|<1$. This is a different operation from the nested logarithms. The original number $X(b)$ comes from the logarithms.
+
+\wide{\key{Claim.} There is an explicit family of continuum many spellings of 2 using only digits from 0 through 29 whose series $G_b$ are algebraically independent over $\C(z)$.}
+
+This says that even if all the logarithm chains have \emph{exactly the same value}, no nonzero polynomial equation with rational functions of $z$ as coefficients can relate any finite selection of these series.
+
+\step{The simple idea}{Modulo 2, a spelling can carry any bit sequence we please. Make the ones extremely far apart. Give each member of the family infinitely many places of its own. Those gaps will prevent one power series from being assembled algebraically from the others.}
+
+The proof on the next three pages uses elementary algebra and the cap 29. It has no Schanuel-type hypothesis. It is a written extension of the formal results on the preceding pages.
+
+\smallfoot{A reader interested only in the encoder can skip to page 28 for the Lean file map.}
+
+\pg{22}{A further application}{Give each path its own positions}
+Number the finite binary words by starting at 1. From number $j$ go to $2j$ when the next bit is 0 and to $2j+1$ when it is 1. Every infinite bit string $f$ now defines an infinite set $J_f$ of visited numbers.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \p/\c/\x/\y/\u/\v in {1/2/6/2.75/3/1.4,1/3/6/2.75/9/1.4,2/4/3/1.4/1.5/.05,2/5/3/1.4/4.5/.05,3/6/9/1.4/7.5/.05,3/7/9/1.4/10.5/.05}
+  {\draw[ink!45,thick] (\x,\y)--(\u,\v);}
+\draw[spot,line width=2.3pt] (6,2.75)--(3,1.4)--(4.5,.05);
+\draw[accent,line width=2.3pt] (6,2.75)--(9,1.4)--(7.5,.05);
+\foreach \n/\x/\y in {1/6/2.75,2/3/1.4,3/9/1.4,4/1.5/.05,5/4.5/.05,6/7.5/.05,7/10.5/.05}
+ {\node[draw=ink!50,circle,fill=white,minimum size=7mm,text=ink] at (\x,\y) {$\n$};}
+\end{tikzpicture}
+\end{center}
+Distinct paths have only finitely many common positions. Put
+\[
+       N_j=2^{2^j},\qquad F_f(z)=\sum_{j\in J_f}z^{N_j}
+                      \quad\text{over }\mathbf F_2 .
+\]
+Here $\mathbf F_2$ is arithmetic modulo 2. The key property is $N_{j+1}/N_j\to\infty$.
+
+For any finite selection of distinct paths, discard all terms through a large common cutoff so that their sets of remaining indices are disjoint. This changes each series by a polynomial. Such translations preserve algebraic independence in both directions.
+
+We now have finitely many series with disjoint, infinite sets of indices. We will prove that they are independent.
+
+\smallfoot{The huge gaps are chosen for a proof. A finite classroom demonstration shows only the earliest positions.}
+
+\pg{23}{A further application}{Two truncations force a contradiction}
+Assume a polynomial relation
+\[
+             P(z,F_1,\ldots,F_r)=0
+\]
+over $\mathbf F_2$, after clearing denominators. Take a relation involving as few series as possible. Let $H$ be its degree in $z$ and $D$ its total degree in the other variables. Denote the truncations through index $n$ by $T_1,\ldots,T_r$.
+
+The polynomial $P(z,T_1,\ldots,T_r)$ has degree at most $H+D N_n$. Its coefficients below $N_{n+1}$ agree with the original zero series. Since $H+D N_n<N_{n+1}$ for large $n$, every sufficiently late truncation is an exact zero.
+
+Now take arbitrarily large $n$ for which the next monomial belongs to $F_r$. Only $T_r$ changes. Set
+\[
+     Q(Y)=P(z,T_1,\ldots,T_{r-1},T_r+Y).
+\]
+Each coefficient of $Q$ has degree at most $H+D N_n$ in $z$. Since $Q(z^{N_{n+1}})=0$ and these degree ranges do not overlap after the substitution, every coefficient of $Q$ must be zero.
+
+In particular, the leading coefficient of $P$ in its last variable vanishes at $z,T_1,\ldots,T_{r-1}$. Let the truncation index increase along this subsequence. Each coefficient stabilizes, so the leading coefficient vanishes at the full remaining series.
+
+It is a nonzero polynomial involving fewer series. For $r=1$ it is a nonzero polynomial in $z$ alone. Both cases contradict the choice of $P$.
+
+\smallfoot{Only one series changed between the two consecutive truncations. This is why the paths were chosen to have disjoint tails.}
+
+\pg{24}{A further application}{Lift the information back to the digits}
+For each path $f$, feed the coefficients of $F_f$ into the causal binary encoder of cap 29. Let $b(f)$ denote the resulting spelling. Its digits are integers, so reducing $G_{b(f)}$ modulo 2 makes sense and gives exactly $F_f$.
+
+\step{First lift}{If a polynomial relation over $\Q(z)$ held among the $G_{b(f)}$, clear denominators and divide out common integer factors. At least one coefficient is then odd. Reducing modulo 2 gives a nonzero relation among the $F_f$, which the preceding argument forbids.}
+
+\step{Second lift}{A complex relation after clearing denominators is a constant linear dependence among finitely many distinct formal monomials evaluated as series}
+\[
+                   z^j\prod_i G_{b(f_i)}(z)^{u_i}.
+\]
+Regard their coefficient sequences as columns of a matrix. The entries are integers. The columns have finite number, so a basis for the space spanned by the rows over $\Q$ uses only finitely many rows. The rank is unchanged on allowing complex scalars, as witnessed by minors.
+
+A complex dependence therefore gives a rational dependence, which we have already excluded. This proves algebraic independence over $\C(z)$. There are as many paths as infinite binary strings, as claimed.
+
+\wide{The number 2 is common to all these spellings. The series remember enough of the individual choices to remain algebraically independent.}
+
+\smallfoot{The proof works equally for analytic functions on the open unit disk. A polynomial identity there would imply one between their Taylor series.}
+
+\pg{25}{A further application}{Even with the message prescribed}
+We can insist that every spelling carry \emph{the same} message. Suppose $t>X(a)$ for a fixed message $a$ on $m$ symbols, and use the construction on page 7.
+
+After a fixed finite warm-up, each multiplier $j_i$ in $b_i=a_i+m j_i$ can be chosen between two consecutive integers. We can therefore prescribe its parity at each step. Use the sparse path sequences of page 23 as these parities.
+
+For the resulting series $J_f(z)=\sum_i j_i z^i$, reduction modulo 2 gives $z^h F_f(z)$ with a common delay $h$. Multiplication by $z^h$ does not change independence over the rational function field. Thus the $J_f$ are algebraically independent over $\C(z)$ by the same proof.
+
+Put $A(z)=\sum_i a_i z^i$. We have
+\[
+              G_{b(f)}(z)=A(z)+mJ_f(z).
+\]
+If $A$ is algebraic over $\C(z)$, the independence of the whole family survives adjoining it. If $A$ is transcendental over that field but remains transcendental over the field of all $J_f$, the same is true.
+
+In the remaining case $A$ becomes algebraic over a finite subset of the $J_f$. Remove that finite subset. All the others are independent over the field generated by the removed ones and its algebraic extension by $A$. Translating and scaling preserves their independence over $\C(z,A)$.
+
+Thus even with a prescribed message and target, a continuum-sized independent family exists whenever the target is strictly above the baseline. At equality there is just one possible spelling.
+
+\smallfoot{The independence statement on this page is a written corollary. Its gap construction is in MessageChoice, MessageRun and MessageLift.}
+
+
+\pg{26}{A further application}{There is no quiet arc}
+Take finitely many distinct members $G_1,\ldots,G_s$ of an independent family just constructed. Choose complex polynomials $p_i(z)$, at least one nonzero, and any polynomial $q(z)$. Consider
+\[
+                  H(z)=q(z)+\sum_{i=1}^s p_i(z)G_i(z).
+\]
+Then $H$ has only finitely many possible Taylor coefficients. Each one is a fixed finite combination of digits from finite alphabets, with finitely many exceptions at the beginning.
+
+The series cannot be rational. Otherwise clearing denominators would give a nontrivial polynomial relation among the $G_i$. In particular its coefficients cannot repeat periodically from some point on, since an eventual period sums to a rational function by the geometric series.
+
+Now apply \src{https://arxiv.org/abs/1002.0823v2}{Breuer and Simon, Theorem 5.1}. A series on a finite alphabet either has eventually periodic coefficients or has a \emph{strong natural boundary}. For every nonempty open arc $I$ of the unit circle we obtain
+\[
+          \sup_{0<r<1}\int_{\e^{\ii\theta}\in I}
+                |H(r\e^{\ii\theta})|\,\diff\theta=\infty .
+\]
+Here the integral over the arc uses one traversal. Analytic continuation through even one point would bound the integral on a sufficiently short arc about that point.
+
+All the logarithm chains in the family read as the same number. No nontrivial polynomially weighted sum of their digit series can be continued through any part of the unit circle.
+
+\smallfoot{This page uses an external analytic theorem. It is separate from the nine Lean targets. The statement concerns linear combinations with polynomial weights.}
+
+\pg{27}{Proof map}{What exactly did Lean check?}
+Start with \lean{Questions.lean}. It uses Mathlib's real exponential and elementary definitions. Its nine propositions are proved under the namespace \lean{Proof} in \lean{Proof.lean}.
+
+\begin{center}
+{\small\begin{tabular}{@{}l p{9.35cm}@{}}
+\toprule
+Theorem & Content\\
+\midrule
+\lean{seedValue} & Every bounded symbol sequence reads as a unique number.\\
+\lean{singleWord} & For one prescribed message, the baseline is the exact threshold.\\
+\lean{atEquality} & At equality, the digits are forced.\\
+\lean{above} & At strict inequality, an injection from infinite bit strings exists.\\
+\lean{thresholdTest} & Every message fits precisely when $m+1\le \e^t-t$, for positive $m,t$.\\
+\lean{alphabet} & The largest possible alphabet at 2 has size 4.\\
+\lean{prices} & For every finite delay and cap the decision agrees with the sharp table.\\
+\lean{allFuture} & One extra symbol serves every cap for which there is a spelling of every input.\\
+\lean{noMessage} & Without any message condition a spelling of 2 exists with cap $B$ exactly when $B\ge5$.\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+Each theorem uses only the three ordinary axioms listed on page 20. The library includes earlier modules that share definitions. A control changing just the answer 371 to 374 failed in Nanoda. None of these nine results assumes a discrepancy principle or Schanuel's conjecture.
+
+\smallfoot{The release contains 78 Lean modules including Questions and Proof. The checks folder records a fresh Lake build, the target list, local replay and independent kernel checks.}
+
+\pg{28}{Sources and practice}{Take the idea to another problem}
+\step{Where the question came from}{OpenAI's December 2026 paper \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L401}{Schanuel's conjecture, Theorem 1.5} led to a study of iterated logarithms. We asked which inputs can be recovered from the real value alone. The coding problem here came from dropping a periodicity condition. The encoder, its bounds and the power-series application are worked deductions of this study.}
+
+\step{The analytic theorem}{J. Breuer and B. Simon, \src{https://arxiv.org/abs/1002.0823v2}{Natural boundaries and spectral theory}, equation (1.8) and Theorem 5.1. They discuss the original results of Szeg\H{o} and Boas.}
+
+\step{Formal checks}{Lean 4.34.1, \src{https://github.com/leanprover-community/mathlib4/tree/v4.34.1}{Mathlib}, \src{https://github.com/leanprover/lean4export/tree/076e8e57707e813375e8f9da8bf989799ace9680}{lean4export} and \src{https://github.com/ammkrn/nanoda_lib/tree/0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929}{Nanoda}. The archive includes reproducible commands, source and test results.}
+
+\key{Try a change.} Replace the constant 2 inside every logarithm by 3, keeping the target equal to 2. How many symbols now fit?
+
+The hardest input is still the constant highest symbol $m-1$. Its baseline now solves $\e^x=x+m+2$. The same comparison and growing-gap proof applies because all baselines are above 1. The criterion is $m+2\le\e^2-2$, so the largest alphabet now has three symbols. Determining its sharp digit caps requires a fresh calculation.
+
+\smallfoot{Companion study note \emph{Reading a number in logarithms} treats the transcendence question behind the example.}
+\end{document}
+

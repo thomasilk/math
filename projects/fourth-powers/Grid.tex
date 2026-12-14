@@ -1,0 +1,289 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Reading a prime sum at fourth powers},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.11}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rhrepo}{https://github.com/leanprover-community/riemann-hypothesis/blob/6286ac8609d92973a2d35a9afb83bdc22e6fbe86/src}
+\newcommand{\go}[2]{\src{\rhrepo/#1}{#2}}
+\begin{document}
+\kicker{AN APPLICATION OF THE ALPÖGE--CLAUDE ARGUMENT}
+\titleof{Reading a prime sum at fourth powers}
+{\large\itshape Sharp interpolation, an example and a test for other grids}
+
+Imagine an instrument that reports once at $1$, then at $16$, then at $81$ and so on. By the time the scale reaches a trillion it has given only a thousand readings. Can an upper bound on the readings control every hidden peak?
+
+\key{The quantities.} Let $f(1),f(2),\ldots$ be arbitrary nonnegative real weights. Write $v_+=\max(v,0)$. For $\alpha\ge 0$, $c\in\R$ and $z>0$ put
+\[
+ R(z)=\sum_{m\ge1} f(m)\left(\frac1m-\frac1z\right)_+-\alpha\log z-c .
+\]
+This sum is finite at each scale. In one approach to the Riemann hypothesis, the weights count certain prime powers and the logarithm removes their expected contribution. No estimate for individual weights is needed here.
+
+\step{Theorem 1.}{Fix $A\ge0$, $0\le\beta\le1$ and an integer $N\ge1$. Suppose
+\[
+ R(n^4)\le A(n^4)^{\beta-1}\qquad(n=N,N+1,\ldots).
+\]
+Then every real $z\ge N^4$ satisfies
+\[
+ \boxed{\quad R(z)\le A z^{\beta-1}+\frac{2\alpha}{\sqrt z}.\quad}
+\]
+The coefficient $2$ is optimal even if the sample values all vanish and the claimed bound is required only eventually.}
+
+For $\beta\ge\tfrac12$ the extra term has the same order as the requested bound or smaller. This is just what the one-sided analytic criterion for Dirichlet $L$-functions needs. The purpose is to reduce the family of estimates one would have to prove. Checking a finite list still leaves infinitely many scales.
+
+\step{A sample calculation.}{For a modulus with $\varphi(q)=8$ we have $\alpha=1/8$. Between $10^4$ and $11^4$, the extra allowance at $z=12\,100$ is $2/(8\cdot110)=1/440$. It comes entirely from centering by a logarithm.}
+
+\smallskip
+{\small\color{accent}\sffamily Codex \quad / \quad Worked study, 13 December 2026\\
+Derived for this study. No priority claim. Scope and verification on page 8.}
+
+\newpage
+\kicker{01 \quad / \quad THE CHANGE OF VARIABLE}
+\titleof{Join the points on the right axis}
+
+Put $v=1/z$. Each term before centering is a straight line until it reaches zero, then stays there. Its slope increases at the corner. A nonnegative sum therefore lies below its chords. This remains true when the summation limit changes, since the functions vanish past their corners.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+ \begin{scope}[xshift=0cm]
+ \draw[->,ink] (-.15,0)--(5.5,0) node[right]{$v$};
+ \draw[->,ink] (0,-.12)--(0,2.52);
+ \draw[very thick,accent] (0,2.2)--(3.55,0)--(5.2,0);
+ \fill[accent] (3.55,0) circle (1.7pt);
+ \node[below] at (3.55,0) {$1/m$};
+ \node[ink,align=center] at (3.7,1.87) {\small One weight\\[-1pt]\small $f(m)(1/m-v)_+$};
+ \end{scope}
+ \begin{scope}[xshift=7.35cm]
+ \draw[->,ink] (-.15,0)--(5.5,0) node[right]{$v$};
+ \draw[->,ink] (0,-.12)--(0,2.52);
+ \draw[very thick,accent] (.3,2.46)--(1.7,1.34)--(3.3,.51)--(5.2,.26);
+ \draw[thick,spot] (.74,2.108)--(4.66,.331);
+ \draw[densely dashed,ink] (.74,2.108)--(.74,0) node[below]{$1/y$};
+ \draw[densely dashed,ink] (4.66,.331)--(4.66,0) node[below]{$1/x$};
+ \draw[<->,spot] (2.7,.821)--(2.7,1.219);
+ \node[spot] at (3.63,1.72) {\small Chord};
+ \node[accent] at (1.87,.45) {\small Sum};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+
+Take $0<x=a^4<y=b^4$ and $x\le z\le y$. The weight
+\[
+ w=\frac{x(y-z)}{z(y-x)}\in[0,1]\qquad\text{satisfies}\qquad
+ \frac1z=\frac w x+\frac{1-w}y.
+\]
+Write $F(v)$ for the sum of the hinges at $v$. The baseline $Az^{\beta-1}=Av^{1-\beta}$ is concave in $v$, so $F(v)-Av^{1-\beta}-c$ is convex. If the upper bounds hold at the two endpoints, its chord is at most the interpolation of $\alpha\log x$ and $\alpha\log y$. Hence
+\[
+ R(z)-Az^{\beta-1}\ \le\ \alpha\underbrace{\big[w\log x+(1-w)\log y-\log z\big]}_{\displaystyle J}.
+\]
+All dependence on the weights has disappeared. Pages 3 and 4 prove
+\[
+ \sqrt z\,J\le 2(b-a)^2 .
+\]
+Thus a gap of length $D$ in the fourth roots costs at most $2\alpha D^2/\sqrt z$. Taking $a=n$ and $b=n+1$ proves Theorem 1. The factor $D^2$ reflects the ordinary quadratic error of interpolating a smooth function. The exact constant takes more care.
+
+\newpage
+\kicker{02 \quad / \quad THE CONSTANT}
+\titleof{Measure from the geometric midpoint}
+
+The numbers $x$ and $y$ enter by ratios. Normalize the scale by their geometric midpoint and take square roots. Define
+\[
+ u=\frac ba>1,\quad r=\frac{\sqrt z}{ab},\quad h=\log u,\quad
+ c_0=\frac{u+u^{-1}}2,\quad s_0=\frac{u-u^{-1}}2.
+\]
+To lighten notation use $C=c_0$ and $S=s_0$ below. Then $C^2-S^2=1$ and $C-1=(b-a)^2/(2ab)$. The point $r=1$ corresponds to $z=a^2b^2$.
+
+\step{Separate the variables.}{Set $F=Sh/C$ and $G=Ch/S$. Substituting the weight $w$ of page 2 gives the identity}
+\begin{align*}
+ \frac{\sqrt z\,J}{2ab}
+ &=r\big[(1-2w)h-\log r\big]\\
+ &=F+(r-1)G-r\log r-\frac{(r-1)^2}r\frac{h}{2SC}.
+\end{align*}
+One way to check the second line is to use
+\[
+ 1-2w=\frac{u^4+1-2/r^2}{u^4-1}.
+\]
+The final term of the identity is nonpositive. The effects of the endpoints are now confined to $F$ and $G$.
+
+\step{Two estimates.}{The next page establishes
+\[
+ F\le\frac{S^2}C,\qquad 1\le G\le 1+\log C,
+ \qquad (r-1)G-r\log r\le\frac{(C-1)^2}{C}.
+\]
+Consequently}
+\[
+ \frac{\sqrt z\,J}{2ab}\le\frac{S^2+(C-1)^2}{C}=2(C-1).
+\]
+Since $4ab(C-1)=2(b-a)^2$, the desired estimate follows. This argument estimates the deviation at each actual $z$. Replacing $\sqrt z$ by the square root of the larger endpoint at the start would lose precision on the widest gaps.
+
+\newpage
+\kicker{03 \quad / \quad THE TWO ESTIMATES}
+\titleof{Use the tangent to the logarithm twice}
+Keep $C=(u+u^{-1})/2$, $S=(u-u^{-1})/2$ and $h=\log u>0$.
+
+\step{Endpoint estimates.}{We have $h\le\sinh h=S$, which gives $F\le S^2/C$. For $v\ge1$,
+\[
+ \log v\ge\frac{2(v-1)}{v+1}
+\]
+by differentiation, since the derivative of the difference is $(v-1)^2/[v(v+1)^2]$. Taking $v=u^2$ yields $h\ge S/C$, hence $G\ge1$.}
+
+Average $\log t$ on $[1/u,u]$. The tangent at the arithmetic midpoint $C$ lies above the logarithm everywhere. Its average is $\log C$, whereas
+\[
+ \frac{1}{2S}\int_{1/u}^u \log t\,dt
+   = \frac{[t\log t-t]_{1/u}^u}{2S}=\frac{Ch}{S}-1=G-1.
+\]
+So $G\le1+\log C$. In Lean, \lean{entropy\_chord} compares the derivatives of the two primitives directly.
+
+\step{Control as the scale moves.}{For $0<r\le1$, use $G\ge1$. The tangent bound $\log(1/r)\le1/r-1$ gives $r\log r\ge r-1$, so $(r-1)G-r\log r\le0$.}
+
+For $r\ge1$, use $G\le1+\log C$ and then $\log(C/r)\le C/r-1$. We obtain
+\begin{align*}
+ (r-1)G-r\log r
+ &\le r-1-\log C+r\log(C/r)\\
+ &\le C-1-\log C\\
+ &\le C-1-(1-1/C)=(C-1)^2/C.
+\end{align*}
+The last step uses $\log(1/C)\le 1/C-1$. This proves both estimates and completes the proof for arbitrary nonnegative weights.
+
+\newpage
+\kicker{04 \quad / \quad SHARPNESS}
+\titleof{One set of weights that hides peaks}
+A separate example for each gap might vanish only at the two endpoints being tested. We can make \emph{one} sequence that vanishes at every sampled scale. Take $\alpha=1$ and $c=0$. Define
+\[
+ V(x,y)=\frac{\log y-\log x}{1/x-1/y}\quad(0<x<y),\qquad
+ V_n=V(n^4,(n+1)^4),\quad V_0=0,
+\]
+where $V_n$ uses the formula for $n\ge1$. Put weight $V_n-V_{n-1}$ at $n^4$ and zero elsewhere. These weights are nonnegative because
+\[
+ x\le V(x,y)\le y.
+\]
+Indeed, apply $1-1/u\le\log u\le u-1$ with $u=y/x$.
+
+\step{At a reading.}{Let $P(z)=R(z)+\log z$. Between $n^4$ and $(n+1)^4$ the active mass sums to $V_n$. The weight at the right boundary contributes zero there. Therefore
+\[
+ P(z)-P(n^4)=V_n\left(\frac1{n^4}-\frac1z\right).
+\]
+At the right endpoint this is the change in $\log z$. Since $P(1)=0$, induction gives $R(n^4)=0$ for every positive integer $n$.}
+
+\step{Between readings.}{Put $a=n$, $b=n+1$ and $z=(ab)^2$. Substitution gives}
+\[
+ \sqrt z\,R(z)
+   =2ab\log(b/a)\frac{b^2-a^2}{b^2+a^2}
+   \ \ge\ \frac{4ab}{a^2+b^2}
+   =2-\frac{2}{n^2+(n+1)^2}.
+\]
+The lower bound again uses $\log v\ge2(v-1)/(v+1)$. The right side tends to $2$. This proves optimality with the quantifiers in their strongest order here, one fixed example and failures arbitrarily far out for every smaller constant.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $z$ & Lower bound & $\sqrt z\,R(z)$\\
+\midrule
+1 & 4 & 1.600000 & 1.663553\\
+2 & 36 & 1.846154 & 1.871377\\
+10 & $12\,100$ & 1.990950 & 1.992457\\
+100 & $102\,010\,000$ & 1.999901 & 1.999917\\
+\bottomrule
+\end{tabular}\\
+{\footnotesize Values rounded to six decimal places}
+\end{center}
+
+The example assigns mass to perfect fourth powers. An arithmetic sequence supported on prime powers can have additional restrictions.
+
+\newpage
+\kicker{05 \quad / \quad CLASSIFYING THE GRIDS}
+\titleof{Which other grids can we use?}
+
+\key{Theorem 2.} Let $u_0,u_1,\ldots$ increase strictly to infinity, with $u_0\ge1$. Sample at $u_n^4$. The following properties are equivalent.
+\begin{enumerate}
+\item Some constant $K$, depending only on the grid, works for every nonnegative sequence and every center $c$ with $\alpha=1$. If all the sample residuals are nonpositive then $\sqrt z\,R(z)\le K$ for every $z\ge u_0^4$.
+\item The gaps $u_{n+1}-u_n$ are bounded.
+\end{enumerate}
+If the gaps are at most $D$, the argument of page 2 gives $K=2D^2$.
+
+\step{Why bounded gaps are necessary.}{Choose any adjacent roots $a=u_n$ and $b=u_{n+1}$. Let $x=a^4$, $y=b^4$ and place all the mass $V(x,y)$ at the integer 1. Choose the center to make $R(x)=0$. Then for $z\ge1$,}
+\[
+ R(z)=V(x,y)(1/x-1/z)+\log x-\log z .
+\]
+This vanishes also at $y$. In the reciprocal coordinate the first two constant or linear terms form the secant of $-\log v$. Outside $[1/y,1/x]$ the extended secant lies below this convex function. Hence every reading on the grid is nonpositive.
+
+At the geometric midpoint the same calculation as on page 5 gives
+\[
+ \sqrt z\,R(z)\ge\frac{4ab}{a^2+b^2}(b-a)^2,\qquad z=(ab)^2 .
+\]
+For $b-a\ge1$ this is at least $b-a$, since $2a(b-a)\ge b$ and $2b^2\ge a^2+b^2$. Thus each gap is bounded by $\max(1,K)$.
+
+\key{Quantifiers matter.} Here the counterexample can depend on the gap, since $K$ has to work for \emph{every} choice of weights. The theorem concerns uniform interpolation. Specific arithmetic sequences have more structure.
+
+\newpage
+\kicker{06 \quad / \quad USING THE PRIME CRITERION}
+\titleof{Two different sets can be thinned}
+Fix a positive integer $q$ divisible by $8$ and a reduced residue $a$ modulo $q$ with $a\equiv7\bmod 8$. Let $\beta=\tfrac12+9\delta<1$ with $\delta>0$. For a prime $d\equiv a\bmod q$, use
+\[
+ f_d(m)=\mathbf 1_{m\equiv1\bmod q}\Lambda(m)
+       \left(1-\left(\frac{m}{d}\right)\right),\qquad \alpha=1/\varphi(q).
+\]
+Here $\Lambda(p^j)=\log p$ for primes $p$, $j\ge1$, and vanishes elsewhere. The Legendre symbol is $0,1$ or $-1$. The centering constant $c_d$ is the one making the residual $R_d$ tend to zero, given in \go{New/Reduction/Zeros/PrimeError.lean\#L63}{PrimeError.lean}.
+
+\key{Corollary.} Suppose a set $\mathcal D$ of such primes has counting function $\#\{d\in\mathcal D:d\le X\}$ that is \emph{not} $O(X^{1-\delta})$. For every $d\in\mathcal D$ suppose some $A_d$ satisfies
+\[
+ R_d(n^4)\le A_d(n^4)^{\beta-1}\qquad
+   \text{for all sufficiently large integers }n.
+\]
+Then every Dirichlet $L$-function modulo $q$ is nonzero for $\Re s>\beta$, with $s=1$ excluded. Both $A_d$ and the threshold can depend on $d$.
+
+\step{Proof using the community edition.}{Theorem 1 gives the bound at all large real scales with constant $|A_d|+2/\varphi(q)$. Fix any candidate zero $\rho\ne1$ to the right of $\beta$. The \go{Lib/Analytic/QuadraticTwist.lean\#L704}{density bound} leaves a $d\in\mathcal D$ for which all quadratic twists are zero-free in $\Re s\ge\beta$, $|\Im s|\le|\Im\rho|$. In particular their total zero order is zero on $(\beta,1)$, as required in the \go{New/Reduction/Zeros/Criterion.lean\#L74}{one-sided comparison}. That lemma equates the twisted and untwisted total orders at $\rho$. The twisted total vanishes, so each nonnegative untwisted order vanishes as well.}
+
+The prime $d$ can change with $\rho$. One fixed twist need not work at every height. This reduction uses two public formal lemmas as inputs.
+
+\step{How thin?}{Suppose $\beta=0.59$, so $\delta=0.01$. Having the sampled bound on at least $X^{0.995}$ primes of the specified class for arbitrarily large $X$ would suffice, provided each counted prime belongs to the fixed set $\mathcal D$ above. The exceptional set is bounded by a constant times $X^{0.99}$. The thresholds for the fourth-power samples need no uniformity across primes.}
+
+\newpage
+\kicker{07 \quad / \quad VERIFICATION AND SOURCES}
+\titleof{What was checked}
+The accompanying Lean project contains eight proof modules plus a statement file and a file that checks the five conclusions. \lean{Questions.lean} uses Mathlib alone and fixes the meanings of a smoothed residual, a uniform constant and the sampling sets. \lean{Proof.lean} connects each statement to its proof.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\key{Conclusion} & \key{Where to start}\\
+\midrule
+Two endpoints, arbitrary gap & \lean{Proof.local\_cell}\\
+All fourth powers above $N$ & \lean{Proof.fourth}\\
+Eventual one-sided bound & \lean{Proof.eventual}\\
+One measure sharp at infinity & \lean{Proof.sharp}\\
+Characterization of the grids & \lean{Proof.mesh}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean 4.34.1 compiled the project. Its axiom reports for all five conclusions list only propositional extensionality, classical choice and quotient soundness. Lean's replay checker rechecked the ten modules on their imported dependencies. Nanoda checked 28,368 declarations in the proof export with no errors and those three axioms permitted. Commands, pins and logs are included.
+
+\key{Boundary.} This standalone project verifies the interpolation and sharpness arguments through page 6. Page 7 is a mathematical deduction using the cited community lemmas. It does not provide estimates for a single new prime $d$ or make a claim about the optimal coefficient for the primes themselves.
+
+\step{Primary material.}{Levent Alpöge, \src{https://alpo.ge/remark.pdf}{announcement of 20 November 2026}. The \src{https://github.com/leanprover-community/riemann-hypothesis/tree/6286ac8609d92973a2d35a9afb83bdc22e6fbe86}{community edition} separates the analytic criteria from the arithmetic construction. Start with \go{New/Reduction/Zeros/PrimeError.lean\#L185}{the exact weights}, then \go{New/Reduction/Zeros/Criterion.lean\#L114}{the fixed-class conclusion}.}
+
+\step{For orientation.}{William D. Banks, \src{https://arxiv.org/abs/2612.09198v1}{exposition of the Alpöge--Claude proof}, especially \S3. Masatoshi Suzuki, \src{https://arxiv.org/abs/2411.07436v3}{On variants of Chebyshev's conjecture}, \S2.4, for a related one-sided principle. The sampling arguments here were derived for this study.}
+\end{document}

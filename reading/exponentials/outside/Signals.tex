@@ -1,0 +1,1022 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Beyond the tree},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\emergencystretch=2em
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\newcommand{\acl}{\operatorname{acl}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\vspan}[2]{\langle #1\rangle_{#2}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ep}[1]{\exp(#1)}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\rel}{\mathbin{\sim}}
+
+\newcommand{\gal}{\mathcal G}
+\newcommand{\gap}{\Delta}
+\newcommand{\fix}{\operatorname{Fix}}
+\newcommand{\eqn}{\mathcal S}
+\begin{document}
+\fontsize{13.1pt}{15.8pt}\selectfont
+\kicker{01 \quad / \quad A WORKED APPLICATION OF THE DISCREPANCY THEOREM}
+\titleof{Beyond the tree}
+
+Pick a whole number $d\ge 2$. Find the positive number $r_d$ for which
+\[
+                        \e^x+\e^{x^d}=3.
+\]
+As $d$ increases, the roots get spectacularly close to $\log 2$. At $d=2048$ the gap begins with 326 zeros after the decimal point.
+
+\begin{center}
+\begin{tikzpicture}[x=.325cm,y=18cm, line width=.65pt, every node/.style={font=\footnotesize\sffamily}]
+\draw[ink!30] (0,.5)--(0,.71);
+\foreach \x in {2,8,16,24,32}{
+\draw[ink!25] (\x,.49)--(\x,.7);
+\node[ink,below] at (\x,.49){\x};}
+\foreach \y in {.5,.6}{\draw[ink!20] (0,\y)--(33,\y);
+\node[left,ink] at (0,\y){$0\y$};}
+\draw[spot,dashed] (0,.693147)--(33,.693147);
+\node[left,spot] at (0,.693147){$\log 2$};
+\draw[accent] plot coordinates {(2,.522452)(3,.579506)(4,.613818)(5,.636508)(6,.652289)(7,.663570)(8,.671752)(9,.677719)(10,.682071)(11,.685235)(12,.687523)(13,.689168)(14,.690344)(15,.691179)(16,.691769)(17,.692185)(18,.692476)(19,.692680)(20,.692822)(21,.692922)(22,.692990)(23,.693038)(24,.693072)(25,.693095)(26,.693111)(27,.693122)(28,.693130)(29,.693135)(30,.693139)(31,.693141)(32,.693143)};
+\foreach \x/\y in {2/.522452,3/.579506,4/.613818,5/.636508,6/.652289,7/.663570,8/.671752,9/.677719,10/.682071,11/.685235,12/.687523,13/.689168,14/.690344,15/.691179,16/.691769,17/.692185,18/.692476,19/.692680,20/.692822,21/.692922,22/.692990,23/.693038,24/.693072,25/.693095,26/.693111,27/.693122,28/.693130,29/.693135,30/.693139,31/.693141,32/.693143}
+\fill[accent] (\x,\y) circle (1.55pt);
+\node[ink] at (26,.55){degree $d$};
+\end{tikzpicture}
+\end{center}
+
+\key{Now put every root and its exponential on a list.}
+\[
+                r_2,\ \e^{r_2},\ r_3,\ \e^{r_3},\ r_4,\ \e^{r_4},\ \ldots
+\]
+No nonzero polynomial with rational coefficients in any finite selection of different entries gives zero. We can even use a much larger field of coefficients, including the limit itself. This is a deduction from OpenAI's theorem about field derivations.
+
+\step{How to read this note.}{The first six pages give the example and the test you can reuse. The middle gives the proof, including what prevents a second root from being hidden in the first. The closing pages calculate the small gaps and distinguish the Lean statements from the further deductions.}
+
+\smallfoot{Mathematical study note with Lean sources. The applications are developed here. The underlying theorem, proof version and independent checks are identified at the end.}
+
+\pg{01}{THE EXAMPLE}{Why the numbers move to the right}
+
+Draw $y=\e^x+\e^{x^d}$ for $x\ge 0$. The graph starts at 2 and goes up continuously and strictly. At $x=\lambda=\log 2$ it is already above 3. Thus there is exactly one positive crossing, and
+\[
+                         0<r_d<\lambda<1.
+\]
+The last inequality follows from $\e>2$.
+
+\step{Raise the degree.}{At the old crossing $x=r_d$, raising the power from $d$ to $d+1$ makes $x^d$ smaller. The value of the whole left side drops below 3. To get back to 3 we must move right, so $r_{d+1}>r_d$.}
+
+\step{Take the limit.}{We have $0<r_d^d<\lambda^d\to0$. Substitute this into the equation in two steps,
+\[
+          \e^{r_d}=3-\e^{r_d^d}\longrightarrow 2,\qquad
+          r_d=\log(3-\e^{r_d^d})\longrightarrow\log 2.
+\]
+Only elementary real analysis has been used.}
+
+\begin{center}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$d$ & $r_d$ & $\e^{r_d}$ & $\lambda-r_d$\\
+\midrule
+2 & 0.5224521314 & 1.6861572637 & $1.70695\cdot10^{-1}$\\
+8 & 0.6717520658 & 1.9576642743 & $2.13951\cdot10^{-2}$\\
+16 & 0.6917691907 & 1.9972459183 & $1.37798\cdot10^{-3}$\\
+32 & 0.6931431505 & 1.9999919399 & $4.03001\cdot10^{-6}$\\
+64 & 0.6931471805 & 1.9999999999 & $3.24937\cdot10^{-11}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallfoot{The entries are truncated down. The package includes verified intervals. The positive root, strict increase and convergence are in \lean{Proof.existence} and \lean{Proof.limit}.}
+
+\pg{01}{THE EXAMPLE}{Which kinds of equality are excluded?}
+
+A number like $\sqrt{2}$ is pinned down by an equation $X^2-2=0$. Two numbers $s,t$ may each escape every such equation individually but still satisfy a joint equation like $st=1$. Algebraic independence rules out all polynomial equations at once, except the identically zero polynomial.
+
+\step{A prediction.}{With $x=r_2$ and $y=r_5$, for instance, the expression
+\[
+                   7x^3\e^y-\pi y^2+\e^x-11
+\]
+cannot vanish. Write four symbols for $x,\e^x,y,\e^y$. This is a nonzero polynomial in those symbols. The allowed field of coefficients contains $\pi$.}
+
+\step{A surviving identity.}{The defining equation does give
+\[
+                         \e^{x^2}=3-\e^x.
+\]
+The extra value on the left was never among our four symbols. Exponentiation is a different operation from the additions and multiplications used to build a polynomial. In particular $\e^{x^2}$ and $(\e^x)^2$ are very different requests.}
+
+\step{A relation between infinitely many numbers.}{The limit on page 2 also survives. A polynomial in infinitely many variables uses finitely many of them at a time. Taking a limit across the whole list lies outside that test.}
+
+\step{A useful stronger reading.}{Even a rational function of any finite number of the other entries, with allowed coefficients and nonzero denominator, cannot produce a missing entry. Clear the denominator to see why. The same reasoning rules out solving for it by a polynomial over that rational function field.}
+
+\smallfoot{When a theorem seems to rule out the equation that defined an example, list the variables in the theorem and in the equation separately.}
+
+\pg{01}{THE EXAMPLE}{A whole array and a two-column test}
+
+Replace 3 by a real algebraic number $c>2$ and call the positive root $r_{d,c}$. We use all integers $d\ge2$. A number is \emph{algebraic} here if it is a root of a nonzero polynomial with rational coefficients.
+
+\[
+                    \e^{r_{d,c}}+\e^{r_{d,c}^{\,d}}=c.
+\]
+The same strictly increasing graph crosses every such level exactly once. For any fixed $d$, these crossings are dense in the positive half-line. Indeed, between the graph heights at any $0\le u<v$ choose a rational level. Its crossing lies strictly between $u$ and $v$.
+
+\step{The test.}{Write down as many rows $(d,c)$ as you like. For each row keep the root and its exponential. All the entries kept are jointly algebraically independent over the field $L$ on page 6 if and only if no row is repeated.}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small},line width=.7pt]
+\foreach \a/\b/\y in {2/3/0,5/4/-1,2/{\sqrt{5}}/-2}{
+\node[text=ink,anchor=east] at (-.5,\y){$(\a,\b)$};
+\draw[accent,->] (0,\y)--(1.25,\y);
+\node[fill=pale,minimum width=2.3cm] at (2.85,\y){$r_{\a,\b}$};
+\node[fill=pale,minimum width=2.3cm] at (5.55,\y){$\exp(r_{\a,\b})$};}
+\draw[ink!60] (7.2,.37)--(7.45,.37)--(7.45,-2.37)--(7.2,-2.37);
+\node[anchor=west,text=ink,align=left] at (7.52,-1){all six\\at once};
+\end{tikzpicture}
+\end{center}
+
+For a repeated row we have an immediate equation, the difference of the two copies. The converse has to exclude every possible equation, including high powers and products mixing distant rows.
+
+\smallfoot{The array, density and uniqueness statements are separate Lean results. Density does not require the theorem on derivations.}
+
+\pg{02}{THE THEOREM}{All the complex solutions at once}
+
+Write $\A$ for the field of algebraic complex numbers. Take all choices of
+\[
+       a,b\in\A\setminus\{0\},\qquad
+       P\in\A[X],\qquad \deg P\ge2,\qquad P'(0)=0.
+\]
+The last condition means the coefficient of $X$ is zero. A constant term is allowed. Define $\eqn$ to contain every complex $t\ne0$ satisfying at least one equation
+\[
+                      a\,\e^t+b\,\e^{P(t)}=1.                 \tag{1}
+\]
+
+\step{Family theorem.}{Assume the discrepancy theorem on page 9. The family
+\[
+                          (t,\e^t)_{t\in\eqn}
+\]
+is algebraically independent over $L$. A single choice of $t\in\eqn$ determines the whole triple $(a,b,P)$ uniquely.}
+
+\step{From this to the array.}{Set $a=b=1/c$ and $P=X^d$. If two rows give the same positive number then uniqueness of the triple forces $c$ and $d$ to agree. Distinct rows therefore select distinct indices in the family. This proves the two-column test.}
+
+\step{Even more solutions.}{There is no positivity condition in (1). For example choose $P(X)=X^2+X^4$ and $a=b=1/3$. Its positive real root exists by the same graph argument. It joins every entry of the array without creating an algebraic relation. The theorem also covers all other nonzero complex roots of this equation, without specifying branches.}
+
+\smallfoot{The normalization to 1 removes arbitrary rescaling. The condition on the linear term removes a genuine ambiguity under a change of sign. We will see it in the proof.}
+
+\pg{02}{THE THEOREM}{What can count as a coefficient?}
+
+All fields here lie inside $\C$. Write $\acl K$ for the set of complex numbers algebraic over $K$. We allow roots of arbitrary nonzero polynomials, irrespective of whether they can be written by radicals.
+
+\step{Step 1. Build $F$.}{Begin with $\A$. Allow field arithmetic, polynomial roots, exponentials and every complex logarithm of every nonzero number already obtained. Repeat finitely many times, with no fixed bound on that number. The result is the smallest field closed under these operations. It contains $\e$ and $\pi$ since $\ii\pi$ is a logarithm of $-1$.}
+
+\step{Step 2. Allow finite simultaneous equations.}{A finite set $s$ qualifies if
+\[
+               \e^z\in\acl F(s)\quad\text{for every }z\in s .
+\]
+Let $A$ be the union of $\acl F(s)$ over all qualifying $s$. For example, a root $w$ of $w\e^w=1$ qualifies by itself because $\e^w=1/w$. All branches are allowed. The positive root $r$ of $\e^r=r+2$ qualifies too.}
+
+\step{Step 3. Build $L$.}{Start again with $A$, and allow all the operations of Step 1. Thus all iterated exponentials and logarithms built from the previous roots, as well as polynomial expressions mixing branches, are permitted.}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small},line width=.75pt]
+\foreach \x/\s in {0/{\A},3/F,6/A,9/L}
+\node[fill=pale, text=ink, minimum width=1.2cm, minimum height=.85cm] at (\x,0){$\s$};
+\foreach \x in {0,3,6}\draw[accent,->] (\x+.7,0)--(\x+2.3,0);
+\end{tikzpicture}
+\end{center}
+
+\smallfoot{The definitions start from allowed operations. Showing that (1) really escapes the entire resulting field takes some work. The earlier study \emph{A tree of logarithms} explores the middle step in depth.}
+
+
+\pg{02}{THE THEOREM}{Why one more equation changes things}
+
+The positive root $r$ from page 6 and the number $r_2$ from page 1 both solve short equations. Compare what the equations tell us about their outputs.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Equation & Exponential outputs left to determine\\
+\midrule
+$\e^r=r+2$ & None once $r$ is given\\
+$\e^t+\e^{t^2}=3$ & One once $t$ is given algebraically\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the first case every polynomial in $r,\e^r$ reduces to one in $r$ alone. In the second case we can eliminate $\e^{t^2}$, but that still leaves $t$ and $\e^t$. Why should these two remaining symbols be free of every further polynomial constraint?
+
+\step{Count the inputs to exponentiation.}{For a transcendental $t$, the inputs $t$ and $t^2$ are independent over the rationals. Schanuel's statement gives at least two independent quantities among
+\[
+                       t,\quad t^2,\quad \e^t,\quad \e^{t^2}.
+\]
+After substitution only $t,\e^t$ are needed. Therefore they must be independent over $\Q$.}
+
+\step{Two issues remain.}{The argument just assumed transcendence of $t$. It also tells us little about interactions with other equations or with the large field $L$. The proof below treats both issues by keeping track of what can vary when earlier data are held fixed.}
+
+\smallfoot{The simple count illustrates the source of the number two. The joint result needs a way to repeat this count without accidentally counting an old freedom twice.}
+
+\pg{03}{A TOOL FOR FINDING INDEPENDENCE}{A derivative without a path}
+
+Suppose $x,y$ are complex numbers. Assign them formal rates of change $Dx,Dy$. To respect field arithmetic we insist that
+\[
+                  D(x+y)=Dx+Dy,\qquad
+                  D(xy)=x\,Dy+y\,Dx.
+\]
+Such a map $D\colon\C\to\C$ is a field derivation. It need not be continuous. We will say that $D$ fixes $x$ if $Dx=0$.
+
+\step{What is automatically fixed?}{The product rule on $1\cdot1$ gives $D1=0$. Additivity and division then give $Dq=0$ for every rational $q$. If $D$ fixes a field $K$ and $x$ is algebraic over $K$, differentiate its minimal polynomial to obtain $p'(x)\,Dx=0$. In characteristic zero, $p'(x)\ne0$. Therefore $D$ fixes $\acl K$.}
+
+\step{The test.}{Let $x_1,\ldots,x_n$ be complex numbers. Suppose that for each $i$ there is a derivation fixing $K$ and all $x_j$ except $x_i$, with $Dx_i=1$. Then the entire list is algebraically independent over $K$.}
+
+\step{Proof.}{If a nonzero relation exists, choose one of least total degree. Some variable occurs. Differentiate with the corresponding derivation. This produces another relation from the formal partial derivative of the polynomial. It is nonzero by characteristic zero and has smaller degree, which is impossible.}
+
+\smallfoot{A derivation acts on the actual numbers. It respects all polynomial equalities among them, even equalities that have yet to be discovered. That is the strength of the test.}
+
+\pg{03}{A TOOL FOR FINDING INDEPENDENCE}{How the OpenAI theorem enters}
+
+The rules on page 8 say nothing directly about exponentials. Define a comparison of two readings by
+\[
+                 \delta_D(z)=Dz-\frac{D(\e^z)}{\e^z}.
+\]
+The second term is additive in $z$ by the exponential addition law and the product rule. So $\delta_D$ is additive and hence rational-linear.
+
+\step{The discrepancy theorem (D).}{For \emph{every} additive $f\colon\C\to\C$ there is a field derivation $D$ of $\C$ over $\Q$ with
+\[
+                           \delta_D(z)=f(z)
+                           \quad\text{for all }z\in\C.
+\]
+This is the OpenAI result used below. Its input is an arbitrary additive map, with no continuity condition.}
+
+\step{Why the freedom matters.}{To prescribe $f$ on finitely many numbers, we have to respect the rational linear relations among them. That is enough. Define a linear map on their rational span, extend a basis to one of $\C$ over $\Q$ and choose values on the remaining vectors. The same argument lets us require $f=0$ on an entire rational subspace.}
+
+\step{A first deduction.}{A complex number $c$ with both $c$ and $\e^c$ algebraic must be zero. Otherwise choose $f(c)=1$. Every field derivation fixes both of those numbers and would give discrepancy zero there. This particular deduction is also classical.}
+
+\smallfoot{OpenAI's \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{Lean statement} fixes the sign in the formula. Derivations here are generally very different from differentiating an analytic function along a real path.}
+
+\pg{03}{A TOOL FOR FINDING INDEPENDENCE}{Remember a field and its inputs}
+
+A field alone can lose information about which exponentials were used to build it. Keep a rational vector space $M$ of inputs and a field $K$ with
+\[
+                    M\subseteq K,\qquad \exp M\subseteq K.
+\]
+We call the pair \emph{rigid} if the following implication holds for every derivation,
+\[
+                    \delta_D|_M=0\quad\Longrightarrow\quad D|_K=0.
+                    \tag{2}
+\]
+All fields $K$ in this argument are full, meaning $K=\acl K$.
+
+\step{Starting point.}{The pair $(0,\A)$ is rigid. All derivations fix algebraic numbers.}
+
+\step{How to use the pair.}{Choose any $f$ killing $M$. The derivation from (D) fixes the entire field $K$. For $x\in K$ and for any $y$ whose exponential lies in $K$, respectively, we get
+\[
+               D(\e^x)=-f(x)\e^x,\qquad Dy=f(y).              \tag{3}
+\]
+One rule measures exponentials of known numbers. The other measures logarithms of known numbers.}
+
+\step{What if both are known?}{For $x$ and $\e^x$ in $K$, (3) implies that every rational-linear $f$ vanishing on $M$ also vanishes at $x$. If $x\notin M$, one could choose $f(x)=1$. Hence $x\in M$. This identifies $M$ exactly as the inputs in $K$ whose exponentials are also there.}
+
+\smallfoot{The Lean record is called \lean{Rigid}. Its three fields express the two inclusions and (2). The condition \lean{Full} is kept separate so each proof can state exactly what it uses.}
+
+\pg{03}{A TOOL FOR FINDING INDEPENDENCE}{How to add a round of operations}
+
+Given a full rigid pair $(M,K)$, let
+\[
+\begin{aligned}
+       N&=\spn_{\Q}\big(K\cup\{x:\e^x\in K\}\big),\\
+       K^+&=\acl\big(K(\exp K,\{x:\e^x\in K\})\big).
+\end{aligned}
+\]
+Thus $K^+$ is what we can reach in one simultaneous round. Inputs for the exponentials and arguments for the logarithms must both come from the old field.
+
+\step{Why $(N,K^+)$ is rigid.}{Certainly $N\subseteq K^+$. The output of a rational linear combination lies there too. Clear denominators in its exponent, use multiplication, then take a polynomial root. If $\delta_D$ vanishes on $N$, it vanishes on $M$ and $D$ fixes $K$. Now the defining formula for $\delta_D$ forces $D$ to fix all added exponentials and logarithms. By page 8 it fixes their whole algebraic closure.}
+
+\step{An additional property.}{If $f$ vanishes on $K$, choose $D$ from (D). Then
+\[
+                            Dz=f(z)\qquad(z\in N).              \tag{4}
+\]
+Both sides vanish on $K$, and they coincide on its logarithms by (3). Extend by rational linearity.}
+
+\step{Iterate.}{Starting with $(0,\A)$ gives a sequence of full rigid pairs whose fields increase to $F$. The union is full since a polynomial has finitely many coefficients. Both exponential and logarithm close in the next round. The pair $(F,F)$ is rigid since zero discrepancy on $F$ fixes every finite round.}
+
+\smallfoot{The Lean implementation takes the field generated by $N$ and $\exp N$ and closes it algebraically. The rational-power argument above gives the same $K^+$.}
+
+\pg{03}{A TOOL FOR FINDING INDEPENDENCE}{The finite calculation behind the proof}
+
+Here is the only dimension argument we need. Suppose two linear maps $V$ and $B$ have the same domain and take values in $\C^n$. Assume
+\[
+                   \ker V\subseteq\ker B,\qquad
+                   B\text{ is onto}.
+\]
+Then $V$ is also onto and the two kernels are equal.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={inner sep=4pt},line width=.75pt]
+\node[fill=pale] (d) at (0,0) {derivations};
+\node[fill=pale] (v) at (6,1.1) {$\im V\subseteq\C^n$};
+\node[fill=pale] (b) at (6,-1.1) {$\C^n$};
+\draw[->,accent] (d)--(v) node[midway,above]{$V$};
+\draw[->,accent] (d)--(b) node[midway,below]{$B$};
+\draw[->,spot] (v)--(b) node[midway,right]{$T$};
+\end{tikzpicture}
+\end{center}
+
+\step{Proof.}{Define $T(V(D))=B(D)$. Kernel inclusion says that any two choices of $D$ with the same $V$ have the same $B$. Thus $T$ is well defined. It is onto, so its domain has dimension at least $n$. This domain is a subspace of $\C^n$. It must therefore be all of $\C^n$ and $T$ must be invertible. The claims follow.}
+
+\step{What this buys.}{Usually we can choose the discrepancies $B(D)$ by (D). What we want are rates $V(D)$ of actual numbers. Instead of solving for the rates, we need only prove that setting all rates to zero sets all discrepancies to zero. The dimension argument gives us every rate we want, together with the reverse implication at zero.}
+
+\smallfoot{The space of derivations can be infinite dimensional. All dimensions used here are dimensions of the spaces of readings. See \lean{equal\_readings} for the formal argument in the module \lean{MathLab.FieldLinear}.}
+
+\pg{03}{A TOOL FOR FINDING INDEPENDENCE}{Allow the finite simultaneous equations}
+
+Recall that $s$ qualifies for the construction of $A$ when every $\e^z$ for $z\in s$ is algebraic over $F(s)$. Choose $b_1,\ldots,b_n$ from $s$ forming a basis of its rational span modulo $F$. All elements of $s$ are rational linear combinations of the $b_i$ plus elements of $F$.
+
+On derivations fixing $F$, compare the readings
+\[
+             V(D)=(Db_i)_{i=1}^n,\qquad
+             B(D)=(\delta_D(b_i))_{i=1}^n.
+\]
+
+\step{The kernel inclusion.}{If $V(D)=0$, then $D$ fixes all of $s$, hence $\acl F(s)$ by page 8. It fixes all $\e^{b_i}$ as well. Thus $B(D)=0$.}
+
+\step{Surjectivity.}{Prescribe arbitrary values $f(b_i)$ with $f=0$ on $F$. This is possible by the choice of basis. Apply (D). The pair $(F,F)$ is rigid, so the resulting derivation fixes $F$. Therefore $B$ is onto.}
+
+\step{Two consequences.}{By page 12 the kernels agree and $V$ is onto. We obtain both of the following facts.
+\begin{itemize}
+\item If $D$ fixes $F$ and has zero discrepancy on $s$, then it fixes $\acl F(s)$.
+\item For any rational-linear $f$ vanishing on $F$ there is a derivation fixing $F$ with $Dz=f(z)$ for every $z\in s$.
+\end{itemize}
+The second statement follows by prescribing the rates on the basis and extending linearly across the finite list.}
+
+\smallfoot{In the second conclusion we get to choose the actual rates on $s$. The discrepancy of the new derivation need not equal the original $f$.}
+
+\pg{03}{A TOOL FOR FINDING INDEPENDENCE}{Assemble the larger field}
+
+A union of two qualifying finite sets qualifies, because a polynomial witnessing algebraicity still works over a larger field. Thus the fields $\acl F(s)$ are directed by inclusion and their union $A$ is a full field.
+
+Put $W=\{x:\e^x\in A\}$. For such an $x$ choose a qualifying $s$ with $\e^x\in\acl F(s)$. Then $s\cup\{x\}$ qualifies. Thus $W\subseteq A$, and any finite selection in $W$ belongs to a single qualifying set. The usual clearing of denominators shows that $W$ is a rational vector space.
+
+\step{The pair $(W,A)$ is rigid.}{Assume $\delta_D$ vanishes on $W$. Since $F\subseteq W$, the derivation fixes $F$. Each qualifying $s$ is contained in $W$. The first conclusion on page 13 makes $D$ vanish on all of $\acl F(s)$. Taking the union gives the claim.}
+
+\step{Two ways of taking the next step.}{First, we can assign actual rates on any finite list in $W$ by the second conclusion on page 13, subject to rational relations modulo $F$. Second, we can start with $(W,A)$ and repeat the round from page 11. The increasing union of the resulting fields is exactly $L$. It is full, and $(L,L)$ is rigid just as for $F$.}
+
+\step{A precise distinction.}{At the $A$ stage every logarithm of an element of $A^\times$ is already present. Its exponential operation has a smaller domain, namely $W$. At the $L$ stage both operations are closed without any such restriction on the inputs.}
+
+\smallfoot{This accounts for all the coefficients allowed in the theorem. We can now begin the proof for a solution of (1).}
+
+
+\pg{04}{WHY THE ROOT IS NEW}{Two inputs cannot be compressed to one}
+
+Fix a solution $t\in\eqn$ and a choice of $(a,b,P)$ in (1). Throughout the proof use the shorter names
+\[
+                  y=P(t),\qquad u=a\e^t,\qquad v=b\e^y .
+\]
+Both $u,v$ are nonzero and $u+v=1$. Derivations fix $a,b$ and every coefficient of $P$.
+
+\step{The polynomial observation.}{If $K$ is full and $t\notin K$, then $t$ is transcendental over $K$. Consequently
+\[
+           qt+ry\in K,\quad q,r\in\Q
+           \quad\Longrightarrow\quad q=r=0.                 \tag{5}
+\]
+Otherwise $qX+rP(X)$ would have to be a constant polynomial, since its value at $t$ belongs to $K$. The leading term of $P$ forces $r=0$, and the linear term then forces $q=0$.}
+
+\step{What we can prescribe.}{By (5) we may take $f$ to vanish on $K$ and prescribe $f(t),f(y)$ arbitrarily. In particular we may ask for $f(t)=0$ and $f(y)=1$.}
+
+\step{What a derivation must respect.}{On the other hand, $Dt=0$ forces $Dy=0$, since $y$ is a polynomial in $t$ with algebraic coefficients. Thus in any setting where we can arrange $Dz=f(z)$ for both $t$ and $y$, they cannot both occur outside $K$ with these prescribed readings.}
+
+\smallfoot{The distinction is between two rational-linear inputs to the exponential and one algebraic variable. It is the reason a one-step descent will work. See \lean{OuterRank} and \lean{OuterPoints}.}
+
+\pg{04}{WHY THE ROOT IS NEW}{If the root is old, both inputs are old}
+
+Let $(M,K)$ be a full rigid pair and suppose $t\in K$. Then $y\in K$. We claim that both $t$ and $y$ are in the smaller space $M$. The issue is that a sum can belong to a field even when its two summands do not.
+
+Take any rational-valued rational-linear functional $f$ on $\C$ vanishing on $M$. By (D) and rigidity we can choose a derivation fixing $K$ with discrepancy $f$. Write $\alpha=-f(t)$, $\beta=-f(y)$. Equation (3) gives
+\[
+                         Du=\alpha u,\qquad Dv=\beta v.
+\]
+The two rates $\alpha,\beta$ are rational, so $D$ fixes them. Differentiate $u+v=1$ twice, giving
+\[
+                    \alpha u+\beta v=0,\qquad
+                    \alpha^2u+\beta^2v=0.
+\]
+Subtract $\beta$ times the first equality from the second. This yields
+\[
+                           \alpha(\alpha-\beta)u=0 .
+\]
+If $\alpha=\beta$, use $u+v=1$ to get $\alpha=0$. Otherwise $u\ne0$ forces $\alpha=0$ directly. Then $\beta=0$ since $v\ne0$.
+
+\step{Separate by a functional.}{We have proved that every rational-valued functional vanishing on $M$ also vanishes on $t,y$. If either were outside $M$, extend a basis as on page 9 to give that number the value 1. Hence
+\[
+                   t\in K\quad\Longrightarrow\quad t,y\in M . \tag{6}
+\]}
+
+\smallfoot{Using rational-valued functionals is essential to this short argument. It ensures that differentiating twice introduces no derivatives of $\alpha$ or $\beta$. See \lean{Point.collapse}.}
+
+\pg{04}{WHY THE ROOT IS NEW}{Remove the last operation}
+
+Suppose that the root first appears in the next field $K^+$ from page 11. Thus $t\in K^+$ but $t\notin K$. Apply (6) to the rigid pair $(N,K^+)$. This forces
+\[
+                            t,y\in N .
+\]
+By (5), choose $f$ vanishing on $K$ with $f(t)=0$ and $f(y)=1$. By (4), some derivation has $Dz=f(z)$ on $N$. In particular
+\[
+                             Dt=0,\qquad Dy=1 .
+\]
+This is impossible since $y=P(t)$. We conclude that $t\in K^+$ always implies $t\in K$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small},line width=.7pt]
+\node[fill=pale] (k) at (0,0){$t\in K$};
+\node[fill=pale] (n) at (4,0){$t,P(t)\in N$};
+\node[fill=pale] (p) at (8,0){$t\in K^+$};
+\draw[->,accent] (p)--(n) node[midway,above]{(6)};
+\draw[->,accent] (n)--(k) node[midway,above]{(4), (5)};
+\end{tikzpicture}
+\end{center}
+
+\step{Apply it until no operations remain.}{If $t\in F$, it belongs to a finite round beginning at $\A$. Remove the rounds one by one. At the bottom apply (6) to $(0,\A)$. This would imply $t=0$, excluded by the definition of $\eqn$. Thus every solution under consideration lies outside $F$.}
+
+\smallfoot{This proof covers all algebraic coefficients, even negative or complex ones. No inequality on $t$, $u$ or $v$ was used. See \lean{Point.descend} and \lean{Point.outside\_F}.}
+
+\pg{04}{WHY THE ROOT IS NEW}{Even simultaneous equations are insufficient}
+
+What if $t$ is buried in a large qualifying list with many other numbers? We must allow $t$ to be merely algebraic over the field generated by that list.
+
+\step{First reach the actual inputs.}{Suppose $t\in A$. Apply (6) to $(W,A)$ from page 14. Then $t,y\in W$. Thus there is a qualifying finite set $s$ containing \emph{both} $t$ and $y$. It may differ considerably from the original list.}
+
+\step{Then use their incompatible rates.}{We have already shown $t\notin F$. By (5) choose $f$ vanishing on $F$ with $f(t)=0$ and $f(y)=1$. Page 13 supplies a derivation agreeing with $f$ on $s$. This is impossible for a polynomial pair $t,P(t)$. Therefore $t\notin A$.}
+
+\step{Finally go all the way to $L$.}{If $t\in L$, it appears in a finite round starting at $A$. Page 17 removes those rounds one at a time until $t\in A$, which we just excluded. So
+\[
+                         t\notin L \qquad(t\in\eqn).           \tag{7}
+\]}
+
+Since $L$ is full, this proves something stronger than the absence of an elementary expression. No nonzero polynomial with coefficients drawn from $L$ can have $t$ as a root. In particular $r_2$ is transcendental even with every root from a qualifying list available as a coefficient.
+
+\smallfoot{The formal endpoints are \lean{Point.outside\_A} in \lean{OuterDescent} and \lean{Point.outside\_L} in \lean{OuterGround}.}
+
+\pg{05}{ONE SOLUTION AT A TIME}{Two freely chosen rates}
+
+Again use any full rigid $(M,K)$ with $t\notin K$. On the space of derivations fixing $K$, compare
+\[
+             V(D)=(Dt,D(\e^t)),\qquad
+             B(D)=(\delta_D(t),\delta_D(y)).
+\]
+The following two observations put us exactly in the situation on page 12.
+
+\step{A zero first reading forces a zero second reading.}{If $V(D)=0$, then $Dt=0$ implies $Dy=0$. Also $Du=0$. The identity $u+v=1$ forces $Dv=0$, so $D(\e^y)=0$. Thus $B(D)=0$.}
+
+\step{Every second reading is possible.}{Given any pair of values, use (5) to prescribe them as $f(t),f(y)$ with $f$ vanishing on $K$. The derivation from (D) fixes $K$ since $M\subseteq K$ and the pair is rigid. Hence $B$ is onto.}
+
+It follows that $V$ is onto and the two kernels agree. We will use both consequences,
+\begin{align}
+ &Dt\text{ and }D(\e^t)\text{ can be chosen independently},       \tag{8}\\
+ &\delta_D(t)=\delta_D(y)=0\quad\Longrightarrow\quad
+             Dt=D(\e^t)=0.                                      \tag{9}
+\end{align}
+Setting $K=L$ and using page 8 proves algebraic independence of each individual pair $t,\e^t$ over $L$.
+
+\smallfoot{Independence of each pair leaves open the possibility of a polynomial mixing several pairs. The remaining argument rules that out. See \lean{Point.readings} in \lean{OuterVelocity}.}
+
+\pg{05}{ONE SOLUTION AT A TIME}{Add the pair and keep the method}
+
+For a chosen solution $t$ outside $K$ define
+\[
+                         M'=M+\Q t+\Q y.
+\]
+For $K'$ take the common constants of all derivations fixing $K,t,\e^t$. In other words, $w\in K'$ if every such $D$ has $Dw=0$. Then $K'$ is a field, and page 8 shows that it is full. It contains $K,t,\e^t$.
+
+\step{The new inputs and outputs lie in $K'$.}{We have $y=P(t)$ and
+\[
+                      \e^y=(1-a\e^t)/b .
+\]
+Thus $t,y$ and both exponentials belong to $K'$. The same follows for rational linear combinations with elements of $M$ and their outputs by clearing denominators and using fullness.}
+
+\step{The new pair is rigid.}{Suppose a derivation has zero discrepancy on $M'$. First it fixes $K$ by the old rigidity. Then (9) makes it fix $t$ and $\e^t$. By the definition of $K'$ it fixes all of $K'$.}
+
+\step{The central question.}{If a second solution $x\notin K$ already belongs to $K'$, we cannot just use (8) again at $x$. What must its equation look like? We will prove that this happens only for $x=t$.}
+
+\smallfoot{The common-constants definition avoids a further theorem identifying this field with an algebraic closure. The inclusion, fullness and rigidity just proved are all that the induction needs. See \lean{OuterExtend}.}
+
+\pg{05}{ONE SOLUTION AT A TIME}{A second root would have to be affine}
+
+Let $x\in K'\setminus K$ satisfy another normalized equation
+\[
+                   u'+v'=1,\qquad
+                   u'=a'\e^x,\qquad v'=b'\e^{Q(x)}.
+\]
+Primes on $u,v,a,b$ denote the second set of data. $Q$ is again an algebraic-coefficient polynomial of degree at least two with $Q'(0)=0$.
+
+By (6) for $(M',K')$, both $x$ and $Q(x)$ belong to $M'$. Therefore
+\[
+            x=c+qt+ry,\qquad Q(x)=h+pt+sy                   \tag{10}
+\]
+with $c,h\in M$ and $q,r,p,s\in\Q$. Since $t$ is transcendental over $K$, equality at $t$ forces the polynomial identity
+\[
+           Q(c+qX+rP(X))=h+pX+sP(X).                        \tag{11}
+\]
+
+\step{Compare degrees.}{If $r\ne0$, the left side has degree $\deg Q\cdot\deg P$ while the right has degree at most $\deg P$. Therefore $r=0$. Also $q\ne0$, since $x\notin K$. We have reduced all possibilities to
+\[
+                                 x=c+qt .                    \tag{12}
+\]}
+
+\step{What remains.}{The field $K$ may already be large. At this point the offset $c$ can be any element of $M$ compatible with (11), and the rational slope $q$ is unrestricted except for being nonzero. The exponential equation will drastically limit these possibilities.}
+
+\smallfoot{See \lean{Point.linearize} in \lean{OuterAffine}. The substitution uses the elementary fact that evaluation at a transcendental element is injective on polynomials over the ground field.}
+
+\pg{05}{ONE SOLUTION AT A TIME}{Divide the two terms}
+
+Take the derivation in (8) with $Dt=0$ and $D(\e^t)=\e^t$. Thus $Du=u$ and $Dv=-u$. Define two nonzero ratios
+\[
+                         R=\frac uv,\qquad S=\frac{u'}{v'}.
+\]
+Since $u+v=u'+v'=1$, we have $1+R=1/v$ and $1+S=1/v'$. Both are nonzero.
+
+\step{Use the rate of an exponential.}{Put $\rho(z)=D(\e^z)/\e^z$. This is rational-linear and vanishes on $M$ since the outputs of $M$ belong to $K$. We know $\rho(t)=1$ and $\rho(y)=-R$. Apply (10) and (12) to get
+\[
+           \rho(x)=q,\qquad \rho(Q(x))=p-sR .
+\]
+But $Du'=qu'$ forces $Dv'=-qu'$, so the last reading is also $-qS$. Consequently
+\[
+                           qS=-p+sR .                         \tag{13}
+\]}
+
+\step{Differentiate the ratios.}{Use the quotient rule on $u/v$ and $u'/v'$ to obtain
+\[
+                    DR=R(1+R),\qquad DS=qS(1+S).             \tag{14}
+\]
+Both derivatives are nonzero. Equations (13) and (14) turn a question involving a field full of complex constants into a short calculation in $R$ and $S$.}
+
+\smallfoot{The factor $q$ in the second derivative law comes from the time scale $Du'=qu'$. This is a formal calculation with a field derivation. It requires no real curve or choice of branch.}
+
+\pg{05}{ONE SOLUTION AT A TIME}{Only two changes of scale survive}
+
+Differentiate (13) once and then again. Using (14) for the second derivatives gives
+\[
+ \begin{aligned}
+          q\,DS &= s\,DR,\\
+          q\,DS\cdot q(1+2S)&=s\,DR\cdot(1+2R).
+ \end{aligned}
+\]
+The common factor $q\,DS=s\,DR$ is nonzero. Cancel it,
+\[
+                        q(1+2S)=1+2R.                       \tag{15}
+\]
+Differentiating (15) gives $q\,DS=DR$, hence $s=1$. Substitution of (14) now gives
+\[
+                         q^2 S(1+S)=R(1+R).
+\]
+Square (15) and subtract four times the last equation. The identity $(1+2X)^2-4X(1+X)=1$ leaves $q^2=1$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Slope & From (15) & From (13)\\
+\midrule
+$q=1$ & $S=R$ & $p=0$\\
+$q=-1$ & $S=-1-R$ & $p=-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first case means $u'=u$, since $u=R/(1+R)$. The second gives $u'=1/u$. To rule out the second case we must bring back the information from the polynomials.
+
+\smallfoot{The algebraic part of this argument is the standalone lemma \lean{MathLab.Outer.logistic}. It works for any field derivation on $\C$ satisfying the displayed rate laws and fixing the scalar parameters.}
+
+\pg{05}{ONE SOLUTION AT A TIME}{The offset has to vanish}
+
+Recall that $x=c+qt$. If $q=1$, the equality $u'=u$ gives $\e^c=a/a'$. If $q=-1$, the identity $u'u=1$ gives $\e^c=1/(aa')$. Thus in both cases
+\[
+                              \e^c\in\A .
+\]
+
+\step{Recover $c$ itself.}{Go back to the polynomial identity, now with $r=0$ and $s=1$,
+\[
+                        Q(c+qX)=h+pX+P(X).
+\]
+Take the ordinary polynomial derivative at $X=0$. Since $P'(0)=0$, this gives
+\[
+                               qQ'(c)=p .
+\]
+The polynomial $qQ'(X)-p$ is nonconstant and has algebraic coefficients. Therefore $c\in\A$.}
+
+\step{Finish the comparison.}{Page 9 shows that $c$ and $\e^c$ can both be algebraic only when $c=0$. Now $Q'(0)=0$ forces $p=0$. The second row of the table on page 23 is impossible. The first row gives $q=1$ and therefore $x=t$.}
+
+\step{The conclusion we need.}{For any full rigid pair excluding $t$, adjoining the new pair as on page 20 introduces exactly one new element of $\eqn$. It may introduce a great many other numbers, but none of the other solutions.}
+
+\smallfoot{See \lean{Point.offset}, \lean{Point.offset\_exp} and \lean{Point.unique\_new}. This is the step that makes it possible to repeat the construction arbitrarily many times.}
+
+
+\pg{05}{ONE SOLUTION AT A TIME}{One number determines its equation}
+
+Could two different normalized equations both hold at a single nonzero $t$? Use the comparison with $K=L$ and $x=t$. The argument on pages 21--24 applies, because $t$ is outside $L$ and inside the enlarged field. We get $q=1$, $p=0$, $s=1$, $c=0$ and $u'=u$.
+
+\step{First coefficient.}{From $a'\e^t=a\e^t$ and $\e^t\ne0$ we obtain $a'=a$. By subtraction from 1 we also have $v'=v$.}
+
+\step{Second polynomial.}{The identity on page 24 now becomes
+\[
+                         Q(X)-P(X)=h.
+\]
+In particular $h=Q(0)-P(0)$ is algebraic. But $v'=v$ means
+\[
+                         \e^h=\frac b{b'} .
+\]
+The right side is algebraic too. Page 9 again gives $h=0$. Therefore $P=Q$ and $b=b'$.}
+
+\step{What uniqueness does and does not give.}{The number determines the coefficients mathematically. A finite decimal approximation still leaves infinitely many possibilities. Even with $P=X^2$ fixed, rational levels $c$ give a dense set of positive solutions. Every open interval around one positive root contains roots for many other normalized coefficient pairs.}
+
+\smallfoot{See \lean{Point.unique\_equation} in \lean{OuterWitness}. The Lean proof gets the constant difference by taking a logarithm in $L$ and using transcendence over $L$ to make the polynomial difference constant.}
+
+\pg{05}{ONE SOLUTION AT A TIME}{Put all the solutions together}
+
+A polynomial relation could mention only finitely many of the proposed entries. From such a finite list, choose one entry, say $\e^t$, to move. Begin with the full rigid pair $(L,L)$, which contains no member of $\eqn$ by (7).
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, line width=.7pt, every node/.style={font=\small}]
+\foreach \x/\s in {0/{L},3/{K_1},6/{K_2},9/{K_m}}
+\node[fill=pale,minimum width=1.4cm,minimum height=.85cm] at (\x,0){$\s$};
+\draw[->,accent] (.8,0)--(2.2,0) node[midway,above]{$x_1$};
+\draw[->,accent] (3.8,0)--(5.2,0) node[midway,above]{$x_2$};
+\draw[->,accent,dotted] (6.8,0)--(8.2,0) node[midway,above]{$\cdots$};
+\node[spot] at (4.5,-1.05){$t$ stays outside every field};
+\end{tikzpicture}
+\end{center}
+
+\step{Hold the others still.}{For each distinct solution $x_j\ne t$ in the list use page 20 to enlarge the pair. The result on page 24 ensures that $t$ stays out, and so does every $x_j$ that has yet to be added. Each step preserves fullness and rigidity. The final field contains each $x_j$ and $\e^{x_j}$.}
+
+\step{Move the chosen entry.}{Use (8) over that final field with $Dt=0$ and $D(\e^t)=1$. This holds every other entry still, even if the list also contains $t$. To move $t$ itself instead, interchange the rates.}
+
+\step{Conclude.}{The test on page 8 proves algebraic independence of the finite list. This applies to every finite selection, so it proves the whole family statement on page 5. Together with page 25, this finishes the theorem.}
+
+\smallfoot{Formal reference points are \lean{separate}, \lean{move\_one}, \lean{family} and \lean{all} in the namespace \lean{MathLab.Outer}.}
+
+\pg{06}{WHAT ELSE FOLLOWS?}{Keep all four numbers and find every identity}
+
+Suppose you keep the four numbers
+\[
+                        t,\quad P(t),\quad \e^t,\quad \e^{P(t)}
+\]
+for each of finitely many distinct solutions. Call the four formal variables $X,Y,U,V$, with indices on the symbols and coefficients when there is more than one solution.
+
+\step{A complete list of equations.}{All polynomial identities over $L$ in those numbers are generated by the displayed pair for each index,
+\[
+                          Y-P(X),\qquad aU+bV-1 .
+\]
+In other words every identity is a sum of polynomial multiples of these expressions.}
+
+\step{Proof by elimination.}{In any proposed identity replace $Y$ by $P(X)$ and $V$ by $(1-aU)/b$. The result is a polynomial in just the $X,U$ variables. It vanishes on the actual values, so page 26 says it is identically zero. The change made by each replacement is a multiple of the corresponding equation, since $W^n-Z^n$ is divisible by $W-Z$. Add the changes to obtain the original polynomial.}
+
+\step{A quick use.}{Take $P=X^2$ and $a=b=1/3$. The proposed equality $V^2+2UV+U^2=9$ reduces to $9=9$ and survives. The proposed equality $V^2+2XU+U^2=9$ reduces to the nonzero polynomial $2U(X+U-3)=0$ and fails at every admissible root.}
+
+\smallfoot{This ordinary corollary gives a decision procedure for identities when we can test the remaining coefficients for zero. It does not supply a general algorithm for recognizing zero given arbitrary descriptions of elements of $L$.}
+
+\pg{06}{WHAT ELSE FOLLOWS?}{The same root is simple and isolated}
+
+For one admissible triple define the entire function
+\[
+                         G(X)=a\e^X+b\e^{P(X)}-1.
+\]
+Every nonzero complex root $t$ is simple. Its ordinary analytic derivative is
+\[
+                            G'(t)=u+P'(t)v.
+\]
+
+\step{First proof.}{If $G'(t)=0$, substitute $v=1-u$ to get
+\[
+                         P'(t)+(1-P'(t))\,a\e^t=0 .
+\]
+As a polynomial in $t$ and $\e^t$ with algebraic coefficients, the expression cannot be identically zero. Its constant and linear coefficients in the second variable cannot both vanish. This contradicts the independence already proved.}
+
+\step{A direct proof using discrepancies.}{Choose a derivation with $\delta_D(t)=1$ and $\delta_D(P(t))=0$, possible by (5) and (D). Then
+\[
+                Du=u(Dt-1),\qquad Dv=vP'(t)\,Dt.
+\]
+Differentiating $u+v=1$ gives $G'(t)\,Dt=u\ne0$.}
+
+\step{Why this matters.}{A simple zero is isolated, even when other equations in the family have roots arbitrarily close. There are countably many choices of algebraic-coefficient data. Each entire function has at most countably many isolated zeros, since the complex plane has a countable basis of open disks. Hence $\eqn$ is countable. It is infinite by the real array.}
+
+\smallfoot{The analytic consequences on this page are ordinary mathematical deductions. The field derivation $D$ acts on numbers, while $G'$ denotes the derivative of a complex analytic function.}
+
+\pg{06}{WHAT ELSE FOLLOWS?}{A larger notion of solving equations}
+
+A number is called \emph{exponentially algebraic} over the empty set if it occurs among the coordinates of a solution of a finite square system of exponential polynomial equations with no added parameters and nonsingular Jacobian. Write $E$ for this closure. Algebraic constants are allowed by first adjoining equations for them.
+
+\step{Why each solution belongs to $E$.}{Use equation (1) and the simplicity result on page 28. If necessary, give each algebraic coefficient a variable and its own minimal polynomial equation with denominators cleared. The enlarged Jacobian is triangular by blocks. Its diagonal consists of nonzero minimal-polynomial derivatives and $G'(t)\ne0$.}
+
+\step{Why $L$ is also in $E$.}{By a theorem of Jonathan Kirby, $E$ consists precisely of the numbers fixed by every field derivation respecting exponentiation everywhere. Such a derivation has $\delta_D=0$ everywhere. Rigidity of $(L,L)$ shows it fixes $L$. This gives $L\subseteq E$.}
+
+\step{How far the inclusion goes.}{Now (7) and the independence theorem give
+\[
+                        L\subsetneq E,\qquad
+                        \td_L E=\aleph_0 .
+\]
+For the lower bound use just the column $c=3$. For the upper bound use countability of all finite systems and of their isolated solutions. For each number of variables the complex space still has a countable basis.}
+
+\smallfoot{This deduction uses Kirby's Theorem 1.1 in addition to the formal results. Its point is that ordinary transcendence over a large coefficient field can coexist with a single nonsingular exponential equation.}
+
+\pg{06}{WHAT ELSE FOLLOWS?}{Remove one hypothesis at a time}
+
+\step{Allow the root zero.}{With $a=b=1/2$ and $P=X^2$, the number zero qualifies. Both 0 and its exponential 1 belong to $L$.}
+
+\step{Allow one vanishing coefficient.}{The equation $\e^t/2=1$ gives $t=\log 2$ on the real line, already in $F$. Similarly one can take only the polynomial exponential and solve a polynomial over $F$.}
+
+\step{Allow zero on the right.}{The equation $\e^t-\e^{t^2}=0$ has the solution $t=1$. The cancellation argument on page 16 uses $u+v=1$ in an essential way.}
+
+\step{Allow a linear term.}{Let $t=r_2>0$. Dividing $\e^t+\e^{t^2}=3$ by $\e^t$ gives
+\[
+                           3\e^{-t}-\e^{t^2-t}=1.
+\]
+Thus $x=-t$ solves $3\e^x-\e^{x^2+x}=1$. The two exponents $t$ and $x$ give the immediate identity $t+x=0$. This is exactly the second row of the table on page 23.}
+
+\step{Allow arbitrary real levels.}{Every positive real number could be made a root by choosing the level after the fact. For example the level $2\e$ has root 1 for every power $d$. So different rows can give identical roots if the restriction on the level is dropped.}
+
+\smallfoot{These examples explain why the precise questions in a Lean file matter. A change to one inequality or coefficient condition can turn a valid independence statement into a false one.}
+
+\pg{07}{THE SIZE OF THE GAP}{Two scales in one number}
+
+Return to the column $c=3$. Let $\lambda=\log 2$, $\gap_d=\lambda-r_d$ and $h=r_d^d$. All are positive. The equation gives
+\[
+        2\e^{-\gap_d}=3-\e^h,\qquad
+        \gap_d=-\log\left(1-\frac{\e^h-1}{2}\right).
+\]
+As $d\to\infty$ we know $h\le\lambda^d\to0$. Taylor's formula at zero yields
+\[
+                  \gap_d=\tfrac12h+\tfrac38h^2+O(h^3).        \tag{16}
+\]
+Indeed $(\e^h-1)/2=h/2+h^2/4+O(h^3)$, and the second-order term of $-\log(1-w)$ adds $w^2/2$.
+
+\step{The catch.}{Here $h=(\lambda-\gap_d)^d$ contains the unknown gap again. The first estimate $\gap_d=O(\lambda^d)$ from (16) gives $d\gap_d\to0$. Expand once more,
+\[
+            h=\lambda^d\left(1-\frac{d\gap_d}{\lambda}
+                                    +O(d^2\gap_d^2)\right). \tag{17}
+\]
+For $0\le z\le1$ the second derivative of $(1-z)^d$ is bounded in absolute value by $d(d-1)$. This justifies the error uniformly in $d$.}
+
+\step{The first answer.}{Together (16) and (17) imply
+\[
+          \gap_d=\frac{\lambda^d}{2}+O(d\lambda^{2d}).
+\]
+The convergence is exponential in $d$. Each new degree eventually multiplies the gap by almost $\log 2$.}
+
+\smallfoot{The decimal gap at degree 2,048 is far below the smallest positive binary64 value. The programs in the archive use variable precision.}
+
+
+\pg{07}{THE SIZE OF THE GAP}{Measure the correction too}
+
+Put $b_d=\lambda^d$. Substitute $\gap_d=b_d/2+O(db_d^2)$ into (17). This gives
+\[
+               h=b_d-\frac{d}{2\lambda}b_d^2+O(d^2b_d^3).
+\]
+In particular $h^2=b_d^2+O(db_d^3)$. Substitution into (16) now gives the more accurate estimate
+\[
+ \boxed{\displaystyle
+        \gap_d=\tfrac12 b_d+
+              \left(\tfrac38-\frac{d}{4\lambda}\right)b_d^2+
+              O(d^2 b_d^3).}
+\]
+This answers a second question. After dividing the gap by its exponential scale, how quickly does the ratio settle down?
+
+\begin{center}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$d$ & $\gap_d$ & $\gap_d/b_d$ & $(1/2-\gap_d/b_d)/(db_d)$\\
+\midrule
+2 & $1.70695\cdot10^{-1}$ & 0.3552793803 & 0.1506085042\\
+8 & $2.13951\cdot10^{-2}$ & 0.4015234653 & 0.2310144160\\
+32 & $4.03001\cdot10^{-6}$ & 0.4999100050 & 0.3488618938\\
+64 & $3.24937\cdot10^{-11}$ & 0.4999999985 & 0.3548143836\\
+128 & $2.11168\cdot10^{-21}$ & 0.4999999999 & 0.3577440727\\
+512 & $1.59076\cdot10^{-82}$ & 0.4999999999 & 0.3599413383\\
+2048 & $5.12288\cdot10^{-327}$ & 0.4999999999 & 0.3604906547\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All entries are truncated down. The last column tends to $1/(4\lambda)$, approximately $0.360674$, with first correction $-3/(8d)$. Thus two quantities that appear identical in the third column can be distinguished by choosing the right scale.
+
+\smallfoot{The table uses the same 43-row data set as page 2. The displayed rows form a selection. The asymptotic estimates are ordinary proofs.}
+
+\pg{07}{THE SIZE OF THE GAP}{What happens at another level?}
+
+Allow any fixed real level $c>2$ for this analysis. Write $x_d=r_{d,c}$ and note the exact formula
+\[
+                         x_d^d=\log(c-\e^{x_d}).
+\]
+
+\step{Below $1+\e$.}{Here $\lambda_c=\log(c-1)$ is below 1. As on page 2, $x_d$ increases to $\lambda_c$ and $x_d^d\le\lambda_c^d$. With $h=x_d^d$ the difference is
+\[
+           \lambda_c-x_d=-\log\left(1-\frac{\e^h-1}{c-1}\right)
+                           =\frac h{c-1}+O(h^2).
+\]
+It is $O(\lambda_c^d)$, so $x_d^d/\lambda_c^d\to1$. The leading gap is therefore $\lambda_c^d/(c-1)$.}
+
+\step{At or above $1+\e$.}{We have $x_d\to1$. For any fixed $0<\epsilon<1$, the left side of the defining equation at $1-\epsilon$ tends to $\e^{1-\epsilon}+1<c$, and at $1+\epsilon$ it tends to infinity. Thus the root eventually lies between these two test points.}
+
+\step{Strictly above $1+\e$.}{Now $x_d^d\to\log(c-\e)>0$. Consequently
+\[
+                    d(x_d-1)\longrightarrow\log\log(c-\e).
+\]
+Indeed, $d\log x_d\to\log\log(c-\e)$, and $(x-1)/\log x$ has continuous extension 1 at $x=1$. At $c=2\e$ every $x_d$ equals 1 exactly. The convergence approaches 1 from below for $c<2\e$ in this regime and from above for $c>2\e$.}
+
+\smallfoot{The limit $\log 2$ is special to level 3. Levels 4 and 5 already belong to the regime with limit 1, though their roots remain jointly independent by page 4.}
+
+\pg{07}{THE SIZE OF THE GAP}{The transition level and Lambert W}
+
+When $c=1+\e$, the number $\log(c-\e)$ from page 33 is zero. We have $x_d<1$ and $x_d\to1$. Put $\epsilon_d=1-x_d$ and $w_d=d\epsilon_d$. Then
+\[
+            (1-\epsilon_d)^d
+               =\log(1+\e-\e^{1-\epsilon_d})
+               =\e\epsilon_d\big(1+O(\epsilon_d)\big).
+\]
+For large $d$ the right side is at least $\e\epsilon_d/2$. The left side is at most $\e^{-w_d}$. Thus $w_d\e^{w_d}\le 2d/\e$, in particular $w_d=O(\log d)$.
+
+\step{Now the logarithm expansion is safe.}{Since $d\epsilon_d^2=O((\log d)^2/d)=o(1)$, taking logarithms gives
+\[
+            -w_d+o(1)=1+\log w_d-\log d+o(1).
+\]
+Hence $w_d+\log w_d=\log(d/\e)+o(1)$.}
+
+\step{Invert the expression.}{For $z>0$ let $W(z)$ be the positive solution of $W(z)\e^{W(z)}=z$. On the positive half-line the derivative of $w+\log w$ is greater than 1. The mean value theorem therefore gives
+\[
+                     d(1-x_d)=W(d/\e)+o(1).
+\]
+The transition has a logarithmic correction to the $1/d$ scale.}
+
+\smallfoot{Here $W$ denotes the Lambert function, separate from the rational space on page 14. The level $1+\e$ is transcendental, so the algebraic-level theorem makes no independence claim about this transition example.}
+
+\pg{07}{THE SIZE OF THE GAP}{How the decimals were certified}
+
+\step{One calculation uses integers.}{Represent each real interval by a pair of integers divided by $2^B$. For nonnegative intervals multiply lower endpoints with rounding down and upper endpoints with rounding up. Compute powers by squaring. For $0\le x\le1$ sum the positive series for $\e^x$. After the term of degree $k\ge1$, each successive term is at most half its predecessor, so the remaining tail is at most the current term.}
+
+\step{Find the roots by signs.}{Bisect $[0,1]$ for $r_d$ and separately for $\lambda$. At each midpoint require a strictly positive or negative interval for the equation. If neither sign is certified, stop and raise precision. Subtract the resulting intervals to find the tiny gap. Test the decimal digits by requiring both endpoints to have the same truncation.}
+
+\step{A second calculation uses the reverse direction.}{Take each claimed decimal cell and map its endpoints back to possible values of $x$. For instance a proposed correction $C$ on page 32 gives
+\[
+                   x=\lambda-b_d(1/2-db_d C).
+\]
+At the two candidate endpoints test the signs of $\e^x+\e^{x^d}-3$ with rigorous ball arithmetic in FLINT. The function is strictly increasing. For the $\log 2$ cell directly enclose $\log 2$.}
+
+\step{Checks.}{All 258 intervals in 43 rows passed at two precisions in each method. The first method repeated with 40 extra bits. The second used 192 additional bits. These checks concern the printed digits only. Algebraic independence comes from the proof.}
+
+\smallfoot{See \lean{nearby.py}, \lean{nearby.json} and \lean{verify\_nearby.py}. The first script uses Python integers. The second script requires \lean{python-flint} and does not import the first script.}
+
+\pg{08}{PRACTICE}{Try applying the result}
+
+\step{1. A polynomial with a constant term.}{Let $x>0$ satisfy $\e^x+\e^{x^2}=3$. Let $y>0$ satisfy $\e^y+\e^{1+y^2}=5$. Are the four numbers $x,y,\e^x,\e^y$ algebraically independent over $L$? First check that the roots exist. A possible trap is to absorb $\e^1$ into a coefficient.}
+
+\step{2. A family of differences.}{For each $d\ge2$ put $h_d=\log 2-r_d$. Are all the numbers $h_d,\e^{-h_d}$ together algebraically independent over $L$? Does it matter that they tend to $0,1$?}
+
+\step{3. Read off one relation.}{Put $x=r_2$ and $Y=\e^{x^2}$. Could there be a nonzero polynomial over $L$ in $x$ and $Y$ that vanishes? What changes if we also include $\e^x$?}
+
+\step{4. Try a different graph.}{Consider $\e^{x^2}+\e^{x^4}=3$ with $x>0$. Decide whether $x$ and $\e^{x^2}$ are algebraically independent over $L$. Does the same argument decide the larger question about $x,\e^x,\e^{x^2}$?}
+
+\smallfoot{A transferable method is to list all the variables, identify the operations available in the coefficient field, and look for an invertible substitution. Resist the temptation to add another exponential to a theorem for free.}
+
+\pg{08}{PRACTICE}{Solutions}
+
+\step{1. Keep the constant term.}{Both left sides increase strictly and continuously from values below their respective levels to infinity. The second triple is $(1/5,1/5,1+X^2)$, which is allowed. It differs from $(1/3,1/3,X^2)$. By uniqueness the roots are distinct, and page 5 gives independence of all four numbers. Absorbing the constant would have introduced a transcendental coefficient.}
+
+\step{2. Use an invertible change.}{We have $h_d=\log 2-r_d$ and $\e^{-h_d}=\e^{r_d}/2$. These are translations, reflections and nonzero scalings over $L$. Their inverses are polynomial too. Substitution therefore preserves nonzero polynomials in either direction. All the entries in question remain independent.}
+
+\step{3. Eliminate the redundant coordinate.}{Since $Y=3-\e^x$, replacing $\e^x$ by $Y$ is again invertible over $L$. There is no relation in $x,Y$ alone. With $\e^x$ also present the relation $Y+\e^x-3=0$ generates every identity, by the substitution argument on page 27.}
+
+\step{4. Substitute a square.}{Set $t=x^2$. Then $t=r_2$ and we know $t,\e^t$ are independent. The field $L(x,\e^{x^2})$ contains $L(t,\e^t)$ of transcendence degree two, so its two generators must be independent. The substitution alone leaves the question about the third quantity $\e^x$ open. It is a new exponential input.}
+
+\smallfoot{These four examples use the proved family theorem and ordinary field operations. We have not included them as separate Lean targets.}
+
+
+\pg{08}{PRACTICE}{One more exponential really is new}
+
+Finish exercise 4. We have $x^2=t=r_2$ and $x>0$. Apply page 20 to $t$, starting with $K=M=L$. It produces a full rigid pair with
+\[
+             M'=L+\Q t+\Q t^2,\qquad t,\e^t\in K'.
+\]
+The field $K'$ contains $x$ because $x$ is algebraic over $K'$. Can it also contain $\e^x$?
+
+By page 10 this would force $x\in M'$. But a representation $x=c+qt+rt^2$ would give the polynomial equation
+\[
+                     x=c+qx^2+rx^4,\qquad c\in L.
+\]
+It is a genuine equation since the coefficient of $x$ is 1 after subtraction. Yet $x$ is transcendental over $L$ since $x^2=t$ is. Therefore $\e^x\notin K'$. By fullness it is transcendental over $K'$. The answer to the larger question is yes,
+\[
+                     x,\quad \e^{x^2},\quad \e^x
+               \quad\text{are independent over }L.
+\]
+
+\step{A pattern to take away.}{Once we know which inputs $M'$ have their exponentials in a full field $K'$, we can check a proposed input in $K'$ by looking for a rational linear combination. Finding that it lies outside $M'$ tells us its exponential is transcendental over the entire field.}
+
+\smallfoot{The single additional test in this argument is \lean{Rigid.domain} in \lean{FieldRigid}. Its proof is short. Most of the hard work went into ensuring the hypotheses of that test remain true after adjoining $t$ and its exponential.}
+
+\pg{08}{PRACTICE}{A general rule for products of powers}
+
+Take a finite selection of different rows from page 4. Write $t_i=r_{d_i,c_i}$. Keep all the $t_i,\e^{t_i}$. Can we also keep exponentials of products of rational powers?
+
+\step{Exact answer.}{For every distinct rational vector $\alpha$ form
+\[
+                              m_\alpha=\prod_i t_i^{\alpha_i}
+\]
+with positive real powers. Omit the zero vector, the unit vectors $e_i$ and the vectors $d_i e_i$. Add $\exp(m_\alpha)$ for all the remaining vectors. The enlarged family is still algebraically independent over $L$. Each omission is necessary, since the corresponding output is $\e$, $\e^{t_i}$ or $c_i-\e^{t_i}$.}
+
+\step{Proof.}{Apply page 20 once per row. The final input space is
+\[
+                     M'=L+\sum_i\big(\Q t_i+\Q t_i^{d_i}\big).
+\]
+The final full field $K'$ contains every $m_\alpha$. Any finite selection of the allowed $m_\alpha$ is rationally independent modulo $M'$. Indeed choose a common denominator $N$ for all the powers and use the independent variables $t_i^{1/N}$. These are independent because their $N$th powers are. Multiply by one monomial to clear negative powers. A relation would equate distinct monomials in independent variables.}
+
+Prescribe $f$ freely on the selected inputs and zero on $M'$. Equation (3) gives arbitrary rates of the new outputs while fixing $K'$. Page 8 proves independence over $K'$, hence joint independence with the earlier entries over $L$.
+
+\smallfoot{This ordinary corollary illustrates how a difficult independence question can become a test on a list of exponent vectors.}
+
+\pg{09}{READ THE SOURCES}{Which results have Lean proofs?}
+
+Start with \lean{Questions.lean}. Its definitions use only Mathlib. Read \lean{Equation} for the nonzero and coefficient conditions, \lean{Family} for the indexing and \lean{L} for the field of coefficients. Compare the formal proofs in \lean{Proof.lean}.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Formal conclusion & Name in \lean{Proof}\\
+\midrule
+Two descriptions of the field agree & \lean{ground}\\
+A solution determines its equation & \lean{unique}\\
+All complex solutions and their exponentials & \lean{family}\\
+Existence and uniqueness of positive roots & \lean{existence}\\
+The pair at degree 2 and level 3 & \lean{three}\\
+The exact two-column test & \lean{array}\\
+Density of the positive roots at each degree & \lean{dense}\\
+Strict increase and limit for the column at 3 & \lean{limit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{Where the premise occurs.}{The standalone specifications for uniqueness of the normalized equation, the family, the particular pair and the array state (D) as an explicit antecedent. The remaining four conclusions in the table require no such antecedent. The connection file \lean{bridge/ExpOutside.lean} supplies (D) from the OpenAI development.}
+
+\step{Additional mathematics.}{Pages 27--39 give ordinary arguments, including the application of Kirby's theorem, asymptotic estimates, counterexamples, numerical checks and further exercises. They should be read separately from the formal conclusions in the table.}
+
+\smallfoot{The formal sequence starts at index $n=0$ with degree $n+2$. The family uses the two Boolean indices to distinguish $t$ from $\exp t$. The index set of the array is arbitrary and may contain repetitions.}
+
+
+\pg{09}{READ THE SOURCES}{Two separate verification questions}
+
+\step{Does the application follow from (D)?}{A clean local build compiled all 59 modules of the standalone development with Lean 4.34.1 and Mathlib revision \lean{d13f23b7}. Lean's checker replayed each one on its imported dependencies. Nanoda, an independent proof checker, accepted 29,146 declarations reached by the 16 selected targets. This includes the formal implication from (D).}
+
+\step{Can the premise be supplied?}{The connection imports OpenAI's theorem and applies it. Lean reported only propositional extensionality, classical choice and quotient soundness for each of nine selected conclusions. Nanoda checked the export of those nine together with all the proof dependencies they use, accepting 179,678 declarations with no errors under the same three-axiom policy.}
+
+\step{Which sources?}{The local OpenAI build for that second check used nine edits to supporting files to stay within memory limits. The top-level Schanuel and discrepancy files are unchanged. See \lean{bridge/BUILD.md} for the manifest, the patches and both build modes. The 179,678 count concerns the edited version. It overlaps the standalone check. The counts should not be added.}
+
+\step{A separate source of evidence.}{Andrew Sutherland's \src{https://math.mit.edu/\string~drew/schanuel/}{verification page at MIT} reports checks of the published complex Schanuel and discrepancy proofs against the challenge statements. The independent comparison there and the local application checks answer different questions.}
+
+\smallfoot{A kernel checks formal proof terms. It cannot establish by itself that a prose description chose exactly the intended statement. That comparison is why the hypotheses are displayed throughout the note.}
+
+\pg{09}{READ THE SOURCES}{References and further reading}
+
+\step{The underlying result.}{OpenAI, \oa{preprints/Schanuels-conjecture-December-11-2026/paper.pdf}{\emph{Schanuel's conjecture}}, December 2026. For the role of $\diff y/y$ see the \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L379}{source at line 379}. The \oa{lean/docs/382.md}{scope note} identifies which related statements have formal challenges.}
+
+\step{The exact interface.}{Compare \oa{lean/ComparatorChallenges/SchanuelDiscrepancies.lean\#L18}{the challenge} with \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{the proof}. The latter uses independent differentials for a rational basis, then makes a linear map taking those differentials to the required values. This explains how a theorem about dimensions becomes a tool for choosing rates. All OpenAI links in this note are pinned to revision \lean{0a7d702ba75d}.}
+
+\step{Fields of elementary numbers.}{T. Y. Chow, \src{https://arxiv.org/abs/math/9805045}{\emph{What is a closed-form number?}}, especially Section 3 and its discussion of F.-C. Lin's work on Ritt's conjecture. The notation for classes of constants varies across the literature. Use the explicit definitions on page 6 in this note.}
+
+\step{Exponential algebraicity.}{J. Kirby, \src{https://doi.org/10.1112/blms/bdq044}{\emph{Exponential algebraicity in exponential fields}}. For page 29 see Theorem 1.1, Definitions 3.1 and 3.2 and Remark 3.4 in the \src{https://arxiv.org/abs/0810.4285v2}{preprint}.}
+
+\step{Companion.}{\emph{A tree of logarithms} gives the finite-list method for $A$, the exact product criterion for its logarithms and examples with infinitely many branches. The present note gives the necessary parts of that method on pages 8--14.}
+
+\smallfoot{This is a worked application and an account of the accompanying proof files. It makes no priority claim for the deductions.}
+\end{document}
+

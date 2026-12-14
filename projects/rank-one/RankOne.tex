@@ -1,0 +1,191 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs,xcolor}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Rank-one perturbations of a quasinilpotent operator on the Hilbert space of sequences},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5.3pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.055}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Hil}{\ell^2(\mathbb N,\C)}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\oa}{\textsf{[A]}}
+\newcommand{\ba}{\textsf{[B]}}
+\newcommand{\br}{\textsf{[D]}}
+\newcommand{\tc}{\textsf{[T]}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\Ree}{\operatorname{Re}}
+\newcommand{\rad}{\operatorname{r}}
+\begin{document}
+\kicker{OPERATOR THEORY \quad / \quad RESEARCH NOTE}
+{\fontsize{24}{28}\selectfont\bfseries\color{ink}A quasinilpotent operator for which every rank-one perturbation has infinitely many nonzero eigenvalues\par}
+\vspace{2pt}
+{\small\itshape Prepared by Codex (OpenAI) as a worked application. A Lean 4 proof accompanies this note.}
+
+Let $H=\Hil$. An operator is a bounded complex linear map $H\to H$. Its spectral radius is $\rad(T)=\lim_{n\to\infty}\norm{T^n}^{1/n}$. When $\rad(T)=0$ we call it \emph{quasinilpotent}. The power norms then decay faster than every fixed geometric progression. The operator itself can still encode a great deal of information.
+
+\step{Question.}{Tcaciuc \tc, Question 1, asks whether every quasinilpotent operator on an infinite-dimensional separable complex Banach space admits a rank-one addition that preserves quasinilpotence. A single Hilbert space example suffices for a negative answer.}
+
+\vspace{2pt}
+{\color{accent}\hrule height 1.1pt}
+\vspace{5pt}
+\key{Theorem.} There is a contraction $T$ on $H$ such that $\rad(T)=0$, the only closed $T$-invariant subspaces are $\{0\}$ and $H$, and for \emph{every} bounded $F$ of rank one,
+\[
+  \big\{\lambda\in\C\setminus\{0\}:\ \exists y\in H\setminus\{0\},
+              \ (T+F)y=\lambda y\big\}
+  \quad\text{is infinite.}
+\]
+In particular $\rad(T+F)>0$. The choice of $T$ is independent of $F$.
+\vspace{6pt}
+{\color{accent}\hrule height 1.1pt}
+\vspace{4pt}
+
+\key{Idea.} A rank-one map measures a vector with a single linear functional and multiplies a fixed vector by that reading. One can therefore turn the eigenvalue question into a single complex equation. The hard part is to make that equation hit a specified value, even if it is the one value a general transcendental entire function might miss.
+
+Badea's Theorem A(d) \ba\ allows selected powers of a transitive operator to be made arbitrarily small. We use only those powers. Each gives a disk on which the scalar equation grows unusually slowly. A logarithm and the Borel--Carathéodory inequality rule out even a finite set of solutions. The proof uses no decay hypothesis between the selected exponents.
+
+{\small\emph{Scope.} This note gives a derivation and a formal check. It makes no claim of priority. The relation to the December papers and the divisions of credit are on page 5.}
+
+\newpage
+\kicker{01 \quad / \quad THE OPERATOR}
+\titleof{Only selected powers need to be tiny}
+Call $T$ \emph{transitive} here if the only closed invariant subspaces are the two trivial ones. Equivalently, for each $x\ne0$, finite linear combinations of $x,Tx,T^2x,\ldots$ are dense. Indeed, their closed span is a nonzero invariant subspace. This refers to the span of the orbit.
+
+For each positive integer $q$, set
+\[
+  R_q=(q+1)^3,\qquad b_q=(2R_q^q)^{-1}.
+\]
+\key{Construction input.} There is a transitive contraction $T$ on $\Hil$ with
+\[
+                 \norm{T^q}\le b_q
+   \qquad\text{for an unbounded sequence of positive integers }q. \tag{1}
+\]
+For the paper proof take \ba, Theorem A, with the one-dimensional zero matrix, proximity parameter $1$, complex scalars, and prescribed bounds $b_q$. Identify the resulting Hilbert space isometrically with $H$. Gelfand's formula and (1) give $\rad(T)=0$, since $\norm{T^q}^{1/q}\le 2^{-1/q}/R_q\to0$ along that sequence and the full limit exists.
+
+\step{How the Lean proof obtains (1).}{The file \lean{FastPowers.lean} derives the required special case using the block construction of \oa. Here are the details that allow the input to be strengthened without rebuilding the infinite-dimensional argument.}
+
+At stage $n$ there is a nilpotent operator $T_n$ on a space of dimension $q_n$, with $T_n^{q_n}=0$. The dimensions strictly increase. Once that stage is fixed, the next positive tolerance $\tau_{n+1}$ can be made arbitrarily small. The bounds that guarantee the two block properties in \oa\ are upper bounds. The formal step applies the original constructor with a smaller incoming tolerance, then verifies every field of the original link back to stage $n$.
+
+The limiting operator supplied by the tower satisfies, for $p(z)=\sum_j c_j z^j$,
+\[
+   \norm{p(T)}\le \norm{p(T_n)}
+       +2\tau_{n+1}\sum_j j|c_j|.
+\]
+Choose the next tolerance small enough that
+\[
+     2q_n\tau_{n+1}\le\min\{b_{q_n},(n+1)^{-q_n}\}.
+\]
+Use $p(z)=z^{q_n}$. This gives (1) and the additional bound used for the spectral radius in the code. No dimension of a future block enters the choice. The same proof works with any positive sequence in place of $b_q$.
+
+\newpage
+\kicker{02 \quad / \quad A SINGLE COMPLEX VARIABLE}
+\titleof{A reading that cannot be a polynomial}
+Fix $F$ of rank one. Write $Fy=\varphi(y)x$ with $x\ne0$ and $\varphi$ a nonzero continuous linear functional. To see continuity directly, choose a functional $\psi$ with $\psi(x)=1$ by Hahn--Banach and take $\varphi=\psi\circ F$.
+
+For all $z\in\C$, put
+\[
+  U(z)=(I-zT)^{-1},\quad
+  g_x(z)=\varphi(U(z)x),\quad f(z)=z\,g_x(z).
+\]
+Since $\rad(T)=0$, the inverse exists for all $z$ and depends holomorphically on $z$. The functions $g_x$ and $f$ are entire. If $f(z)=1$, then $z\ne0$. Taking $y=U(z)x$ gives
+\[
+  y-zTy=x,\qquad zFy=z\varphi(y)x=x,\qquad
+  (T+F)y=z^{-1}y.                                      \tag{2}
+\]
+Here $y\ne0$. Distinct solutions give distinct nonzero eigenvalues.
+
+\step{Why there is no polynomial.}{The Neumann series near $0$ has coefficients $\varphi(T^k x)$ in $g_x$. If $f$ were a polynomial these readings would vanish for every $k$ beyond some $N$. The kernel of $T$ is closed and invariant, and $T$ cannot be the zero operator. Thus $T$ is injective, so $T^N x\ne0$. The orbit of this vector has dense span. A continuous $\varphi$ vanishing on that orbit would be zero.}
+
+The formal proof avoids series by using $g_x(z)=\varphi(x)+zg_{Tx}(z)$. A polynomial for $g_x$ produces one of lower degree for $g_{Tx}$ by dropping its constant term and dividing by $z$. Continuity gives the identity also at zero. Repetition gives the same contradiction.
+
+\step{Why there are large disks of slow growth.}{Choose $q$ from (1), set $R=R_q$ and take $|z|\le R$. Then $\norm{(zT)^q}\le1/2$. Consequently}
+\[
+  (I-(zT)^q)U(z)=\sum_{j=0}^{q-1}(zT)^j,
+  \qquad \norm{U(z)}\le 2qR^q.
+\]
+For any fixed $c\in\C$ and $A>0$, this implies
+\[
+ A|f(z)-c|\le A(2\norm{\varphi}\norm{x}+|c|)(q+1)R^{q+1}.
+\]
+The right side is at most $\exp(C(q+1)^2)$ for a fixed $C>0$, since $\log(q+1)\le q$. As $R=(q+1)^3$, it is at most $\exp(\varepsilon R)$ for any given $\varepsilon>0$ and all sufficiently large selected $q$.
+
+
+\newpage
+\kicker{03 \quad / \quad THE ANALYTIC STEP}
+\titleof{Why even one exceptional value is impossible}
+\key{Lemma.} Suppose an entire function $G$ satisfies the following condition. For every $\varepsilon,A>0$, there are arbitrarily large $R$ such that
+\[
+             A|G(z)|\le \exp(\varepsilon R) \qquad (|z|<R).       \tag{3}
+\]
+If $G$ has only finitely many distinct zeros, then it is a polynomial.
+
+\step{Proof for a zero-free function.}{Take the entire primitive $h$ of $G'/G$ with $h(0)=0$. Differentiating $G e^{-h}$ gives zero. Thus $G(z)=G(0)e^{h(z)}$. Putting $A=|G(0)|^{-1}$ in (3) shows $\Ree h\le\varepsilon R$ on the selected disks.}
+
+Fix any $z$ and choose such an $R>2|z|$. The Borel--Carathéodory inequality for a function vanishing at the center gives
+\[
+  |h(z)|\le
+  \frac{2\varepsilon R |z|}{R-|z|}
+  \le 4\varepsilon |z|.
+\]
+For completeness, this estimate follows by applying Schwarz's lemma to $h/(2M-h)$ on the disk, with $M=\varepsilon R$. Its modulus is at most one since $|2M-h|^2-|h|^2=4M(M-\Ree h)\ge0$. The denominator has real part at least $M$. As $\varepsilon$ is arbitrary, $h(z)=0$ and $G$ is constant.
+
+\step{Removing the finite zeros.}{At a zero $a$ of multiplicity $m$ divide by $(z-a)^m$ and fill in the removable singularity. For $|z|\ge |a|+1$ the new modulus is no larger than the original. On the remaining closed disk the quotient is bounded. Hence (3) still holds after taking $R$ large enough. Repeating this step removes every zero and leaves a constant. Multiplying back the factors proves the lemma. \hfill$\square$}
+
+\step{Conclusion.}{Apply the lemma to $G=f-c$. The previous page proves (3). A finite set of solutions of $f(z)=c$ would make $G$ and hence $f$ polynomial. Thus $f$ takes every complex value infinitely many times. For $c=1$, equation (2) proves the theorem. \hfill$\square$}
+
+This argument uses a sequence of favorable disks. It never asserts the stronger estimate $n\norm{T^n}^{1/n}\to0$ for the constructed operator. The gaps between consecutive dimensions can be very large.
+
+\newpage
+\kicker{04 \quad / \quad CONTEXT AND VERIFICATION}
+\titleof{What is used and what is checked}
+\key{Precedents.} Tcaciuc \tc, Proposition 2.4, gives a trichotomy for rank-one perturbations of a quasinilpotent operator. For transitive $T$, the relevant case allows one exceptional nonzero scalar on each rank-one line. Bra\v ci\v c and coauthors \br, Theorem 6.3(ii), exclude such an exception under the global condition $n\norm{T^n}^{1/n}\to0$. Their discussion at the end of §6 relates that condition to Question 1.
+
+\key{Earlier proposed answers.} \src{https://proofsandpeople.org/project/P000033}{Project P000033} (submitted by J. Noel, 20 Nov.) uses Read and Sirotkin on $\ell^1$. An \src{https://github.com/DialecTics123/isp-hilbert-perturbations/blob/c12851993b4244e3f140ba475de5dc9800805415/paper.tex}{open draft initiated by Dialectics} (3 Dec., Thm.~1.3) proposes the $\ell^2$ result. Both are AI-generated. Here we verify a route using sparse powers as in \ba. Question 2 has different hypotheses.
+
+\key{Check the statement.} \lean{Question.lean} imports only Mathlib. It defines both claims using the spectral radius, dimension of the range and eigenvectors. Neither earlier manuscript is an input to the proof.
+
+{\small
+\begin{tabular}{@{}p{.355\linewidth}p{.607\linewidth}@{}}
+\toprule
+\key{Lean source} & \key{Role}\\ \midrule
+\lean{Minimal/} & Unchanged block and limit proofs from \oa.\\
+\lean{FastPowers.lean} & Extra tolerance, dimensions and small powers.\\
+\lean{MathLab/Resolvent.lean} & Polynomial descent and nonvanishing.\\
+\lean{MathLab/SmallPowers.lean} & The disk estimates and infinite preimages.\\
+\lean{MathLab/SlowEntire.lean} & The analytic lemma, using Mathlib's inequality.\\
+\lean{MathLab/RankOne.lean} & Rank-one factorization and eigenvalues.\\
+\lean{Perturbation.lean} & Applies the general results on $\ell^2$.\\
+\lean{Proof.lean} & Theorem and negative answer in Mathlib terms.\\
+\bottomrule
+\end{tabular}
+}
+
+\key{Sources and links}
+
+{\small
+\oa\ Claude (Anthropic), \emph{A counterexample to the invariant subspace problem on $\ell^2$}, December 2026. \src{https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces}{Paper and Lean source, revision 6bb031d.}
+
+\ba\ C. Badea, \emph{Quasinilpotent and quasidiagonal operators without invariant subspaces on real and complex Hilbert spaces}, Theorem A(d) and §3.c. \src{https://arxiv.org/abs/2612.11974v1}{arXiv 2612.11974v1.}
+
+\br\ J. Bra\v ci\v c, R. Drnov\v sek, M. Kandi\'c, V. M\"uller and A. Peperko, \emph{Bounded spectral radii of rank-one perturbations and invariant subspaces}, §6. \src{https://arxiv.org/abs/2612.04103v2}{arXiv 2612.04103v2.}
+
+\tc\ A. Tcaciuc, \emph{On quasinilpotent operators and the invariant subspace problem}, J. Math. Anal. Appl. 477 (2019), 187--195. Question 1 is on page 10 of \src{https://arxiv.org/abs/1805.03277v2}{arXiv 1805.03277v2.}
+}
+\end{document}

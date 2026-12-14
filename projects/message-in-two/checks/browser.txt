@@ -1,0 +1,5 @@
+pass 1280 px, all alphabets, both delays, input boundaries, decoder, keyboard, offline
+pass 868 px, all alphabets, both delays, input boundaries, decoder, keyboard, offline
+pass 825 px, all alphabets, both delays, input boundaries, decoder, keyboard, offline
+pass 390 px, all alphabets, both delays, input boundaries, decoder, keyboard, offline
+pass 320 px, all alphabets, both delays, input boundaries, decoder, keyboard, offline

@@ -1,0 +1,21 @@
+✔ [2718/2764] Built MathLab.WindowDistance (3.9s)
+✔ [2759/2764] Built MathLab.DirichletEnergy (4.6s)
+✔ [2761/2764] Built MathLab.Action (3.5s)
+✔ [2762/2768] Built MathLab.PinnedArc (4.2s)
+✔ [2763/2786] Built MathLab.WindowEnergy (3.4s)
+✔ [2777/2786] Built MathLab.WindowStability (6.1s)
+✔ [2778/2786] Built MathLab.WindowSquare (4.9s)
+✔ [2779/2786] Built MathLab.WindowModes (5.2s)
+✔ [2780/2786] Built MathLab.SaturatedSine (4.3s)
+✔ [2781/2786] Built MathLab.CosineBump (4.9s)
+✔ [2782/2787] Built MathLab.TravelTime (5.4s)
+✔ [2783/2787] Built MathLab.WindowTransition (4.6s)
+✔ [2785/2788] Built MathLab.WindowCritical (5.8s)
+✔ [2786/2819] Built MathLab.SignedWindow (5.7s)
+✔ [8938/8939] Built Zeta23.ThmD.Functional (162s)
+ℹ [8939/8939] Built Cosine (8.7s)
+info: Cosine.lean:72:0: 'MathLab.Window.cFun_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:73:0: 'MathLab.Window.cFun_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:74:0: 'MathLab.Window.cost_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:75:0: 'MathLab.Window.cost_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8939 jobs).

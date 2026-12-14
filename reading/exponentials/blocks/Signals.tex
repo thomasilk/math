@@ -1,0 +1,1354 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={When exponential sums overlap},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\emergencystretch=2em
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\newcommand{\acl}{\operatorname{acl}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\vspan}[2]{\langle #1\rangle_{#2}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ep}[1]{\exp(#1)}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\rel}{\mathbin{\sim}}
+
+\newcommand{\gal}{\mathcal G}
+\newcommand{\gap}{\Delta}
+\newcommand{\fix}{\operatorname{Fix}}
+\newcommand{\eqn}{\mathcal S}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Dsc}[2]{\delta_{#1}(#2)}
+\newcommand{\vel}[2]{#1\mkern1mu #2}
+\newcommand{\qbar}{\overline{\Q}}
+\newcommand{\Rho}{\rho}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\LL}{\mathcal L}
+\begin{document}
+\fontsize{13.1pt}{15.8pt}\selectfont
+\kicker{01 \quad / \quad ONE EQUATION, TWO KINDS OF INFORMATION}
+\titleof{When exponential sums overlap}
+
+Let $x$ be the positive solution of
+\[
+                 \e^x+\e^{x^2}=3+x.
+\]
+It begins $0.7160139705\ldots$ and $\e^x$ begins $2.0462604784\ldots$. Given these two numbers, the equation tells us the third number $\e^{x^2}$ exactly. How much information do the first two contain?
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\sffamily\small}]
+\node[circle,fill=pale,draw=accent,minimum size=1.35cm] (A) at (0,1.1) {$x$};
+\node[circle,fill=pale,draw=accent,minimum size=1.35cm] (B) at (0,-1.1) {$\e^x$};
+\node[rounded corners=2pt,draw=ink,inner sep=10pt] (C) at (4.1,0) {$3+x-\e^x$};
+\node[circle,fill=spot!8,draw=spot,minimum size=1.7cm] (D) at (8.2,0) {$\e^{x^2}$};
+\draw[ink,->,line width=.8pt] (A) -- (C);
+\draw[ink,->,line width=.8pt] (B) -- (C);
+\draw[ink,->,line width=.8pt] (C) -- (D);
+\node[accent,anchor=east] at (-1,0){keep};
+\node[spot,anchor=west] at (9.3,0){recover};
+\end{tikzpicture}
+\end{center}
+
+\key{An arithmetic answer.} No nonzero polynomial with rational coefficients vanishes at $(x,\e^x)$. This follows from OpenAI's discrepancy theorem. It holds even with coefficients from a much larger field.
+
+\key{An analytic answer.} Add successively higher powers on the left and add one on the right each time. The solutions converge. Inside the error terms we will find the numbers of rooted trees on labeled vertices.
+
+\key{A test to reuse.} We will learn when two equations secretly give the same information. The test works for complex inputs of very different shapes, including algebraic curves.
+
+\smallfoot{A worked study with source code. Pages 2--9 introduce the test. The arithmetic argument uses the published proof data identified at the end. The analysis of the real roots works independently.}
+
+\pg{01}{ONE EQUATION}{What does independent mean?}
+
+Suppose somebody gives you a finite string of exact numbers $u_1,\ldots,u_s$. You may add, subtract and multiply them, and use any rational numbers. Can you produce zero in a way that depends on those particular inputs?
+
+\step{A genuine relation.}{With $u_1=\sqrt2$ and $u_2=\sqrt8$, the expression $2u_1-u_2$ vanishes. With $u_1=\sqrt2$ alone, $u_1^2-2$ vanishes. Both are nonzero polynomials.}
+
+\step{An identity.}{The expression $(u_1+u_2)^2-u_1^2-2u_1u_2-u_2^2$ always vanishes. As a polynomial, it is already zero. It gives us no information about the inputs.}
+
+\step{The definition.}{The list is \emph{algebraically independent} if only identities vanish. For an infinite list, impose the test on every finite selection of positions. Repeating a value in different positions fails immediately.}
+
+For the two numbers on the cover, no nonzero polynomial $P$ in two variables with rational coefficients satisfies
+\[
+                        P(x,\e^x)=0 .
+\]
+In particular, both numbers are transcendental. The exact equality $Y=\exp X$ is compatible with this conclusion. The exponential function is outside the allowed polynomial operations.
+
+\key{What changes with the coefficients?} Over a field $K$ the rules let you use any element of $K$. Choosing a larger $K$ makes independence a stronger assertion. If $x$ itself belongs to $K$, even the single-variable polynomial $X-x$ defeats it.
+
+\smallfoot{The word independent here concerns polynomial equations. It gives no probability distribution or algorithm for the decimal digits.}
+
+\pg{01}{A FAMILY OF ROOTS}{Near each other to hundreds of digits}
+
+For $m=2,3,\ldots$ let $x_m$ be the positive solution of
+\[
+            \e^x+\e^{x^2}+\cdots+\e^{x^m}=m+1+x .
+\]
+Each new term contributes more than one at a positive input. The old root now gives too large a sum. To restore equality the root has to move left. We prove the strict monotonicity and the existence of the limit $\rho$ below.
+
+\begin{center}
+\small
+\begin{tabular}{rrr}
+\toprule
+$m$ & $x_m$, initial digits & $x_m-\rho$, about\\
+\midrule
+2 & 0.716013970513 & $1.528\cdot10^{-1}$\\
+3 & 0.625551800139 & $6.234\cdot10^{-2}$\\
+5 & 0.578226170576 & $1.501\cdot10^{-2}$\\
+10 & 0.563949276908 & $7.338\cdot10^{-4}$\\
+32 & 0.563215521778 & $2.366\cdot10^{-9}$\\
+64 & 0.563215519412 & $2.487\cdot10^{-17}$\\
+128 & 0.563215519412 & $2.747\cdot10^{-33}$\\
+1024 & 0.563215519412 & $1.105\cdot10^{-256}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\key{The exact arithmetic conclusion.} Make a row for every $m$. Keep $x_m$ and any $m-1$ of the $m$ exponentials. All the numbers you kept, across all rows, are algebraically independent over the field $L$ defined on page 6.
+
+There is no lower bound on separation in such a statement. An arbitrarily small difference can be nonzero. No amount of decimal precision by itself proves independence.
+
+\smallfoot{The table comes from two separate interval calculations. Neither the table nor the arithmetic conclusion determines whether the limit belongs to $L$.}
+
+\pg{01}{THE TEST}{Include the constant term}
+
+Start with two nonzero coefficients and write
+\[
+                       a\e^u+b\e^v=1.
+\]
+Think of three terms, with exponents $0,u,v$ and coefficients $-1,a,b$. Dividing the equation by $a\e^u$ gives
+\[
+                \frac{1}{a}\e^{-u}-\frac{b}{a}\e^{v-u}=1.
+\]
+The first equation and the second give the same information. The new exponent list was obtained by shifting every old exponent by $-u$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\sffamily\small}]
+\draw[thick,accent,fill=pale] (0,0)--(3.5,0)--(2.25,2.1)--cycle;
+\draw[thick,ink,fill=ink!5] (7,0)--(10.5,0)--(9.25,2.1)--cycle;
+\foreach \x/\y/\a/\b/\pos in {0/0/0/-u/below,3.5/0/u/0/below,2.25/2.1/v/v-u/above}{
+\fill[accent] (\x,\y) circle(2.8pt) node[\pos=3pt] {$\a$};
+\fill[ink] (7+\x,\y) circle(2.8pt) node[\pos=3pt] {$\b$};}
+\draw[->,spot,thick] (4.15,1)--(6.35,1) node[midway,above] {$-u$};
+\end{tikzpicture}
+\end{center}
+
+This picture is a diagram of the labels. All the exponents can even be real. Nothing requires a triangle of positive area.
+
+\key{The hard direction.} Under the assumptions on page 7, a shift followed by a reordering is the only way a row can be redundant. Pairwise comparison then suffices for the entire collection. Ordinarily a relation may involve three quantities with no dependence between any two. Here the theorem rules out that possibility once the pairwise test passes.
+
+\smallfoot{The constant is $\e^0=1$. Forgetting the zero would miss a change of the term chosen as the constant.}
+
+\pg{01}{THE SIMPLEST RULE}{Distinct inputs suffice for powers}
+
+Let $x\ne0$ be a complex number. Use a finite set $E$ of at least two \emph{distinct positive integers}, including 1. Suppose
+\[
+                    \sum_{j\in E}a_j\e^{x^j}=1
+\]
+with $a_j\ne0$ algebraic over $\Q(x)$. For example, the $a_j$ can be rational functions of $x$ with algebraic coefficients, evaluated away from their poles and zeros.
+
+\step{Write one row.}{Keep $x$ and every exponential except one of your choice. The missing exponential can be recovered algebraically once choices of the coefficients over $\Q(x)$ have been specified.}
+
+\step{Compare rows.}{Do this for any collection of such equations. The retained entries are algebraically independent over $L$ exactly when all the inputs $x$ are distinct.}
+
+\step{Recover the equation.}{A given input determines the set $E$ and the values of the normalized coefficients. Different formulas that evaluate to the same coefficient are treated as the same value.}
+
+On the cover, $E=\{1,2\}$ and both weights are $1/(3+x)$. Choose to omit $\e^{x^2}$. In the table, a row of length $m$ has $E=\{1,\ldots,m\}$. Different lengths force different inputs. This is enough to apply the rule to every row at once.
+
+\key{Scope.} These conclusions use the arithmetic theorem identified on page 9. We prove the rule by reducing it to the more general comparison of translated sets.
+
+\smallfoot{\lean{Questions.Monomials}, \lean{Questions.Unique} and \lean{Questions.Seed} state the conclusions using Mathlib alone. The file \lean{Proof.lean} shows the precise premise of each proof.}
+
+\pg{01}{COEFFICIENTS}{How large a field may we use?}
+
+All fields here are subfields of $\C$. Write $\acl(K)$ for the elements of $\C$ algebraic over $K$. An algebraically closed field inside $\C$ contains all roots of all its nonzero polynomials.
+
+\step{First form $F$.}{Start at $\Q$. Repeatedly allow field operations, algebraic equations, exponentials and all branches of logarithms. Use finitely many operations for each answer. This gives the least algebraically closed field stable under those operations. It includes $\e$, $\pi$, $\log 2$, and $\e^\pi$.}
+
+\step{Then form $A$.}{Take any finite set $S$ of complex numbers with
+\[
+                 \e^s\in\acl(F(S))\qquad(s\in S).
+\]
+Allow every element of $\acl(F(S))$. Take the union over all such sets $S$. This includes the solutions of $\e^s=s$ and of finite cycles such as $\e^s=t^2+2$, $\e^t=s^2+3$.}
+
+\step{Finally form $L$.}{Close $A$ under field operations, algebraic equations, exponential and all logarithms, again using finitely many rounds. Equivalently, $L$ is the smallest closed field of this kind containing $A$.}
+
+All our independence tests use $L$. We can thus use any finite collection of the earlier numbers as coefficients in a polynomial test. A new independent entry cannot itself lie in $L$.
+
+\key{Why a field at the middle step?} Two finite sets satisfying the displayed condition may be joined. Their union still satisfies it. Any finite collection of elements of $A$ therefore lies in one of its algebraically closed constituent fields.
+
+\smallfoot{The definition uses actual complex numbers. It makes no assumption that the sets or coefficients have effective descriptions.}
+
+
+\pg{02}{THE ARITHMETIC THEOREM}{A test for any number of equations}
+
+In one row let $I$ be a finite index set with $m=|I|\ge2$. Single out one input $t=z_k$. Assume
+\[
+      U_i=a_i\e^{z_i},\qquad \sum_{i\in I}U_i=1,\qquad a_i\ne0.
+\]
+Impose two conditions.
+
+\step{One algebraic parameter.}{Every $z_i$ and every $a_i$ is algebraic over $\Q(t)$. This allows algebraic functions, with choices of branches already made.}
+
+\step{Distinct rational directions.}{For $g_i\in\Q$, the combination $\sum_i g_i z_i$ can be algebraic over $\Q$ only if every $g_i=0$. In particular every input is transcendental, nonzero and different from the others.}
+
+The \emph{vertex set} of the row is $Z=\{0\}\cup\{z_i:i\in I\}$. We say two rows match if $Z+w=Z'$ for some $w\in\C$.
+
+\key{Theorem, using the discrepancy statement on page 9.}
+Take any collection of these rows. In each row choose any $j\in I$ and retain
+\[
+                    t,\qquad (\e^{z_i})_{i\ne j}.
+\]
+The resulting family is algebraically independent over $L$ if and only if no two different rows match.
+
+Here a collection can be infinite and the row sizes may differ. The choice of $j$ is independent of the choice of $k$. For fixed exponents the normalized coefficients are unique even among alternatives algebraic over $L(t)$.
+
+\smallfoot{\lean{Questions.Classification} and \lean{Questions.Coefficients}. In the code, algebraicity over the ring $\Q[t]$ is equivalent to algebraicity over $\Q(t)$ by clearing denominators.}
+
+\pg{02}{TRY THE TEST}{When two different inputs do match}
+
+Consider a positive root $t>1$ of
+\[
+                      \e^t+\e^{1/t}=6 .
+\]
+There is one between 1 and 2 by continuity. The value at 1 is $2\e<6$ and at 2 the first term alone exceeds 6. Put $s=1/t$. Then $s$ is a different positive root, and
+\[
+                  \{0,t,1/t\}=\{0,s,1/s\}.
+\]
+The theorem correctly predicts dependence between the two rows. The relation $ts=1$ is visible already. The same theorem gives independence over $L$ of $t$ and $\e^t$ within the first row.
+
+\key{Check the hypotheses.} Both inputs are algebraic over $\Q(t)$. If $t$ were algebraic, the exponential sum with the nonzero algebraic arguments $t,1/t$ and coefficients $1/6,1/6$ would be impossible. We prove this elementary consequence of discrepancy later. If $at+b/t=c$ for rational $a,b$ and algebraic $c$, then
+\[
+                         at^2-ct+b=0.
+\]
+Transcendence of $t$ forces $a=b=c=0$.
+
+\step{A different use.}{For the positive root $v$ of $\e^v+\e^{\sqrt2 v}=3$, the directions are independent because $\sqrt2$ is irrational and $v$ is transcendental. The exponent set lies on a literal straight line in the real numbers. Only rational relations are at issue.}
+
+\step{Where the test stops.}{A row with just $\e^t=2$ has $t=\log2\in F$. A row involving $t,2t$ has a rational relation between its inputs. The stated hypotheses exclude both situations.}
+
+\smallfoot{In the monomial rule of page 5, positive powers including one prevent the reciprocal ambiguity.}
+
+\pg{02}{THE INPUT FROM OPENAI}{Give a derivative the error you want}
+
+A \emph{field derivation} is an additive map $D:\C\to\C$ satisfying
+\[
+                    D(xy)=xD(y)+yD(x).
+\]
+It kills 1 and all rational numbers. It also kills every algebraic number. Differentiate the minimal polynomial at a root and use that the derivative of that polynomial is nonzero there.
+
+Continuity is absent from this definition. The familiar rule of differentiating the exponential is an extra condition. Measure its failure by
+\[
+             \Dsc D z = D(z)-\frac{D(\e^z)}{\e^z}.
+\]
+This function of $z$ is additive, because $\e^{u+v}=\e^u\e^v$. Thus it is linear over $\Q$.
+
+\begin{center}
+\fcolorbox{accent}{pale}{\begin{minipage}{.89\linewidth}
+\key{Discrepancy.} Given \emph{any} additive map $f:\C\to\C$, there is a field derivation $D$ for which $\delta_D=f$ on all of $\C$.
+\end{minipage}}
+\end{center}
+
+This is the deep arithmetic input. It lets us ask for errors at many points simultaneously, subject to their rational linear relations. In particular, for a rationally independent finite list we can assign arbitrary errors by extending that list to a rational vector space basis.
+
+The paper presents this assertion in its treatment of Schanuel's conjecture. The proof term used here is the one exported under the name ending in
+\[
+                  \text{\lean{exists\_derivation\_discrepancy\_eq}}.
+\]
+The rest of the arithmetic argument below is an application developed for this study.
+
+\smallfoot{See the \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean}{Lean source} and the \src{https://math.mit.edu/~drew/schanuel/}{public proof archive}. The final pages explain what was independently checked.}
+
+\pg{02}{FIRST DEDUCTION}{Why the examples are transcendental}
+
+Here is a short proof of exactly the exponential-sum fact we need. It also explains why a hypothesis about unknown transcendental numbers can be verified from an equation.
+
+\key{Claim.} With nonzero algebraic $z_i$ and algebraic $a_i$, the finite sum $\sum_i a_i\e^{z_i}$ cannot be 1. The exponents may repeat and the coefficients may vanish.
+
+Assume a counterexample with as few terms as possible. There is at least one term. Choose a derivation with discrepancy $f(z)=z$. Since $D(z_i)=D(a_i)=0$, the definition gives
+\[
+                      D(\e^{z_i})=-z_i\e^{z_i}.
+\]
+Differentiate the proposed equation. We now have two equations
+\[
+      \sum_i a_i\e^{z_i}=1,\qquad
+      \sum_i z_i a_i\e^{z_i}=0.
+\]
+Choose any index $h$. Subtract the second equation divided by $z_h$ from the first, obtaining
+\[
+                 \sum_{i\ne h}(1-z_i/z_h)a_i\e^{z_i}=1 .
+\]
+All new coefficients are algebraic. One term has disappeared. This contradicts minimality.
+
+\key{Return to powers.} If $x\ne0$ were algebraic, every $x^j$ would be nonzero algebraic, and every coefficient algebraic over $\Q(x)$ would be algebraic over $\Q$. Apply the claim. Now a nontrivial rational combination of distinct positive powers of $x$ cannot be algebraic, since that too would give a polynomial equation for $x$.
+
+\smallfoot{\lean{BlockAlgebraic.lean} and \lean{BlockMonomials.lean}. The first claim is also a special case of Lindemann--Weierstrass. Discrepancy supplies the short elimination proof here.}
+
+\pg{03}{THE PROOF IN OUTLINE}{Count the independent ways to move}
+
+A derivative assigns a number $D(x)$ to each $x$. Think of that number as a possible velocity, constrained by algebraic identities. There is no assumption of an actual path in the complex plane.
+
+\step{Look at one row.}{There are $m$ places to record errors, one per input. The discrepancy theorem fills them in arbitrarily over a suitable base field. We also have $m$ places to record velocities, one for $t$ and $m-1$ for the selected outputs. A count shows that these velocities too can be prescribed arbitrarily.}
+
+\step{Check the base.}{The count needs $t$ to be outside the field being held fixed. We will show this for $L$ by descending through the operations that constructed it. This uses the hypothesis $m\ge2$.}
+
+\step{Add the row.}{Enlarge the field to include everything in this row. If a second row is now inside the enlarged field, its inputs are rational linear combinations of the old directions and those of the first row. The same argument works in reverse.}
+
+\step{Force a translation.}{Use the equation $\sum U_i=1$ to compare the two sets of outputs. A small calculation with logarithmic derivatives recovers the individual terms. One more calculation, using generalized eigenspaces, removes the possible offsets.}
+
+\step{Repeat.}{Each added row can bring in only rows matching it. Thus all unmatched rows remain available. A finite induction and the definition of independence handle any collection.}
+
+\smallfoot{For a first reading you can go directly from here to the monomial test and the analysis of the real roots. The next pages give the details of the argument.}
+
+\pg{03}{MOVING NUMBERS}{Arbitrary velocities detect independence}
+
+Suppose that for a finite list $v_1,\ldots,v_m$ we can find, for every $i$, a derivation $D_i$ killing a field $K$ such that
+\[
+            D_i v_i=1,\qquad D_i v_j=0\quad(j\ne i).
+\]
+Then the list is algebraically independent over $K$.
+
+Indeed, if there were a relation, take a nonzero polynomial $P$ of smallest total degree with $P(v)=0$. It has positive degree. Apply $D_i$. The product rule gives
+\[
+              0=D_i(P(v))=(\partial_iP)(v).
+\]
+In characteristic zero some $\partial_iP$ is a nonzero polynomial of smaller degree. This is impossible.
+
+\key{What happens along a curve?} If $Dx=0$, then $D$ kills everything algebraic over $\Q(x)$. The same argument works for any field of constants. In particular, when $Dt=0$ all the $Dz_i$ and $Da_i$ in our row vanish.
+
+\key{An exchange we will use.} If $v$ is transcendental over $\Q$ and algebraic over $\Q(t)$ for a transcendental $t$, then $t$ is algebraic over $\Q(v)$. Clear denominators to obtain a nonzero polynomial $P(T,V)$ over $\Q$ vanishing at $(t,v)$. The polynomial $P(T,v)$ remains nonzero, since $v$ is transcendental.
+
+Consequently any nonzero rational combination of the $z_i$ determines $t$ algebraically, by the two conditions on page 7. This makes them behave like separate rational directions on a single algebraic curve.
+
+\smallfoot{The proof of independence by derivations applies to finite selections from an infinite list. We can use different derivations for each finite selection.}
+
+\pg{03}{THE RANK ARGUMENT}{Compare two sets of measurements}
+
+Let $V,B:E\to\C^m$ be linear maps, where $E$ may be infinite dimensional. Assume
+\[
+               \ker V\subseteq\ker B,\qquad
+               \operatorname{im}V\subseteq\operatorname{im}B .
+\]
+Then the kernels are equal and the images are equal.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},x=1cm,y=1cm]
+\node[draw=ink,rounded corners=2pt,minimum width=2cm,minimum height=.94cm] (E) at (0,0) {$E$};
+\node[draw=accent,fill=pale,rounded corners=2pt,minimum height=.94cm,minimum width=2.6cm] (V) at (5,0) {$\im V$};
+\node[draw=ink,rounded corners=2pt,minimum height=.94cm,minimum width=2.6cm] (B) at (10,0) {$\im B$};
+\draw[->,thick,ink] (E)--node[above] {$V$} (V);
+\draw[->,thick,ink] (V)--node[above] {$T$} (B);
+\draw[->,thick,spot] (E.south) to[out=-31,in=-149] node[below] {$B$} (B.south);
+\end{tikzpicture}
+\end{center}
+
+Define $T(Vd)=Bd$. The kernel inclusion makes this well defined, and $T$ is onto. Therefore
+\[
+                   \dim\im B\le\dim\im V.
+\]
+The image inclusion gives the opposite inequality. Finite dimensionality now makes $T$ injective and the two images identical.
+
+\key{How to use it.} Take $E$ to consist of the derivations fixing $K$. Use $V$ for velocities and $B$ for discrepancies. If you can prove the two inclusions and you know $B$ fills all $m$ positions, $V$ must do so too. The preceding page then gives independence.
+
+The same rank argument also works when some rational relations prevent either map from filling $\C^m$. We will need this flexibility when establishing properties of $A$.
+
+\smallfoot{\lean{equal\_readings} is used for both parts of the proof. Only the spaces of measurements have to be finite dimensional.}
+
+
+\pg{03}{THE BASE FIELD}{What it means to hold a field fixed}
+
+We will keep track of two objects. Let $K\subseteq\C$ be an algebraically closed field and let $M$ be a rational vector space contained in $K$, with $\exp M\subseteq K$. Call $(M,K)$ \emph{rigid} when
+\[
+        \delta_D|_M=0\quad\Longrightarrow\quad D|_K=0.
+\]
+This is terminology for this proof. The two parts of the pair record which exponential inputs are being tested and which field that test freezes.
+
+\key{Starting point.} The pair $(0,\A)$ is rigid. Every derivation already kills $\A$, the algebraic numbers.
+
+\key{Prescribe a discrepancy.} If $f$ is rational linear and vanishes on $M$, choose $D$ with $\delta_D=f$. Then $D$ kills $K$. The equation for the discrepancy immediately yields
+\[
+ \begin{aligned}
+       x\in K   &\ \Longrightarrow\ D(\e^x)=-f(x)\e^x,\\
+       \e^x\in K&\ \Longrightarrow\ D(x)=f(x).
+ \end{aligned}
+\]
+In particular, one can read $M$ from $K$ alone. We have
+\[
+                  M=\{x\in K:\e^x\in K\}.
+\]
+Indeed, if $x\in K$ and $\e^x\in K$, then every rational linear $f$ vanishing on $M$ vanishes at $x$. Were $x$ outside $M$, a basis extension would give such an $f$ with $f(x)=1$.
+
+\key{A useful detail.} A rational linear functional that separates a point from a rational subspace can be taken to have its values in $\Q$. We will use that fact twice.
+
+\smallfoot{\lean{FieldRigid.lean}. Throughout the proof all derivatives are field derivations unless an ordinary real derivative is explicitly indicated.}
+
+\pg{03}{THE BASE FIELD}{One round of exponentials and logs}
+
+From a rigid pair $(M,K)$ set
+\[
+ \begin{aligned}
+       N&=\spn_{\Q}\big(K\cup\{y:\e^y\in K\}\big),\\
+       K^+&=\acl\big(\Q(N,\exp N)\big).
+ \end{aligned}
+\]
+This adds the exponentials of the old field and all logarithms of its nonzero elements, then closes algebraically. Taking a rational span introduces no other transcendental operations. Exponentials of rational multiples are choices of roots of integer powers.
+
+\step{Rigidity persists.}{If $\delta_D$ vanishes on $N$, then it vanishes on $M$, so $D$ kills $K$. For a logarithm $y$ of an element of $K$, the equation $\delta_D(y)=0$ now gives $Dy=0$. Thus $D$ kills all of $N$. Since it also obeys the exponential rule there, it kills $\exp N$, hence $K^+$.}
+
+\step{Old and new directions.}{For any rational linear $f$ vanishing on $K$, take $D$ as on page 14. Both $D$ and $f$ vanish on $K$ and agree on the added logarithms. They therefore agree on all of $N$.}
+
+Starting with $(0,\A)$, iterate this construction. The union of the fields is $F$ from page 6. An element algebraic over a union is already algebraic over one finite stage, since a polynomial has only finitely many coefficients. This also shows that the union is algebraically closed.
+
+Finally $(F,F)$ is rigid. A derivation obeying the exponential rule throughout $F$ kills every stage by the preceding argument, hence kills $F$.
+
+\smallfoot{\lean{FieldStages.lean} proves the preservation of rigidity. The agreement on all of $N$ is \lean{Outer.directions}.}
+
+\pg{03}{THE BASE FIELD}{What a finite system can lock together}
+
+Return to a finite set $S$ with $\e^s\in\acl(F(S))$ for each $s\in S$. On derivations that kill $F$, consider the two measurements
+\[
+        V(D)=(Ds)_{s\in S},\qquad B(D)=(\delta_D(s))_{s\in S}.
+\]
+If $V(D)=0$, then $D$ kills $F(S)$ and all the $\e^s$, so $B(D)=0$.
+
+Conversely any value of $V$ is a value of $B$. For a given $D$, use $f=D$ as the prescribed discrepancy of another derivation. Because $D$ vanishes on $F$, rigidity of $(F,F)$ makes the new derivation kill $F$. Thus the rank argument gives both
+\[
+             \im V=\im B,\qquad \ker V=\ker B.
+\]
+Two consequences are crucial.
+
+\step{Arbitrary additive patterns.}{For any rational linear $f$ zero on $F$, there is a derivation killing $F$ and agreeing with $f$ on $S$. Indeed, prescribe the discrepancies and then use equality of the images.}
+
+\step{Rigidity of $A$.}{Let $W=\{w:\e^w\in A\}$. It is a rational vector space, since $A$ is algebraically closed. It lies in $A$ too. To see this, enlarge a finite witness for $\e^w\in A$ by $w$ itself. The exponential condition still holds.}
+
+If $\delta_D$ vanishes on $W$, then it vanishes on $F$ and on every such $S$. Thus $D$ kills $F$, then each $S$ by equality of the kernels, then all of $A$. We have proved rigidity of $(W,A)$. Iterating page 15 from here gives $L$ and proves rigidity of $(L,L)$.
+
+\smallfoot{\lean{FieldTraces.lean}, \lean{FieldLogs.lean}, \lean{FieldRigid.lean} and \lean{OuterGround.lean}.}
+
+\pg{04}{THE FIRST ROW}{Why it supplies exactly m free entries}
+
+Let $(M,K)$ be rigid. Suppose the row's primary input $t$ lies outside $K$. No nonzero rational combination of the $z_i$ can be in $K$, since $t$ is algebraic over that combination and $K$ is algebraically closed.
+
+For a chosen omission $j$, on derivations killing $K$ record
+\[
+ \begin{aligned}
+      V(D)&=\big(Dt,\ (D(\e^{z_i}))_{i\ne j}\big),\\
+      B(D)&=(\delta_D(z_i))_{i\in I}.
+ \end{aligned}
+\]
+Both targets have dimension $m$. The second map is onto. Indeed, prescribe a rational linear function vanishing on $K$ with any values at the $z_i$, and realize it as a discrepancy.
+
+\key{What if $V(D)=0$?} Then $Dt=0$, so all the $Dz_i$ and $Da_i$ vanish. Every $DU_i$ except perhaps $DU_j$ vanishes too. But
+\[
+                         \sum_i DU_i=D1=0 .
+\]
+This forces $DU_j=0$. Since $a_j\ne0$ and $Da_j=0$, the last exponential also has zero velocity. We have $B(D)=0$.
+
+The rank argument on page 13 says that $V$ is onto and the kernels are equal. This gives the promised independence over $K$ for one row, by page 12.
+
+\key{Another reading of the same result.} With $Dt=0$ we may give all the weighted outputs $U_i$ arbitrary velocities $v_i$ whose sum is zero. Prescribe $v_i/a_i$ for $D(\e^{z_i})$ at the $m-1$ chosen places. The final one is forced to agree.
+
+\smallfoot{\lean{BlockReadings.lean} and \lean{BlockVelocities.lean}. The hypothesis $t\notin K$ will be verified for $K=L$ on page 20.}
+
+\pg{04}{THE FIRST ROW}{A test that moves just two outputs}
+
+Start with $K=\A$, where we already know $t\notin K$. For any $i\ne j$ choose a derivation killing $t$ and giving the velocities
+\[
+        DU_i=1,\qquad DU_j=-1,\qquad DU_k=0\quad(k\ne i,j).
+\]
+Suppose $\sum c_k U_k=0$ with rational $c_k$. Applying the derivation gives $c_i-c_j=0$. The pair was arbitrary, so all coefficients are equal to some $c$. Substitution gives
+\[
+                0=\sum cU_k=c.
+\]
+Thus the $U_i$ are linearly independent over $\Q$. No nonempty subsum vanishes. In particular $U_i$ cannot be rational, since the displayed motion would then have to kill it.
+
+\key{Why the coefficients are unique.} Once $t\notin L$ is known, repeat the same two-output test over $K=L$. Suppose another family $b_i$ algebraic over $L(t)$ gives $\sum b_i\e^{z_i}=1$. Then
+\[
+                     \sum_i \frac{b_i}{a_i}\,U_i=1 .
+\]
+Every chosen motion kills the ratios. Therefore $b_i/a_i$ is independent of $i$. Substituting back shows the common value is 1. This proof even allows some proposed alternative coefficients to be zero.
+
+So a change of origin followed by a reordering fixes the normalized coefficients as well. Divide the equation by the term corresponding to the new origin and then use uniqueness.
+
+\smallfoot{\lean{Form.u\_free} and \lean{Form.coefficients}. The sum of all $U_i$ is 1. This inhomogeneous equation is compatible with their linear independence.}
+
+\pg{04}{THE FIRST ROW}{When the primary input is already inside}
+
+Here is the counterpart to page 17. For any rigid pair $(M,K)$,
+\[
+              t\in K\quad\Longrightarrow\quad z_i\in M\quad\text{for all }i.
+\]
+The conclusion is stronger than membership in $K$. It says all exponential directions have already been included.
+
+Indeed, $t\in K$ puts all $z_i,a_i$ in $K$ by algebraic closure. Choose any rational-valued linear functional $f$ vanishing on $M$. Prescribe it as the discrepancy of $D$. Then $D$ kills $K$ and
+\[
+           DU_i=a_iD(\e^{z_i})=-f(z_i)U_i.
+\]
+Differentiating $\sum U_i=1$ gives
+\[
+                         \sum_i f(z_i)U_i=0.
+\]
+By the rational linear independence on page 18, $f(z_i)=0$ for every $i$. Since this holds for every such functional, each $z_i$ lies in $M$.
+
+\key{An important distinction.} We used page 18 with the algebraic numbers as base. There was no need to assume that our row could still be moved independently over the larger $K$. In the very case at hand, $t$ already lies in $K$.
+
+This is the first reason to separate the field $K$ from the rational space $M$. Membership in the field has been converted into a rational linear statement, which is much easier to track under each new operation.
+
+\smallfoot{\lean{Form.collapse} in \lean{BlockDescent.lean}. The comparison with page 17 drives the next descent.}
+
+\pg{04}{THE FIRST ROW}{Why the starting field misses every input}
+
+We prove $t\notin L$ in three steps.
+
+\step{One round.}{Suppose $t\in K^+$ but $t\notin K$ in the construction on page 15. By page 19, all $z_i$ belong to $N$. Since they are rationally independent modulo $K$, choose $f$ zero on $K$ with $f(t)=0$ and $f(z_j)=1$ for some $j\ne k$. Page 15 supplies a derivation agreeing with $f$ throughout $N$. This gives $Dt=0$ and $Dz_j=1$, impossible since $z_j$ is algebraic over $\Q(t)$.}
+
+Thus $t$ cannot enter during a round. Starting with the algebraic numbers and repeating, we get $t\notin F$.
+
+\step{Finite systems.}{If $t\in A$, page 19 applied to $(W,A)$ puts each $z_i$ in $W$. For each $i$, take a finite witness for $\e^{z_i}\in A$. Join the witnesses and add all the $z_i$ themselves. This is still a finite set $S$ of the kind studied on page 16.}
+
+Since $t\notin F$, choose $f$ zero on $F$ with the same values $0,1$ as before. Page 16 supplies a derivation agreeing with $f$ on $S$. This gives the same contradiction. Hence $t\notin A$.
+
+\step{Final rounds.}{Starting with $(W,A)$ and repeating the one-round argument gives $t\notin L$.}
+
+We can now apply pages 17 and 18 over $L$. In particular, both the single-row independence and the uniqueness of its coefficients are established.
+
+\smallfoot{At least two distinct places in a row were essential for the impossible assignment $0,1$. This is where the proof uses $m\ge2$ in the descent.}
+
+
+\pg{05}{COMPARING TWO ROWS}{Add the first row to the field}
+
+Fix a rigid pair $(M,K)$ with $t\notin K$. Adjoin the row to it as follows. Put
+\[
+        M_P=M+\spn_\Q\{z_i:i\in I\}.
+\]
+For $K_P$ use the common constants of all derivations killing $K$, $t$ and the $U_i$. In other words, $x\in K_P$ if every such derivation has $Dx=0$.
+
+Each field of constants is algebraically closed by differentiation of minimal polynomials. Hence so is their intersection $K_P$. It contains $K$, the $z_i$, the $a_i$, the $U_i$ and the $\e^{z_i}$. This gives $M_P,\exp M_P\subseteq K_P$, using algebraic closure for the rational multiples.
+
+\key{The enlarged pair is rigid.} Suppose $\delta_D$ vanishes on $M_P$. Then $D$ kills $K$ by the original rigidity. Also $\delta_D(z_i)=0$ for all $i$. Equality of the two kernels on page 17 forces all recorded velocities to vanish. This gives $Dt=0$ and all $DU_i=0$. By the definition of $K_P$, the derivation kills $K_P$.
+
+\key{The comparison to prove.} Take a second row $Q$ with inputs $w_j$, primary input $s$ and weighted outputs
+\[
+                   V_j=b_j\e^{w_j},\qquad\sum_{j\in J} V_j=1 .
+\]
+Assume $s\notin K$. We claim that if $s\in K_P$, then $P$ and $Q$ must match. This is the main difficulty in passing from one equation to many.
+
+\smallfoot{\lean{BlockExtension.lean}. Using common constants avoids the need to characterize the smallest field generated by the row.}
+
+\pg{05}{COMPARING TWO ROWS}{The rational comparison works both ways}
+
+Assume the second row has entered $K_P$. Applying page 19 in the enlarged pair gives
+\[
+             w_j=c_j+\sum_i A_{ji}z_i,\qquad
+             c_j\in M,\quad A_{ji}\in\Q.                    \tag{1}
+\]
+At least one row of $A$ is nonzero, since $s$ was outside $K$.
+
+\key{Reverse the roles.} Form the analogous pair $(M_Q,K_Q)$ using the second row. In (1) choose the coordinate $w_j=s$. Then $s-c_j$ is a nonzero rational combination of the $z_i$, and belongs to $K_Q$. By exchange, $t$ is algebraic over $\Q(s-c_j)$, hence belongs to $K_Q$. Page 19 now supplies
+\[
+             z_i=d_i+\sum_j B_{ij}w_j,\qquad
+             d_i\in M,\quad B_{ij}\in\Q.                    \tag{2}
+\]
+In particular the two rational spans modulo $M$ are the same. Since each list is independent even modulo $K$, the lengths are equal. We will also obtain equality of vertex counts directly.
+
+\key{Hold the inputs fixed.} From now through page 27 the motions used to compare the two rows kill $K$ and $t$. They also kill $s$ by (1), and kill all coefficients of both rows. Conversely, killing $K$ and $s$ forces $Dt=0$ by (2). Either row may therefore be moved in its outputs as on page 17, with the other row's inputs fixed.
+
+\smallfoot{\lean{Form.mutual\_inputs} and \lean{Form.stationary}. Axes in the new rational span could in principle be mixed by a matrix. The exponential sums impose much stronger restrictions.}
+
+\pg{05}{COMPARING TWO ROWS}{Take logarithmic derivatives}
+
+For a nonzero number $X$ write $R_D(X)=DX/X$. The product rule gives
+\[
+              R_D(XY)=R_D(X)+R_D(Y).
+\]
+No choice of logarithm enters the definition. The map $z\mapsto R_D(\e^z)$ is additive and therefore rational linear.
+
+For the motions of page 22, $R_D(U_i)=R_D(\e^{z_i})$ because $Da_i=0$. Also $R_D(\e^{c_j})=0$, since $c_j\in M$ and $\exp M\subseteq K$. Thus (1) and (2) yield
+\[
+ \begin{aligned}
+             R_D(V_j)&=\sum_i A_{ji} R_D(U_i),\\
+             R_D(U_i)&=\sum_j B_{ij} R_D(V_j).
+ \end{aligned}                                             \tag{3}
+\]
+
+\key{A special motion.} Pick $i$. Ask for the output rates
+\[
+              R_D(U_k)=\mathbf1_{k=i}-U_i.
+\]
+Is it possible? Yes. Multiply by $U_k$ to get the requested velocities. Their sum is
+\[
+                U_i-U_i\sum_k U_k=0.
+\]
+Page 17 realizes precisely these velocities, keeping $K$ and $t$ fixed.
+
+You can think of the prescription as putting a unit increase in one rate and subtracting the same correction from all rates to preserve the sum. This choice extracts one column of $A$.
+
+\smallfoot{\lean{BlockOverlap.lean} and \lean{BlockPlane.lean}. The matrices have rational entries even if the coefficients $a_i,b_j$ vary algebraically with the inputs.}
+
+\pg{05}{COMPARING TWO ROWS}{One denominator for every output}
+
+Write $h_j=\sum_k A_{jk}$. For the special motion associated with $i$ we get
+\[
+               R_D(V_j)=A_{ji}-h_jU_i.
+\]
+Multiply by $V_j$ and sum over $j$. The sum of the velocities $DV_j$ is zero. Hence
+\[
+            \underbrace{\left(\sum_j h_j V_j\right)}_{H}
+                           U_i=\sum_j A_{ji}V_j .          \tag{4}
+\]
+The denominator $H$ is independent of $i$.
+
+\key{It cannot vanish.} If $H=0$, every column of $A$ gives a rational linear relation on the $V_j$. Page 18 forces every column to be zero, contradicting (1).
+
+\key{What we have gained.} Each $U_i$ is a quotient of two rational linear forms in the $V_j$, with the same denominator for all $i$. Write
+\[
+                          Y_i=H U_i .
+\]
+The two nonzero numbers $Y_i,H$ cannot be rational multiples of one another, since $U_i$ is irrational by page 18. And by (3), for every motion of page 22,
+\[
+                 R_D(Y_i)-R_D(H)=\sum_j B_{ij}R_D(V_j).
+                                                               \tag{5}
+\]
+This last identity holds for many different choices of $D$. We will exploit the choices that give rational velocities to every $V_j$.
+
+\smallfoot{There is a reason for using homogeneous coordinates. The constant $1$ is itself a rational linear form in the $V_j$, namely their sum.}
+
+\pg{05}{A SMALL LEMMA}{A rate that differentiates into its square}
+
+Suppose $X\ne0$ and $DX$ is rational. Then $D^2X=0$. Write $R=DX/X$. Differentiation of this quotient gives
+\[
+                        DR=-R^2 .
+\]
+For a fixed derivation, any finite collection of \emph{distinct nonzero} solutions of this last equation is linearly independent over $\Q$.
+
+\key{Here is the proof.} Suppose $\sum_\ell c_\ell R_\ell=0$ with $c_\ell$ rational. Repeated differentiation gives
+\[
+                 \sum_\ell c_\ell R_\ell^n=0
+                        \qquad(n=1,2,\ldots),
+\]
+since $D(R^n)=-nR^{n+1}$. To isolate a particular $R_h$, form the polynomial
+\[
+                      p(T)=T\prod_{\ell\ne h}(T-R_\ell).
+\]
+It has no constant coefficient. Taking the corresponding linear combination of the power identities gives $\sum c_\ell p(R_\ell)=0$. Only the $h$ term remains and $p(R_h)\ne0$.
+
+\key{The order of operations matters.} We first differentiate the rational relation, then combine the resulting identities using the possibly complex coefficients of $p$. No derivative ever has to kill those coefficients.
+
+The Lean argument uses the equivalent elimination procedure. To remove a value $b$ from the identities, subtract $b$ times the $n$th identity from the next. Each remaining coefficient acquires the factor $R_\ell-b$.
+
+\smallfoot{\lean{BlockPowers.lean} and \lean{BlockRatios.lean}. The same finite power-sum idea is useful in moment problems.}
+
+\pg{05}{COMPARING TWO ROWS}{A numerator must pick one vertex}
+
+Take two nonproportional rational linear forms $X,Y$ in the $V_j$, both nonzero. Assume
+\[
+                 R_D(X)-R_D(Y)=\sum_j b'_j R_D(V_j)
+\]
+for fixed rational $b'_j$ and all the motions of page 22.
+
+Suppose $X=\sum_j c_j V_j$. If the $c_j$ are all equal, $X$ is rational since $\sum V_j=1$. This is the vertex 0. Otherwise choose two places with unequal coefficients. Give the first velocity 1, the second $-1$ and the others 0.
+
+Now $DX,DY,DV_j$ are rational, and $DX\ne0$. Each displayed rate solves the equation on page 25. Group equal rates and discard zero rates. The nonzero rate $R_D(X)$ has to coincide with another rate or it could not cancel.
+
+\step{It cannot coincide with $R_D(Y)$.}{If it did, then $X/Y=DX/DY$ would be rational, contrary to the hypothesis.}
+
+\step{It must coincide with some $R_D(V_j)$.}{Then $X/V_j=DX/DV_j$ is rational. Thus $X$ is a rational multiple of a single $V_j$.}
+
+Apply this twice to (5), using the negative of the equation to exchange numerator and denominator. It follows that $H$ and every $Y_i$ are each rational multiples of either 1 or one $V_j$.
+
+\smallfoot{\lean{Form.classify} in \lean{BlockScalar.lean}. Nonproportional throughout this calculation means that the ratio is outside $\Q$.}
+
+\pg{05}{COMPARING TWO ROWS}{The remaining offsets are old directions}
+
+Write $Z_Q=\{0\}\cup\{w_j\}$. The preceding page gives $w,y_i\in Z_Q$ and nonzero factors $c,c_i$ algebraic over $\Q(s)$ with
+\[
+             H=c\e^w,\qquad H U_i=c_i\e^{y_i}.
+\]
+In particular, for the offsets $e_i=z_i+w-y_i$,
+\[
+                         a_i\e^{e_i}=c_i/c .              \tag{6}
+\]
+The right side is killed by every derivation fixing $s$.
+
+By (2), each $e_i$ lies in $M_Q$. Here is why it already lies in $M$. Write $e_i=d+\sum_j g_j w_j$ with $d\in M$, $g_j\in\Q$. Motions fixing $K$ and $s$ kill $a_i$ and the right side of (6), hence kill $\e^{e_i}$. Consequently
+\[
+                   0=\sum_j g_j R_D(V_j).
+\]
+Choose the special motion of page 23, this time in row $Q$ and focused on place $k$. It gives
+\[
+                       g_k=\left(\sum_j g_j\right)V_k .
+\]
+Every $V_k$ is irrational. If the coefficient on the right were nonzero we would have an immediate contradiction. Hence every $g_k=0$.
+
+This proves $e_i\in M$. It is an important improvement. We now know that a motion fixing $K$ kills both the offset and its exponential. We will use that fact to show that the offset must actually vanish.
+
+\smallfoot{\lean{BlockTranslate.lean} and \lean{BlockRemainder.lean}. The term at 0 in a vertex set accounts for the case of a rational linear form with all coefficients equal.}
+
+
+\pg{05}{REMOVING THE OFFSETS}{Change the motion without changing the error}
+
+Let $f:\C\to\Q$ be an arbitrary rational linear functional. Take a derivation $D_0$ with discrepancy $f$. This time $D_0$ need not kill $K$. By page 17 for row $Q$ there is a derivation $E$ killing $K$ with
+\[
+                            Es=D_0s .
+\]
+Put $D=D_0-E$. Then $Ds=0$. Also $\delta_E(e_i)=0$ because $e_i\in M$ puts both $e_i$ and $\e^{e_i}$ in $K$. Consequently $\delta_D(e_i)=f(e_i)$.
+
+All the vertices of $Q$ are fixed by $D$. In particular $De_i=Dz_i$. Differentiating (6) and dividing by its nonzero value gives
+\[
+                   \frac{D(\e^{e_i})}{\e^{e_i}}=-\frac{Da_i}{a_i}.
+\]
+The definition of discrepancy therefore reads
+\[
+                 Dz_i+\frac{Da_i}{a_i}=f(e_i)\in\Q .       \tag{7}
+\]
+We have converted every possible rational reading on the offsets into a vector of rational speeds along one algebraic curve.
+
+\key{For constant algebraic coefficients} the second term on the left disappears. If the speeds were rational, two of them would have a nontrivial integral relation. This would make $D$ kill a transcendental combination of the inputs and therefore kill $t$ and the entire row.
+
+When the coefficients vary, the logarithmic derivative in (7) is a real obstacle. The next page supplies the extra argument.
+
+\smallfoot{\lean{BlockOffset.lean}. Subtracting $E$ may change the errors elsewhere. Only the errors at the offsets need to be preserved.}
+
+\pg{05}{THE LINEAR ALGEBRA STEP}{A curve cannot carry these two velocities}
+
+Let $X,Y$ be algebraic over $\Q(t)$ and $Y\ne0$. Then
+\[
+              DX=DY/Y\quad\Longrightarrow\quad DX=0 .     \tag{8}
+\]
+To prove this, assume $DX\ne0$. Rescale the derivation to $E=(DX)^{-1}D$, so that
+\[
+                         EX=1,\qquad EY=Y.
+\]
+In particular $X$ is transcendental. By exchange, $t$ is algebraic over $\Q(X)$, so $Y$ is algebraic over $\Q(X)$.
+
+View $E$ as a rational linear operator on $\C$. The product rule gives
+\[
+                  (E-n)(X^kY^n)=kX^{k-1}Y^n
+\]
+for $k\ge1$, and $(E-n)Y^n=0$. Thus every term $p_n(X)Y^n$, with $p_n\in\Q[T]$, is killed by a sufficiently high power of $E-n$. Such a term belongs to the generalized eigenspace for $n$.
+
+Distinct generalized eigenspaces are independent. To see this directly for a finite sum, apply a product of sufficiently high powers of $E-j$ over all indices $j$ except a chosen $n$. The other terms vanish. On the chosen term each such factor acts invertibly on the span of its successive images under $E-n$, since a nonzero scalar plus a nilpotent operator is invertible.
+
+So a relation $\sum_n p_n(X)Y^n=0$ forces every summand to vanish. As $Y\ne0$ and $X$ is transcendental, every $p_n$ is zero. This contradicts the algebraicity of $Y$ over $\Q(X)$ and proves (8).
+
+\smallfoot{\lean{BlockEigen.lean} and \lean{BlockNoLog.lean}. This argument uses elementary operator theory. The invariant subspace problem is separate.}
+
+\pg{05}{REMOVING THE OFFSETS}{Why all rational speeds vanish}
+
+Write $v_i=Dz_i+Da_i/a_i$ for the speeds in (7). Suppose some $v_i\ne0$. Choose $j\ne i$. Since both speeds are rational, we can find integers $n,m$ with $m\ne0$ satisfying
+\[
+                           n v_i-m v_j=0.
+\]
+For example, clear denominators in $v_j/v_i=n/m$. Set
+\[
+             X=-(n z_i-m z_j),\qquad Y=a_i^n a_j^{-m}.
+\]
+Both are algebraic over $\Q(t)$ and $Y\ne0$. Moreover,
+\[
+  DX=-nDz_i+mDz_j=n\frac{Da_i}{a_i}-m\frac{Da_j}{a_j}
+     =\frac{DY}{Y}.
+\]
+By (8), $DX=0$. Yet $X$ is a nonzero rational combination of two inputs, so it is transcendental and $t$ is algebraic over $\Q(X)$. It follows that $Dt=0$. Hence $Dz_i=Da_i=0$, contradicting $v_i\ne0$.
+
+Thus $f(e_i)=0$ for every $i$. The rational functional $f$ was arbitrary, and these functionals separate points. We have proved
+\[
+                     e_i=0,\qquad z_i+w=y_i .
+\]
+Together with $w\in Z_Q$ this gives $Z_P+w\subseteq Z_Q$. The entire argument may be repeated with $P,Q$ exchanged, by page 22. The opposite inclusion up to a possibly different translation forces the two finite cardinalities to be equal. Our first inclusion is therefore equality.
+
+\smallfoot{\lean{BlockTangent.lean}, \lean{BlockOffset.lean} and \lean{BlockCollision.lean}. This concludes the comparison of two rows.}
+
+\pg{05}{THE COMPLETE TEST}{Why it suffices to compare pairs}
+
+Take finitely many rows, no two matching. Start with $(L,L)$. Page 20 puts every primary input outside $L$. Add the first row as on page 21. By the comparison just proved, every unselected primary input is still outside the enlarged field. Continue until every row is included.
+
+At each step the chosen entries are algebraically independent over the field containing all earlier entries. The combined list is therefore independent over $L$. For example, in a hypothetical relation, group terms by the powers of the final row's variables. The coefficients must vanish separately by independence over the enlarged field. Repeating leaves only the zero polynomial.
+
+Alternatively, to move one entry independently of all the others, adjoin the other rows first. Then page 17 gives a derivation making the desired motion in the last row. This is the order used in Lean.
+
+\key{Necessity.} Suppose $Z_P+w=Z_Q$. Both $w$ and $t+w$ are vertices of $Q$, so they are algebraic over $\Q(s)$. Their difference $t$ is algebraic over $\Q(s)$. Both $s$ and $t$ are retained. Clearing denominators provides a nonzero polynomial relation on those two positions alone.
+
+\key{Infinitely many rows.} A polynomial involves only finitely many entries. Thus it involves only finitely many rows. The preceding finite argument applies without a bound on the overall number of rows.
+
+This proves both directions of the theorem on page 7. The algebraic dependence argument in the necessity direction uses no discrepancy assertion.
+
+\smallfoot{\lean{BlockSeparate.lean} and \lean{BlockAll.lean}. The two-row comparison works over every rigid intermediate pair reached in the induction.}
+
+\pg{06}{MONOMIALS}{A translation cannot hide a power}
+
+Suppose two power rows have inputs $x,y$ and exponent sets $E,F$ as on page 5. We know $x,y$ are transcendental. Assume a translation by $w$ carries $\{0\}\cup\{x^j:j\in E\}$ onto $\{0\}\cup\{y^j:j\in F\}$.
+
+\key{Rule out $w\ne0$.} Since 0 occurs on both sides, we would have
+\[
+                         w=y^k=-x^b
+\]
+for positive $k\in F$ and $b\in E$. Choose another $a\in E$. The shifted vertex $x^a+w=x^a-x^b$ is nonzero by transcendence, so it is $y^c$ for a positive $c\in F$. Hence
+\[
+                         (x^a-x^b)^k=(-x^b)^c .
+\]
+This equality at a transcendental $x$ would be a polynomial identity. Evaluate the identity at 1. The left side is zero, while the right side is $(-1)^c$. Impossible.
+
+\key{Now $w=0$.} Each exponent set includes the power 1, so $y=x^a$ and $x=y^b$ for some positive integers $a,b$. Hence $x=x^{ab}$, forcing $ab=1$. This gives $x=y$.
+
+Conversely, if $x=y$, the second primary input already lies in the field obtained by adjoining the first row to $L$. The two rows must match by the comparison. Therefore the power sets themselves agree, and the coefficients agree by page 18. We have proved both conclusions of page 5.
+
+\smallfoot{\lean{BlockPowerSame.lean} and \lean{BlockPowerTest.lean}. Evaluating a proposed polynomial identity at a particularly simple value saves a long comparison of degrees and coefficients.}
+
+\pg{06}{REAL ROOTS}{A recipe with a moving right side}
+
+Choose positive algebraic weights $a_j$ indexed by a set of powers $E$ as on page 5, with $\sum a_j<1$. Choose a real algebraic $b\le a_1$, of either sign. The equation
+\[
+                       \sum_{j\in E}a_j\e^{x^j}=1+bx           \tag{9}
+\]
+has exactly one positive root.
+
+Indeed the left side minus $bx$ starts below 1. It is strictly increasing for $x>0$, since already $a_1\e^x-b>0$ and all other summands have positive derivatives. It grows without bound. A proof using only inequalities also works. For $0\le u<v$,
+\[
+           \e^v-\e^u=\e^u(\e^{v-u}-1)>v-u.
+\]
+This is how the strict increase is handled in Lean.
+
+\key{Can two sets of data give the same root?} At the root the right side of (9) is positive. Divide by it and use the power theorem. The supports coincide, and for every power $j$,
+\[
+                   \frac{a_j}{1+bx}=\frac{a_j'}{1+b'x}.
+\]
+Cross multiplication gives an affine equation for the transcendental $x$ with algebraic coefficients. Both coefficients must vanish. Thus $a_j=a_j'$ and $b=b'$.
+
+Consequently an arbitrary collection of rows of the form (9) passes the independence test exactly when the data
+\[
+                        \big(b,\{(j,a_j):j\in E\}\big)
+\]
+do not repeat. Reordering the terms has no effect.
+
+\smallfoot{\lean{BlockReal.lean}, \lean{BlockNormalize.lean} and \lean{BlockAddress.lean}. The existence and uniqueness of the positive root use only real analysis.}
+
+\pg{06}{REAL ROOTS}{An array indexed by length and slope}
+
+Return to the example and introduce a real slope $r\le1$,
+\[
+                  \sum_{j=1}^{m}\e^{x^j}=m+1+r x,\qquad m\ge2.
+                                                               \tag{10}
+\]
+For the arithmetic test take $r$ algebraic. Dividing by $m+1$ gives (9) with $a_j=1/(m+1)$ and $b=r/(m+1)$. Thus the pair $(m,r)$ determines a unique positive root, and different pairs give different roots.
+
+\begin{center}
+\small
+\begin{tabular}{r r r r}
+\toprule
+$r$ & $x_{2,r}$ & $x_{3,r}$ & limit $\rho_r$\\
+\midrule
+$-1$ & .380708950 & .365581728 & .358528319\\
+$0$  & .522452131 & .482185611 & .458569292\\
+$1/2$ & .614412052 & .551969674 & .511987047\\
+$1$ & .716013970 & .625551800 & .563215519\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All displayed decimals in this table are initial digits. You may select every integer $m\ge2$ and every algebraic $r\le1$. Keep each root and all but one of its exponentials. The combined family is independent over $L$. The omitted position can change from row to row.
+
+\key{A caution about the last column.} Each limit is defined by an infinite series. Equation (10) is finite. The arithmetic test applies to the finite roots across the entire array. It yields no conclusion here about the arithmetic nature of the limits.
+
+For the remainder of the analysis, $r$ is fixed and can be any real number at most 1. Write $x_m=x_{m,r}$ and $\rho=\rho_r$.
+
+\smallfoot{\lean{Questions.Series} uses $n=m-2$ as the natural-number index. The family over any chosen index set is independent exactly when its $(n,r)$ labels do not repeat.}
+
+
+\pg{06}{FURTHER DEDUCTION}{Fractional powers and a useful trap}
+
+Here is an extension in ordinary mathematics. Let $x>0$ and allow a finite set $E$ of at least two distinct positive \emph{rational} powers. Use the positive real values $x^a$ and assume as on page 5 that the normalized coefficients are nonzero and algebraic over $\Q(x)$.
+
+Put $h=\min E$, $X=x^h$, and replace $E$ by $E/h$. This leaves all the exponential arguments unchanged. The normalized set of powers has minimum 1. Transcendence follows as before, and the rational direction condition follows by expressing all powers as distinct integer powers of a common positive root of $X$.
+
+The proof on page 32 still excludes a nonzero translation. Write the two normalized lists as integer powers of $X^{1/d}$ and $Y^{1/e}$, clearing the denominators in each list separately. The polynomial identity at 1 gives exactly the same contradiction.
+
+If the vertex sets coincide, $X=Y^a$ and $Y=X^b$ with $a,b\ge1$ rational. Since $X$ is positive and transcendental, $ab=1$, hence $a=b=1$. Thus the correct comparison is equality of the \emph{normalized} inputs $x^{\min E}$. One may keep $x$ instead of $X$ because they are algebraic over one another.
+
+\step{The trap.}{The equations $\e^{t^2}+\e^{t^3}=4$ and $\e^{s^4}+\e^{s^6}=4$ have different positive inputs. They match because $t=s^2$. The normalized inputs $t^2$ and $s^4$ are equal.}
+
+\smallfoot{For finite families, replacing one element by another algebraic over it in both directions preserves the transcendence degree. The general conclusion follows by finite selections. This page goes beyond the integer-power Lean statement.}
+
+\pg{07}{THE LIMIT}{Subtract what each new term contributes at zero}
+
+Write
+\[
+        f_j(x)=\e^{x^j}-1,\quad
+        F_m(x)=\sum_{j=1}^m f_j(x),\quad
+        F_\infty(x)=\sum_{j=1}^\infty f_j(x).
+\]
+This notation for the functions is separate from the field $F$ on page 6. The finite equation is now $F_m(x_m)-r x_m=1$.
+
+For each $m\ge2$ this expression on the left, considered as a function of $x$, is strictly increasing on $[0,\infty)$ because $r\le1$. It starts at zero and at $x=1$ has value $m(\e-1)-r>1$. Thus $0<x_m<1$. Adding the next positive term gives $x_{m+1}<x_m$. Let $\rho$ be their limit and put $b=x_2<1$.
+
+\key{Pass to the infinite sum.} For $0\le x\le b$ the mean value theorem gives
+\[
+                     0\le f_j(x)\le \e\, b^j .
+\]
+Define the contributions beyond $m$ to be zero in the $m$th finite sum. Each fixed term then tends to $f_j(\rho)$, while the geometric bound makes the tail uniformly small. We obtain
+\[
+                         F_\infty(\rho)=1+r\rho .
+\]
+In particular $\rho>0$ since $F_\infty(0)=0$. The same strict increase as for the finite sums gives uniqueness in $(0,1)$. Just the first term increases by more than $r$ times the change in $x$.
+
+\smallfoot{\lean{BlockFinite.lean}, \lean{BlockTannery.lean} and \lean{BlockLimit.lean}. The moving finite sum is handled with Tannery's theorem, a dominated convergence result for series.}
+
+\pg{07}{THE LIMIT}{How big is the error?}
+
+Put $p=m+1$ and $q=\rho^p$. The omitted tail at $\rho$ starts at the power $p$. Subtract the equations at $x_m$ and $\rho$ to obtain the exact identity
+\[
+ (x_m-\rho)\left(
+     \sum_{j=1}^m\frac{f_j(x_m)-f_j(\rho)}{x_m-\rho}-r
+                  \right)
+      =\sum_{j=p}^\infty f_j(\rho).                         \tag{11}
+\]
+It has a simple interpretation. The missing amount on the right is paid for by the movement of the root times an average slope.
+
+\key{Divide the tail by $q$.} The term with index $p+k$ becomes
+\[
+                  \rho^k\,
+                 \frac{\exp(\rho^{p+k})-1}{\rho^{p+k}} .
+\]
+For fixed $k$ this tends to $\rho^k$ and is bounded by $\e\rho^k$. Hence the full tail divided by $q$ tends to $1/(1-\rho)$.
+
+\key{Take the slope limit.} For each $j$, the secant in (11) tends to $j\rho^{j-1}\exp(\rho^j)$. By the mean value theorem it is bounded by $\e j b^{j-1}$, a summable sequence. So the parenthesis tends to
+\[
+        D=\sum_{j\ge1}j\rho^{j-1}\e^{\rho^j}-r>0.
+\]
+The first term $\e^\rho$ already exceeds $r$. The sum is $F_\infty'(\rho)$ before subtracting $r$.
+
+\smallfoot{\lean{BlockSlope.lean}, \lean{BlockTail.lean} and \lean{BlockLaw.lean}. The code states the limiting slope by its series, so it does not require a separate differentiation theorem for an infinite sum.}
+
+\pg{07}{THE LIMIT}{The first error law, checked in Lean}
+
+Combining the two limits gives
+\[
+        \boxed{\displaystyle
+            \frac{x_m-\rho}{\rho^{m+1}}\ \longrightarrow\
+            A=\frac{1}{(1-\rho)D}.}
+                                                               \tag{12}
+\]
+In this part $A$ is a positive real constant. We no longer use the field $A$ of the arithmetic argument.
+
+\begin{center}
+\small
+\begin{tabular}{r r r}
+\toprule
+$r$ & $\rho$, initial digits & $A$, initial digits\\
+\midrule
+$-1$ & .358528319884 & .391526327459\\
+$0$ & .458569292595 & .430021463063\\
+$1/2$ & .511987047521 & .423081564512\\
+$1$ & .563215519412 & .399772242092\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $r=1$, the ratios $(x_m-\rho)/\rho^{m+1}$ start near .855254 at $m=2$, .619502 at $m=3$, and .520677 at $m=4$. By $m=16$ we get about .400054. By $m=64$ the first twelve decimal places agree with those of $A$.
+
+A useful question is what the ratio in (12) hides. Is the next correction also a fixed number times a power of $\rho$? The extra factor $m+1$ turns out to matter. Going further, the leading powers of $m+1$ have a combinatorial meaning.
+
+\key{Verification boundary.} The existence, strict decrease, characterization of the unique limit, summability and formula (12) are checked in Lean without using the discrepancy theorem. The following all-orders argument is given in ordinary mathematics.
+
+\smallfoot{\lean{Questions.Asymptotic} contains the entire limit statement in terms of real numbers, exponentials, sums and convergence.}
+
+\pg{08}{A CONVERGENT EXPANSION}{Exchange the order of summation}
+
+Write $H(x)=F_\infty(x)-r x-1$. Then $H(\rho)=0$ and $H'(\rho)=D$. Expanding each exponential and summing the resulting geometric series gives
+\[
+ \begin{aligned}
+       F_\infty(x)
+            &=\sum_{k\ge1}\frac{x^k}{k!(1-x^k)},\\
+       T_m(x)=F_\infty(x)-F_m(x)
+            &=\sum_{k\ge1}\frac{x^{pk}}{k!(1-x^k)} .
+ \end{aligned}                                               \tag{13}
+\]
+These rearrangements are valid for $|x|<1$. Absolute convergence follows by replacing $x$ with $|x|$, then bounding $1/(1-|x|^k)$ by $1/(1-|x|)$. On any smaller closed disk convergence is uniform. In particular $H$ is analytic near $\rho$.
+
+The exact equation for the root reads
+\[
+                         H(x_m)=T_m(x_m).
+\]
+We know $x_m=\rho+q y_m$ where $y_m\to A$, $p=m+1$ and $q=\rho^p$.
+
+\key{Find the second small quantity.} In the tail there are terms $(\rho+q y)^{pk}$. Each time we differentiate this power a factor of order $p$ can appear. This suggests keeping track of both $q$ and $s=pq$. Both go to zero.
+
+The next page temporarily treats $q,s$ as independent variables. That single choice lets the ordinary analytic implicit function theorem handle every order of the expansion.
+
+\smallfoot{The same identity (13) gives the fast numerical evaluation in the accompanying interval calculation.}
+
+\pg{08}{A CONVERGENT EXPANSION}{Use two small variables}
+
+Use the analytic logarithm near 1, with value 0 at 1, and set
+\[
+         \Psi(y,q)=\frac{\log(1+qy/\rho)}q,\qquad
+         \Psi(y,0)=y/\rho .
+\]
+When $q=\rho^p$ and $s=pq$, the identity
+\[
+                  (\rho+qy)^{pk}=q^k\exp(ks\Psi(y,q))
+\]
+is exact. Divide the equation for $x_m$ by $q$ and consider the function
+\[
+ E(y,q,s)=\frac{H(\rho+qy)-H(\rho)}q
+    -\sum_{k\ge1}
+        \frac{q^{k-1}\exp(ks\Psi(y,q))}
+             {k!\big(1-(\rho+qy)^k\big)} .
+\]
+It is analytic near $(A,0,0)$. The first quotient has a removable singularity by Taylor expansion. In a small closed neighborhood, $|\rho+qy|\le b'<1$ and $\Psi$ is bounded. The summands are then bounded by a constant times $C^k/k!$ for some fixed $C$.
+
+At $q=s=0$ this reduces to
+\[
+                  E(y,0,0)=Dy-\frac1{1-\rho}.
+\]
+It vanishes at $y=A$ and its $y$ derivative is $D>0$. The analytic implicit function theorem gives a unique analytic solution $y=Y(q,s)$ near this point.
+
+By (12), the actual $y_m$ is eventually close enough to $A$ to be this very solution. Hence for all sufficiently large $m$,
+\[
+                         x_m=\rho+q\,Y(q,pq).
+\]
+
+\smallfoot{Local uniqueness matters. Merely constructing a formal solution would leave open whether the actual roots follow it.}
+
+\pg{08}{A CONVERGENT EXPANSION}{Which coefficients are hardest to see?}
+
+Write $Y(q,s)=\sum_{a,b\ge0} c_{ab}q^a s^b$ near the origin. Substituting $s=pq$ and collecting total degrees yields
+\[
+         x_m=\rho+\sum_{k\ge1} P_{k-1}(p)q^k,\qquad
+         P_{k-1}(p)=\sum_{a+b=k-1}c_{ab}p^b .               \tag{14}
+\]
+This is a convergent expansion for all sufficiently large $m$. Truncating after $q^k$ leaves $O(p^k q^{k+1})$ for fixed $k$, by the ordinary Taylor remainder in $(q,s)$ and $|s|=p|q|$.
+
+\key{The useful simplification.} The coefficient of the highest possible power $p^{k-1}$ in $P_{k-1}$ is $c_{0,k-1}$. All those coefficients at once are recorded by setting $q=0$ and retaining $s$ as an independent variable.
+
+In $E(y,0,s)$ only the first summand of the infinite sum survives. Thus $Z(s)=Y(0,s)$ satisfies
+\[
+                  DZ(s)=\frac{\exp(sZ(s)/\rho)}{1-\rho},
+                  \qquad Z(s)=A\exp(sZ(s)/\rho).
+\]
+Rescale using $u=As/\rho$ and $T(u)=s Z(s)/\rho$. We get a very small equation
+\[
+                              T=u\e^T .
+\]
+Its coefficients have a direct counting interpretation. All information about the particular infinite series has disappeared from this equation. The two constants $A,\rho$ will put the scale back.
+
+\smallfoot{The index $k$ starts at 1. Thus the power $p^{k-1}$ is the constant power when $k=1$.}
+
+
+\pg{08}{COUNTING TREES}{Why an exponential counts branches}
+
+A tree is a connected graph without cycles. Give its $k$ vertices distinct labels from 1 through $k$. Choose a root. With the three labels $1,2,3$ and root fixed at 1, there are three possibilities.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\sffamily\small}]
+\foreach \s/\a/\b in {0/2/3,8/3/2}{
+\draw[thick,ink] (\s,2.3)--(\s,1.1)--(\s,-.1);
+\node[circle,fill=accent,text=white,inner sep=4.5pt] at (\s,2.3) {1};
+\node[circle,fill=pale,draw=accent,inner sep=4pt] at (\s,1.1) {\a};
+\node[circle,fill=pale,draw=accent,inner sep=4pt] at (\s,-.1) {\b};}
+\draw[thick,ink] (2.9,.35)--(4,2.3)--(5.1,.35);
+\node[circle,fill=accent,text=white,inner sep=4.5pt] at (4,2.3) {1};
+\node[circle,fill=pale,draw=accent,inner sep=4pt] at (2.9,.35) {2};
+\node[circle,fill=pale,draw=accent,inner sep=4pt] at (5.1,.35) {3};
+\end{tikzpicture}
+\end{center}
+
+Allowing any root gives $3\cdot3=9$. In general write $t_k$ for the number of rooted trees on $k$ specified labels and use the exponential generating function
+\[
+                            T(u)=\sum_{k\ge1}t_k\frac{u^k}{k!}.
+\]
+Remove the root. Each remaining branch is itself a rooted tree, rooted at its former attachment point. Conversely, attach the roots of any unordered set of such trees to a fresh root.
+
+The product $T^j$ describes $j$ ordered branches. The factorials in the denominators account for distributing the labels among them. Dividing by $j!$ forgets the order. There is no ambiguity from equal shapes since the label sets are disjoint and nonempty. A fresh root contributes $u$. Thus
+\[
+                           T=u\sum_{j\ge0}T^j/j!=u\e^T.
+\]
+The equation determines its coefficients recursively, so this is precisely the series on page 41.
+
+\smallfoot{No count of trees was assumed to derive the equation from the root error. The same equation arises separately from the branching construction.}
+
+\pg{08}{COUNTING TREES}{The coefficient at every order}
+
+For $k\ge2$, repeatedly delete the smallest labeled leaf from a labeled tree and record its neighbor. Stop when only two vertices remain. This gives a word of length $k-2$ in the $k$ labels.
+
+To reverse it, take the smallest remaining label absent from the current word, join it to the first letter, remove that label and erase that first letter. At the end join the last two labels. Each vertex occurs in the word once for every incident edge lost before it becomes a leaf, so its occurrence count is its degree minus one. This explains why the two algorithms undo each other.
+
+This is the Pr\"ufer code. It counts $k^{k-2}$ labeled trees, each with $k$ choices of root. The one-vertex case also gives $t_k=k^{k-1}$.
+
+Since $T(As/\rho)=sZ(s)/\rho$, we obtain the leading coefficient in (14),
+\[
+       \boxed{\displaystyle
+           [p^{k-1}]P_{k-1}(p)=
+           \frac{k^{k-1}}{k!}\frac{A^k}{\rho^{k-1}} .}
+\]
+In particular, the degree is exactly $k-1$. The factors after removing $A^k/(k!\rho^{k-1})$ are
+\[
+                 1,\quad2,\quad9,\quad64,\quad625,\quad7776,\ldots
+\]
+
+\key{A finite check.} The script \lean{trees.py} independently expands $T$ through degree 128 using rational arithmetic. It uses $(T/u)'=(T/u)T'$ and compares each coefficient times its factorial with $k^{k-1}$.
+
+\smallfoot{The counting proof covers every $k$. The finite check is a safeguard against an index or factorial error.}
+
+\pg{08}{THE SECOND CORRECTION}{How to extract a nine from real roots}
+
+To see the first few terms explicitly, define
+\[
+ B=\frac{A^2}{\rho},\qquad
+ C=\frac{1}{D}\left(
+      \frac{1}{2(1-\rho^2)}
+       +\frac{A}{(1-\rho)^2}-\frac{F_\infty''(\rho)A^2}{2}
+                \right).
+\]
+Then $P_0=A$ and $P_1(p)=Bp+C$.
+
+\key{Derive the constant term.} Use $E(y,q,s)$ from page 40. With $s=0$, set $y=A+Cq+O(q^2)$. The quotient involving $H$ becomes
+\[
+               DA+q\big(DC+F_\infty''(\rho)A^2/2\big)+O(q^2).
+\]
+On the other side, $k=1$ contributes $1/(1-\rho)+qA/(1-\rho)^2+O(q^2)$ and $k=2$ contributes $q/(2(1-\rho^2))+O(q^2)$. Higher terms start at $q^2$. Equating coefficients gives the formula for $C$. The coefficient $B$ is page 43 with $k=2$.
+
+\key{Look one order further.} The $p^2$ coefficient of $P_2$ is $9A^3/(6\rho^2)$. Since $p\to\infty$ and $pq\to0$, (14) gives
+\[
+    \frac{6\rho^2}{A^3}\,
+    \frac{x_m-\rho-Aq-(Bp+C)q^2}{p^2q^3}
+                       \ \longrightarrow\ 9.               \tag{15}
+\]
+At this scale the lower powers of $p$ in $P_2$ vanish in the limit. The remaining error is $O(pq)$ after the normalization.
+
+\smallfoot{The subtraction of $Cq^2$ is essential. Omitting it would leave a term that diverges on this scale.}
+
+\pg{08}{THE SECOND CORRECTION}{Recovering the predicted tree count}
+
+Take $r=1$. Put $R=(x_m-\rho)/q$ and $S=(R-A)/(pq)$. Then $R\to A$ and $S\to B$. Write $U$ for the left side of (15). The entries below are certified prefixes of the decimals.
+
+\begin{center}
+\small
+\begin{tabular}{r r r r}
+\toprule
+$m$ & $R$ & $S$ & $U$\\
+\midrule
+2 & .85525399 & .84981792 & 30.53679580\\
+4 & .52067687 & .42667761 & 13.97534715\\
+8 & .41547123 & .30588476 & 9.62330326\\
+16 & .40005394 & .28699267 & 9.01931398\\
+32 & .39977229 & .28527211 & 9.00464299\\
+64 & .39977224 & .28452749 & 9.00245289\\
+128 & .39977224 & .28414655 & 9.00126090\\
+256 & .39977224 & .28395386 & 9.00063924\\
+512 & .39977224 & .28385695 & 9.00032184\\
+1024 & .39977224 & .28380835 & 9.00016147\\
+\midrule
+limit & .39977224 & .28375966 & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+There are two very different rates here. The distance $x_m-\rho$ decays geometrically. The lower powers of $p$ still present in $P_2(p)/p^2$ can give an error in $U$ of order $1/p$. Thus high accuracy in the root does not automatically produce high accuracy in a recovered coefficient.
+
+At $m=1024$ the difference of the two roots in $R$ is of order $10^{-256}$. Extracting the third-order term means resolving cancellations on a scale much finer still.
+
+\smallfoot{\lean{series.json} records $R$, $S$ and the third residual before multiplication by $6\rho^2/A^3$. The final column is recovered with exact interval arithmetic in \lean{trees.py}.}
+
+\pg{09}{VERIFICATION}{A fast computation using the Taylor index}
+
+For each of four slopes we checked 33 finite roots, up to $m=1024$, and the limit. For each finite root we recorded six decimal cells. The six constants for each slope bring the total to 816. A decimal cell is the interval between the printed truncation and the next possible last digit.
+
+\key{Method one.} The script \lean{series\_balls.py} uses Arb through \lean{python-flint}. For the finite sum it evaluates
+\[
+                    F_m(x)=\sum_{k\ge1}
+                 \frac{x^k(1-x^{km})}{k!(1-x^k)} .
+\]
+It also evaluates (13) and the first two derivatives of $F_\infty$. Newton steps propose candidate brackets. Only opposite strict signs at the endpoints, with roundoff and the tail included, certify them.
+
+For $0\le x\le3/4$, every denominator $1-x^k$ is at least $1/4$. From $g_k=x^k/(1-x^k)$ we have
+\[
+ \begin{aligned}
+            g'_k&=\frac{kx^{k-1}}{(1-x^k)^2},\\
+            g''_k&=\frac{k(k-1)x^{k-2}}{(1-x^k)^2}
+                       +\frac{2k^2 x^{2k-2}}{(1-x^k)^3}.
+ \end{aligned}
+\]
+The first term of $g''_1$ is interpreted as zero. After division by $k!$, for $k\ge2$ the larger second-derivative bound is $272/(k-2)!$. Thus $1024/(N-1)!$ bounds each discarded tail after $N\ge3$. The finite sum needs only a value bound.
+
+\smallfoot{The bracket file records integers $h$ and bit counts $d$. The two endpoints are $h/2^d$ and $(h+1)/2^d$. The scripts separately check the range restriction.}
+
+\pg{09}{VERIFICATION}{Recompute the answer using integers}
+
+The verifier \lean{series\_integers.py} works with the coefficients of $x^s$. It uses no special-function library. The coefficient is
+\[
+                 c_s=\sum_{\substack{k\mid s\\s/k\le m}}\frac1{k!}
+             \quad\text{or}\quad
+                 c_s=\sum_{k\mid s}\frac1{k!}
+\]
+for the finite or infinite problem respectively. These follow from the products of the two indices $s=jk$.
+
+Each integer endpoint and coefficient is carried at a fixed binary scale, rounding every interval operation outward. Horner's recurrence evaluates the polynomial. Differentiating that recurrence once and twice gives both derivatives at the same time.
+
+\key{Control the new tail.} Each $c_s<2$. Put $s=N+1+i$ and note $s^2\le(N+1)^2(i+1)^2$. Since
+\[
+                  \sum_{i\ge0}(i+1)^2(3/4)^i=112 ,
+\]
+all three tails on $[0,3/4]$ are bounded by $224(N+1)^2x^{N-1}$. The verifier chooses $N$ large enough to charge one unit in the last binary place for this bound.
+
+For each bracket it tests the two signs again. It also bounds $\e^{x_m}$ by a separate Taylor calculation and propagates the intervals through the error formulas. Each final interval must lie strictly inside the claimed decimal cell.
+
+Both calculations were repeated at higher precision. The integer check covered all 136 brackets and all 816 decimal cells in both runs.
+
+\smallfoot{The certificate is about the stated decimal cells. It does not prove an asymptotic or an independence result. Those require the arguments given earlier.}
+
+\pg{10}{A FURTHER CONSEQUENCE}{What happens at the unit circle?}
+
+The limit equation provides a distinction between a function and a particular value of that function. As a function of a complex variable, $F_\infty$ has the unit circle as a natural boundary.
+
+Take a root of unity $\zeta$ of order $d$. Along the radius $x=t\zeta$, $0<t<1$, use (13). For fixed $k$,
+\[
+  (1-t)\frac{(t\zeta)^k}{1-(t\zeta)^k}
+       \longrightarrow
+     \begin{cases}
+       1/k & d\mid k,\\
+       0   & d\nmid k.
+     \end{cases}
+\]
+Its magnitude is bounded by $(1-t)t^k/(1-t^k)\le1/k$, since $1+\cdots+t^{k-1}\ge k t^{k-1}$. Thus
+\[
+       \lim_{t\uparrow1}(1-t)F_\infty(t\zeta)
+            =\sum_{d\mid k,\ k\ge1}\frac1{k\,k!}>0.
+\]
+Every root of unity is a singularity. Their density prevents analytic continuation across any arc.
+
+\key{What this tells us.} For $0<x<1$ let $g(x)=(F_\infty(x)-1)/x$. The slope-dependent limit satisfies $g(\rho_r)=r$. An algebraic relation between $r$ and $\rho_r$ on a real interval would give a polynomial relation between $g(x)$ and $x$ there, hence throughout the punctured disk. An algebraic function can have only finitely many possible singularities in the finite plane, contradicting the boundary just proved.
+
+\smallfoot{Thus the inverse relation is transcendental as a function. This does not determine whether $\rho_1$ is a transcendental number. This page is an additional ordinary argument.}
+
+
+\pg{10}{A REUSABLE APPLICATION}{Find every polynomial relation}
+
+For a finite list of distinct pairs $(m,r)$ in (10), with algebraic $r\le1$, keep \emph{all} variables
+\[
+                X_{m,r},\qquad Y_{m,r,1},\ldots,Y_{m,r,m}.
+\]
+They stand for the root and the $m$ exponentials in that row. What are all their polynomial relations over $L$?
+
+For each row form the polynomial
+\[
+            G_{m,r}=\sum_{j=1}^m Y_{m,r,j}-(m+1)-r X_{m,r}.
+\]
+The complete ideal of relations is generated by these $G_{m,r}$.
+
+\key{Proof by substitution.} Take any proposed polynomial relation $P$. In each row replace the last output variable by
+\[
+               (m+1)+r X_{m,r}-\sum_{j=1}^{m-1} Y_{m,r,j}.
+\]
+At each substitution the change in $P$ is a multiple of the corresponding $G_{m,r}$. Indeed, $T^k-S^k$ is divisible by $T-S$ and we can do the calculation term by term.
+
+The remaining polynomial still vanishes at the actual numbers. It involves only the retained independent entries, so it is identically zero. Undo the substitutions to express $P$ as a polynomial combination of the displayed generators. Conversely, every such combination vanishes.
+
+\key{A decision procedure for explicit coefficients.} Carry out the substitutions and collect like terms. Whenever equality of the resulting coefficients can be decided, the calculation decides the proposed relation exactly. Rational coefficients are a direct example.
+
+\smallfoot{This is an ordinary consequence of the family theorem. With an infinite index set, any proposed polynomial still uses only finitely many rows.}
+
+\pg{10}{A REUSABLE APPLICATION}{Three checks on the method}
+
+\step{1. Can the cover root satisfy $\e^{2x}=x^5+2$?}{No. Put $Y=\e^x$. The proposed relation becomes $Y^2-X^5-2=0$, a nonzero polynomial on independent entries. The same argument works with any rational function of $x$ defined over $L$ in place of $x^5+2$.}
+
+\step{2. Is every relation on the three cover numbers difficult?}{No. Take
+\[
+      (\e^x)^2-(\e^{x^2})^2-(3+x)(\e^x-\e^{x^2}).
+\]
+Factoring gives $(\e^x-\e^{x^2})(\e^x+\e^{x^2}-3-x)$. The second factor vanishes. Page 49 explains why all polynomial relations for that row have this same defining factor.}
+
+\step{3. A different support.}{Take the positive root $v$ of
+\[
+                         \e^v+2\e^{v^3}=5+v .
+\]
+Its normalized data on page 33 are $a_1=1/5$, $a_3=2/5$, $b=1/5$. Thus the root exists and is unique. Its data differ from every row in (10) since the support $\{1,3\}$ has a gap. We can adjoin $v$ and $\e^{v^3}$ to the whole family of retained entries in (10) and still have independence over $L$.}
+
+The last example illustrates a useful workflow. Normalize an equation, verify the hypotheses, compare labels, eliminate a single output, then reason about polynomials in the remaining independent variables.
+
+\smallfoot{All three answers use the arithmetic premise. The last one uses the combined family of real equations, since independence of two separate lists alone would not justify independence of their union.}
+
+\pg{11}{PROOF RECORD}{Which statements have machine proofs?}
+
+\key{Start with the file \lean{Questions.lean}.} It uses Mathlib and defines the ground field and every hypothesis. The file \lean{Proof.lean} gives the proofs. Seven main conclusions there accept the discrepancy statement as an explicit argument.
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Declaration in \lean{Proof} & Mathematical content\\
+\midrule
+\lean{classify} & Translation criterion, page 7\\
+\lean{coefficients} & Uniqueness over $\acl(L(t))$\\
+\lean{monomials}, \lean{unique} & Powers test and unique data\\
+\lean{real} & Positive weights and affine levels\\
+\lean{series} & Joint length and slope test\\
+\lean{seed} & The example on the cover\\
+\midrule
+\lean{positive}, \lean{existence} & Unique positive roots\\
+\lean{asymptotic} & Limit equation and (12)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The three conclusions below the rule use no discrepancy assumption. The fractional-power extension, the convergent expansion after (12), the natural-boundary argument and the elimination of all polynomial relations on page 49 are given here as ordinary deductions.
+
+\key{Local checks.} Lean 4.34.1 built all 90 project modules in a separate directory with the pinned dependencies. Lean's checker replayed the same 90 modules. The independent checker Nanoda checked 33,174 declarations in an export from 20 selected conclusions and intermediate results. The permitted axioms were \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\smallfoot{This first check verifies the implications. To verify the applications with their arithmetic input supplied, one must also check the proof of that input. See page 52.}
+
+
+\pg{11}{PROOF RECORD}{Checking the arithmetic input}
+
+\key{What was used.} OpenAI, \oa{preprints/Schanuels-conjecture-December-11-2026/paper.pdf}{\emph{Schanuel's conjecture}}, Theorem 1.5, \emph{Differential independence}. The paper is dated 9 December 2026 in the 11 December release. See the \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L401}{text of the theorem}, \oa{lean/ComparatorChallenges/SchanuelDiscrepancies.lean\#L25}{challenge statement} and \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{proof source}. The fixed source revision begins \lean{0a7d702ba75d}.
+
+\key{Check against the published proof.} Andrew Sutherland's \src{https://math.mit.edu/~drew/schanuel/}{MIT check page} provides the solution export for \lean{SchanuelDiscrepancies}. Its uncompressed SHA-256 matched the published digest. I checked this export with \src{https://github.com/ammkrn/nanoda_lib/tree/0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929}{Nanoda}, covering 179,254 declarations.
+
+A second run kept the same export as an unchanged prefix. It appended the application proofs, including seven from this note, and explicit applications to the published theorem. The checker accepted 180,845 declarations for that combined run, with the three permitted axioms listed on page 51. The companion package \lean{PublishedCheck.zip} includes the extension, the joining program, the 37 application names across five studies, and the reproduction instructions.
+
+\key{Local build.} The separate import \lean{ExpBlocks.lean} also compiled in Lean. Its local copy of the large OpenAI dependency tree had nine changes to supporting files for memory reasons. The published-export check above uses the unmodified proof data and needs none of these changes.
+
+\key{Scope.} A kernel check establishes the formal conclusions under its stated trust assumptions. Read the definitions in \lean{Questions.lean} to compare them with the mathematics on these pages. This study makes no priority claim for the deductions.
+
+\smallfoot{The arithmetic input is credited to its source. The translation criterion, real families, error analysis, scripts and proofs presented here are worked applications for this study.}
+\end{document}
+

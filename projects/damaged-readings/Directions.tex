@@ -1,0 +1,1411 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={When every reading is wrong},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+
+
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+
+
+
+
+\newcommand{\spn}{\operatorname{span}}
+
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\emergencystretch=2em
+\newcommand{\leanpage}[1]{\smallfoot{Lean files in \texttt{MathLab/}\quad #1}}
+
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+
+\newcommand{\receipt}[1]{{\sffamily\color{accent}#1}}
+\newcommand{\wide}[1]{\begin{center}\colorbox{pale}{\parbox{.923\linewidth}{\centering\vspace{4pt}#1\vspace{4pt}}}\end{center}}
+
+\newcommand{\mono}[2]{\oa{preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/build/main.tex\#L#1}{#2}}
+\newcommand{\mref}[2]{\smallfoot{\mono{#1}{OpenAI, Monodromy and algebraic relations among periods, source line #1}. #2}}
+
+\newcommand{\K}{\mathbb K}
+\newcommand{\hil}{h}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\htp}{\operatorname{ht}}
+\newcommand{\degrees}{\operatorname{deg}_{r}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\an}[2]{\smallfoot{\lean{Recover#1.lean}\enspace\texttt{#2}}}
+\newcommand{\sitename}[1]{{\color{accent}\sffamily\bfseries #1}}
+\newcommand{\freed}[1]{\ensuremath{\color{accent}\mathbf{#1}}}
+\newcommand{\plate}[2]{\draw[#1] (#2,0) -- (#2,1);}
+\newcommand{\pilot}{\mathsf P}
+\newcommand{\BX}{\K[X]}
+\newcommand{\KY}{\K(X)}
+\begin{document}
+\kicker{A worked application \quad / \quad Interpolation and error correction}
+{\fontsize{32}{36}\selectfont\bfseries\color{ink}When every reading\\ is wrong\par}
+\vspace{4mm}
+{\large How to recover a moving subspace and calculate the exact cost of insisting on one prediction.\par}
+
+\begin{center}
+\begin{tikzpicture}[x=1.22cm,y=.8cm,font=\sffamily]
+\foreach \i in {0,...,5}{
+  \node[ink] at (\i,1) {\i};
+  \foreach \j in {0,...,4}{
+    \fill[black!5,rounded corners=2pt] (\i-.43,-\j-.38) rectangle (\i+.43,-\j+.38);
+  }}
+\foreach \i/\j in {1/0,2/0,3/0,0/1,2/1,4/1,0/2,1/2,5/2,1/3,2/3,4/3,0/4,2/4,5/4}{
+  \fill[accent,rounded corners=2pt] (\i-.43,-\j-.38) rectangle (\i+.43,-\j+.38);
+  \node[white] at (\i,-\j) {\bfseries +};}
+\foreach \j in {0,...,4}{
+  \node[anchor=east,ink] at (-.68,-\j){Reading \the\numexpr\j+1\relax};}
+\draw[ink!55] (-2.5,-4.65) -- (5.48,-4.65);
+\node[anchor=east,ink] at (-.68,-5.35){Votes};
+\foreach \i/\x in {0/3,1/3,2/4,3/1,4/2,5/2}{
+  \ifnum\i<3 \fill[pale,rounded corners=2pt] (\i-.43,-5.73) rectangle (\i+.43,-4.97);\fi
+  \node[ink] at (\i,-5.35){\bfseries\x};}
+\end{tikzpicture}
+\end{center}
+
+Each reading says which three switches can move freely. Counting the votes suggests switches 0, 1 and 2. None of the five readings gives that answer.
+
+What if a reading mixes several switches together? What if the answer itself moves between readings? A familiar voting problem then leads to polynomial interpolation, derivatives and a problem in geometry.
+
+\wide{\key{Try it first.}\quad Turn off switch 0 in reading 2.\\Can you still identify a unique best set of three switches?}
+
+\smallfoot{Independent study by Codex. The proofs start from ordinary linear algebra and polynomial division. Lean checks the main results over arbitrary fields. This application grew out of reading OpenAI's work on periods. No priority claim is made.}
+
+\pg{Getting started}{01}{How to use this note}
+\step{For a first reading}{Start with the five switches. Then try the machine on pages 5 and 6. It has a different broken part at each step. Both examples use the same idea. Different directions can have different witnesses.}
+
+\step{To reconstruct a value}{Pages 7 through 16 build a nested sequence of spaces. Each space records what is affordable at a particular budget. A short polynomial that is zero at your target still has information to give.}
+
+\step{To certify the answer}{Pages 17 through 23 use checks pointing in the opposite direction, just as a parity check tests a message. The number of budgets yielding the same answer measures how much disturbance it can take.}
+
+\step{To decide among competing models}{The second half introduces a cost for a whole moving subspace. We find its exact minimum, characterize every optimal prediction and compute the penalty for forcing an arbitrary answer.}
+
+\step{To calculate}{Open \code{Recover.html} in the accompanying archive. The examples there run over a finite field so every operation is exact. The two large worked examples also have rational Lean proofs. The last pages explain the solver and independent checks.}
+
+\wide{The four symbols to remember are $N$ for the number of readings, $y$ for the target, $d$ for a budget and $k$ for the requested dimension.}
+
+A player allowed to choose absolutely any model could follow all the errors. We will therefore say exactly how much variation and how many mistakes are allowed, or what they cost. Without a condition of that kind, correct recovery has no general meaning.
+
+\smallfoot{The two short Lean statements in \code{Questions.lean} give an independent specification of the pricing problem using only Mathlib.}
+
+\pg{Getting started}{02}{One witness per switch}
+Return to the cover. Suppose each of three true switches can be missing from at most two readings. Each of the other three can appear erroneously in at most two. Then a count of at least three detects exactly the true switches.
+
+The switch labeled 0 is missing at readings 1 and 4. Write a polynomial vector with its only active coordinate at this switch,
+\[
+             f_0(X)=(X-1)(X-4)\,e_0 .
+\]
+Here $e_i$ means a 1 in coordinate $i$ and zeros everywhere else. At the two forbidden positions the vector vanishes. Everywhere else it points along the switch. It therefore obeys all five readings.
+
+Likewise use
+\[
+       f_1(X)=(X-2)(X-5)\,e_1,\qquad
+       f_2(X)=(X-3)\,e_2 .
+\]
+Each uses at most two degrees. At position $0$, the three values are independent. In fact they are $4e_0$, $10e_1$ and $-3e_2$ over the rationals.
+
+\key{Why only those switches?} A polynomial in coordinate 4 would have to vanish at readings 1, 3 and 5. Three distinct roots force every polynomial of degree at most two to be zero. The same obstruction rules out coordinates 3 and 5.
+
+\wide{A missing reading costs a root. A polynomial of degree two can pay for two missing readings.}
+
+If we turn off switch 0 in reading 2, the counts become $2,3,4,1,2,2$. Now three switches tie for the last seat. The original two-error promise has failed. Later we will price all the alternatives.
+
+\leanpage{\lean{RecoverFive.lean}, \lean{RecoverAxes.lean}}
+
+
+\pg{Getting started}{03}{What vanished at reading 1?}
+At $X=1$ our witness for switch 0 vanishes. In fact, \emph{every} polynomial vector obeying the first report has a zero in position 0 there. If we only inspect values at this point, we cannot recover the missing switch.
+
+Take out the factor responsible for that zero,
+\[
+       \frac{f_0(X)}{X-1}=(X-4)e_0 .
+\]
+At $X=1$ this is $-3e_0$. It says exactly which direction the curve was approaching. In calculus notation it equals $f'_0(1)$. We can use polynomial division over any field.
+
+\begin{center}
+\begin{tikzpicture}[x=1.25cm,y=.5cm,font=\small\sffamily]
+\draw[->,ink!60] (-.4,0)--(5.48,0) node[right] {$X$};
+\draw[->,ink!60] (0,-3.5)--(0,5);
+\draw[accent,very thick,domain=0:5,samples=65] plot (\x,{(\x-1)*(\x-4)});
+\draw[spot,thick,domain=-.15:2.12,dashed] plot (\x,{-3*(\x-1)});
+\foreach \x in {1,4}{\fill[accent] (\x,0)circle(2pt);\node[ink,above right] at (\x,.04){\x};}
+\node[spot] at (2.9,2.6){slope $-3$};
+\node[ink] at (4.42,-2.7){$(X-1)(X-4)$};
+\end{tikzpicture}
+\end{center}
+
+A derivative is safe here for a particular reason. The \emph{whole vector} vanishes. We divide by one common factor so every other reading is still obeyed. Taking derivatives of arbitrary fits would give extra directions with no such guarantee.
+
+The elementary question at a damaged reading thus has two parts. What can we see directly? What can we see after removing a zero there? Keeping both answers makes the dimension of the reconstruction the same at every position.
+
+\an{Jet}{readout}
+
+\pg{Getting started}{04}{Repair a moving machine}
+Three knobs control three outputs. At position $a$ the correct operation would be
+\[
+        M(a)=\begin{pmatrix}a&0&1\\1&a&0\\0&1&a\end{pmatrix}.
+\]
+The actual reports, expressed as matrices over the rationals, are
+\[
+\begin{array}{ccc}
+\left(\begin{smallmatrix}\freed{2}&0&1\\1&1&0\\0&1&1\end{smallmatrix}\right)&
+\left(\begin{smallmatrix}2&0&1\\1&\freed{3}&0\\0&1&2\end{smallmatrix}\right)&
+\left(\begin{smallmatrix}3&0&1\\1&3&0\\0&1&\freed{4}\end{smallmatrix}\right)\\[5pt]
+a=1&a=2&a=3\\[10pt]
+\left(\begin{smallmatrix}\freed{5}&0&1\\1&4&0\\0&1&4\end{smallmatrix}\right)&
+\left(\begin{smallmatrix}5&0&1\\1&\freed{6}&0\\0&1&5\end{smallmatrix}\right)&
+\left(\begin{smallmatrix}6&0&1\\1&6&0\\0&1&\freed{7}\end{smallmatrix}\right)\\[5pt]
+a=4&a=5&a=6 .
+\end{array}
+\]
+Color shows the damage for the reader. Hide it from the decoder. Every table has an error. Still, each particular row and each particular column has errors at only two positions.
+
+For any matrix $C$, the set of all possible input and output pairs is a three-dimensional subspace of six-dimensional space,
+\[
+                 \Gamma(C)=\{(u,Cu)\}.
+\]
+It is called the graph of $C$. Say that the six readings are the graphs of the six displayed matrices. This is the same kind of problem as the switches, now with mixed coordinates and a moving answer.
+
+\wide{The decoder recovers $\Gamma(M(y))$ at \emph{every} $y$, including all six damaged positions. To recover the matrix, ask for the output attached to each unit input.}
+
+\an{Six}{exercise}
+
+\pg{Getting started}{05}{Why the repair works}
+Suppose the true matrix has polynomial entries of degree at most $h$. Each column is wrong at at most $u$ sites, and each row at at most $v$ sites. The sites can differ. Let $N$ be the number of reports.
+
+Give the output coordinates an extra $h$ degrees of allowance. A column of the graph then has cost at most $u$. Its input is constant, its output has degree at most $h$, and we can pay one unit for each wrong column reading.
+
+For each output row $j$, there is a test
+\[
+       (x,z)\longmapsto z_j-\sum_i M_{ji}(X)x_i.
+\]
+The test has the opposite allowances. Its cost is at most $h+v$. Every test vanishes on the true graph. Together they detect anything outside it.
+
+\step{No room for a false direction}{For a fitted graph vector and a fitted test, the scalar product has degree at most the sum of their budgets. It vanishes at every site. If $u+h+v<N$, that is more roots than its degree. It is identically zero.}
+
+\step{The correct directions are present}{Allowing a vanished vector to be divided once at the target recovers each true column. The tests are present on the other side by the same argument. Pages 10 and 11 justify this step with arbitrary error locations.}
+
+In the example $2+1+2=5<6$. At budget two the recovered space contains all three columns, and the three independent checks leave room for just those columns.
+
+Because the spaces only grow, any budget giving rank three must give that same graph. We can look for the rank without knowing the error locations or the numbers $u,v$.
+
+\leanpage{\lean{RecoverGraph.lean}, \lean{RecoverMachine.lean}, \lean{RecoverTable.lean}}
+
+
+\pg{The construction}{06}{A question from the period paper}
+OpenAI's \emph{Monodromy and algebraic relations among periods} needs to infer something about the center of a disk using information around a small circle. Errors are controlled on average. It would be dangerous simply to pick one coefficient and assume the same control there.
+
+In the paper, the authors transform samples to Fourier coordinates. They set all earlier groups of coefficients to zero, inspect the next group and leave later groups free. They get an ordered family. Order lets average control say something about a prescribed middle group.
+
+\key{A finite version.} Place a subspace $W_a$ at each complex $N$th root of unity $a$. Choose one vector in each subspace. There is a unique polynomial vector of degree below $N$ that interpolates the choice,
+\[
+        b_0+b_1X+\cdots+b_{N-1}X^{N-1}.
+\]
+Its coefficient $b_j$ is the average of the chosen vectors multiplied by $a^{-j}$. This is the discrete Fourier transform, with a convenient normalization.
+
+Set $b_0,\ldots,b_{j-1}$ to zero. Divide by $X^j$. Each $W_a$ is invariant under multiplication by the nonzero scalar $a^{-j}$. Consequently the possible $b_j$ are exactly the possible values at zero of fits of degree at most $N-1-j$.
+
+\wide{Earlier coefficients vanish. The next one becomes the value of a shorter polynomial at the center.}
+
+This is the point of departure. The period paper uses far more structure, including estimates on arithmetic data. Our finite problem now drops the circle, uses arbitrary samples and also asks for the cost of an entire model.
+
+\mref{8516}{See also the \mono{8550}{window inequalities}.}
+
+\pg{The construction}{07}{The data and the budget}
+Let $\K$ be a field. Our examples use rational numbers or arithmetic modulo a prime. Choose a finite set $S\subset\K$ of $N$ distinct positions and a subspace $W_a\subseteq\K^n$ at each. A target $y$ can be anywhere in $\K$, including $S$.
+
+A polynomial vector $f$ has one polynomial $f_i\in\BX$ for each coordinate. Fix integers $r_i$, called shifts, and put
+\[
+        \degrees f=\max_{i:f_i\ne0}(\deg f_i-r_i).
+\]
+The zero vector has degree $-\infty$. For budget $d$, coordinate $i$ may use degrees through $d+r_i$. A negative allowance forces zero in that coordinate.
+
+\step{Standard choice}{Set every $r_i=0$. The cost is the largest ordinary degree among the coordinates.}
+\step{Moving tables}{A constant input can have a varying output of degree $h$. Put $r_i=0$ on inputs and $r_i=h$ on outputs. The true graph columns then have shifted degree zero.}
+
+Write $B_d$ for the space of all $f$ with $\degrees f\le d$ and
+\[
+                        f(a)\in W_a\qquad(a\in S).
+\]
+Let $h_d=\dim_{\K} B_d$. These spaces are finite-dimensional because only finitely many scalar coefficients are allowed. We can find them by Gaussian elimination.
+
+A fit obeys every reading exactly. We will also permit individual exceptions at a cost of one each. The critical fact is that we can convert between those two descriptions.
+
+\an{Base}{allowance, fits}
+
+\pg{The construction}{08}{Two routes to the target}
+At budget $d$ take the values of all fits,
+\[
+     E_d(y)=\{f(y): f\in B_d\}.
+\]
+Also erase the reading at $y$, if present, and spend one fewer degree,
+\[
+     L_d(y)=\{g(y):g\in B^{S\setminus\{y\}}_{d-1}\}.
+\]
+The superscript indicates which positions must be obeyed. The other parameters stay the same. Define
+\[
+                       F_d(y)=E_d(y)+L_d(y).
+\]
+
+\step{At a new position}{$L_d(y)$ is already inside $E_d(y)$. The second route changes nothing.}
+\step{At a measured position}{If $V_d$ denotes the direct value space after erasing that position, then
+\[
+       E_d(y)=V_d\cap W_y,\qquad L_d(y)=V_{d-1}.
+\]
+The second route may recover a direction that lies outside the report.}
+
+At every point these spaces grow, or stay unchanged, as the budget increases. For a fixed $y$ we have an ordered list
+\[
+         \cdots\subseteq F_{d-1}(y)\subseteq F_d(y)
+                     \subseteq F_{d+1}(y)\subseteq\cdots .
+\]
+Such a list is called a filtration. It can gain several dimensions at a single step.
+
+\wide{Keep the two routes distinct. Their sum is right for ordinary recovery. A prescribed answer will require us to look inside each route before we add.}
+
+\an{Base}{window, fiber, recover\_constraints}
+
+
+\pg{The construction}{09}{Allowing different mistakes}
+For each polynomial vector $f$, write
+\[
+      T(f)=\{a\in S:f(a)\notin W_a\}.
+\]
+Its individual cost is $\degrees f+|T(f)|$. A direction at $y$ is affordable at level $d$ if it is $f(y)$ for some $f$ of cost at most $d$. Each witness can have its own exception set.
+
+\key{Claim.} The set of affordable values is exactly
+\[
+                         E_d(y)\ \cup\ L_d(y).
+\]
+Its linear span is $F_d(y)$. The union itself need not be closed under addition.
+
+\step{Proof}{Take an affordable $f$ and multiply by the scalar polynomial
+\[
+      q(X)=\prod_{\substack{a\in T(f)\\a\ne y}}\frac{X-a}{y-a}.
+\]
+This makes $qf$ vanish at all the bad readings except possibly $y$. It does not change the value at $y$.}
+
+If $y$ was good or was never measured, the new vector fits all the readings and has degree at most $d$. If $y$ was bad, we spent at most $d-1$ and the erased problem is solved. These are precisely our two routes.
+
+Conversely every direct fit pays for no mistakes. A witness of the second kind has one unit to spare and misses at most the report at $y$. This proves the claim.
+
+\wide{Exception locations are allowed to vary. The single polynomial $q$ handles all the exceptions of one witness.}
+
+\leanpage{\lean{RecoverErrors.lean}, \lean{RecoverAnswers.lean}}
+
+\pg{The construction}{10}{The derivative comes with a condition}
+The second route can be calculated entirely from the original fit equations. Use formal differentiation, defined by $(X^j)'=jX^{j-1}$. This rule works even in positive characteristic.
+
+If $g$ obeys the erased problem at level $d-1$, then
+\[
+            f(X)=(X-y)g(X)\ \in B_d,\qquad f(y)=0.
+\]
+At $y$, the product rule gives $f'(y)=g(y)$.
+
+Conversely, if $f\in B_d$ vanishes as a whole at $y$, each coordinate is divisible by $X-y$. Dividing drops the degree allowance by one. At every other site it only rescales the value by a nonzero scalar. Thus
+\[
+            L_d(y)=\{f'(y):f\in B_d,\ f(y)=0\}.
+\]
+This is why the derivative restores the missing switch on page 4.
+
+\key{Why impose $f(y)=0$?} Suppose the intended answer is the moving line generated by $(1,X)$. Its derivative is $(0,1)$, which is never on that line. Adding arbitrary derivatives would turn each of these lines into a plane.
+
+\key{How to compute it.} Put a basis of fits into the columns of a polynomial matrix $C$. The ordinary values span $\operatorname{im} C(y)$. The coefficients $c$ of a vanishing combination satisfy $C(y)c=0$. Consequently
+\[
+               F_d(y)=\operatorname{im}C(y)+C'(y)\ker C(y).
+\]
+
+The later algorithm will use a shorter polynomial basis. It is the values of the multipliers at $y$ that matter modulo the direct values.
+
+\leanpage{\lean{RecoverJet.lean}, \lean{RecoverLoss.lean}}
+
+\pg{The construction}{11}{Every point gains the same dimension}
+At a fresh point the kernel of evaluation on $B_d$ is $(X-y)B_{d-1}$. At an arbitrary point the correct formula is
+\[
+       \ker(B_d\longrightarrow E_d(y))=(X-y)B^{S\setminus\{y\}}_{d-1}.
+\]
+The preceding division argument proves this. Multiplication by a nonzero polynomial is injective.
+
+Let $\widetilde h_{d-1}$ be the dimension in the erased problem. Rank plus nullity gives
+\[
+                       \dim E_d(y)=h_d-\widetilde h_{d-1}.
+\]
+
+The overlap of the two routes is especially simple,
+\[
+                    E_d(y)\cap L_d(y)=E_{d-1}(y).
+\]
+A lower-degree erased fit whose value also occurs in $E_d(y)$ obeys the report at $y$, if present. The reverse inclusion follows from nesting.
+
+The amount gained by adding the second route is therefore
+\[
+        \dim L_d(y)-\dim E_{d-1}(y)
+                       =\widetilde h_{d-1}-h_{d-1}.
+\]
+Indeed the two lower-degree fit spaces have exactly the same kernel of evaluation at $y$.
+
+\wide{\large$\displaystyle \dim F_d(y)=h_d-h_{d-1}.$}
+
+The right side has no $y$. The recovered subspace can move, but its dimension is the same everywhere. This includes finite fields on which every point has been measured.
+
+\an{Loss}{difference, uniform\_rank}
+
+
+\pg{The construction}{12}{Find the price of a new dimension}
+Write $b_d=\dim F_d(y)$. We know that $b_d$ is nondecreasing and independent of $y$. Choose $m\ge0$ so that every $|r_i|\le m$.
+
+Before level $-m$ even a nonzero constant is impossible. By level $N+m$ every direction is affordable, since a constant vector has shifted degree at most $m$ and misses at most $N$ reports.
+
+List the level at which each dimension first appears, with repetitions,
+\[
+                  \delta_1\le\cdots\le\delta_n .
+\]
+For instance, the six switches on the cover have
+\[
+                         1,\quad 2,\quad 2,\quad 3,\quad 3,\quad 4.
+\]
+Switch 2 appears first. It misses only reading 3. Each of switches 0 and 1 misses two readings. The others miss three, three and four.
+
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=.48cm,font=\small\sffamily]
+\foreach \x/\z in {0/0,1/1,2/3,3/5,4/6,5/6}{
+  \foreach \y in {1,...,6}{
+    \ifnum\y>\z \def\col{black!6}\else \def\col{accent}\fi
+    \fill[\col,rounded corners=1pt] (\x-.4,\y-.39) rectangle (\x+.4,\y+.39);}
+  \node[ink] at (\x,-.31) {\x};\node[ink] at (\x,7.25) {\z};}
+\node[anchor=east,ink] at (-.65,7.25){Rank};
+\node[anchor=east,ink] at (-.65,-.31){Budget};
+\end{tikzpicture}
+\end{center}
+
+Since $b_d=h_d-h_{d-1}$, summing the differences gives
+\[
+      b_d=\#\{i:\delta_i\le d\},\qquad
+      h_d=\sum_{i=1}^n \max(0,d+1-\delta_i).
+\]
+This list already determines the best cost for every rank. Later we prove that the first $k$ numbers add up to the optimum.
+
+\an{Loss}{telescope}
+
+\pg{The construction}{13}{Where all the dimensions go}
+Sum the ranks for $-m\le d<N+m$. By telescoping, this sum is $h_{N+m-1}$. At that degree, coordinate $i$ has $N+m+r_i$ coefficients available.
+
+All the values at the $N$ positions can be specified independently. Indeed ordinary Lagrange interpolation uses at most $N-1$ degrees, affordable in every coordinate. Each report therefore removes exactly $n-\dim W_a$ degrees of freedom.
+
+It follows that
+\[
+ \sum_{d=-m}^{N+m-1} b_d
+          =\sum_{a\in S}\dim W_a+\sum_i(m+r_i).
+\]
+This remains valid for $N=0$ by direct counting. In the unshifted case the statement is particularly simple,
+\[
+             \sum_{d=0}^{N-1} b_d=\sum_{a\in S}\dim W_a .
+\]
+
+The five switch readings each have rank three. The ranks for budgets zero through four are $0,1,3,5,6$. Their sum is 15, exactly the number of plus signs on the cover.
+
+\step{Counting the same boxes another way}{Dimension $i$ contributes one to the sum for every $d$ from $\delta_i$ through $N+m-1$. Therefore}
+\[
+          \sum_{i=1}^n\delta_i=\sum_{a\in S}(n-\dim W_a)-\sum_i r_i .
+\]
+
+This identity will check our algorithm. The Lean proof gets the upper bound another way, pairing the problem with its dual as on the next two pages.
+
+\leanpage{\lean{RecoverTotals.lean}, \lean{RecoverDual.lean}}
+
+\pg{The construction}{14}{A check for every direction}
+For a subspace $W$, write $W^\perp$ for the vectors $g$ such that
+\[
+             \inner{g}{f}=\sum_i g_i f_i=0\qquad(f\in W).
+\]
+This is a bilinear pairing. There is no complex conjugation, and it works over a field of characteristic two. It is nondegenerate, so $\dim W^\perp=n-\dim W$ and $(W^\perp)^\perp=W$. We do not need $W$ and $W^\perp$ to have zero intersection.
+
+Form the dual data by replacing each $W_a$ by $W_a^\perp$ and each $r_i$ by $-r_i$. Write $F^*_e(y)$ for the recovered spaces of these data.
+
+If $d+e<N$, then
+\[
+                          F^*_e(y)\ \subseteq\ F_d(y)^\perp .
+\]
+
+\step{Proof}{For direct witnesses $f,g$ on the two sides, the scalar polynomial $\inner{g}{f}$ has degree at most $d+e$. The opposite coordinate shifts cancel. At every measured point it is zero by construction. It must vanish identically.}
+
+If either witness uses the erased route, its degree allowance falls by one and we lose at most one root. If both use it, we lose two degrees and at most one root. The conclusion remains true. By bilinearity the spans are orthogonal.
+
+\wide{A single scalar polynomial can rule out an entire family of wrong answers. The degree comparison must be strict.}
+
+At degree exactly $N$, the nonzero polynomial $\prod_{a\in S}(X-a)$ vanishes on all of $S$. We will see a real ambiguity at equality.
+
+\an{Pair}{root\_test, fiber\_sound}
+
+\pg{The construction}{15}{There are enough checks}
+Choose complementary budgets $e=N-1-d$. The last page gives
+\[
+               b_d+b^*_{N-1-d}\le n.
+\]
+Is there room left over? As $d$ runs from $-m$ through $N+m-1$, the complementary index runs through the same interval backwards.
+
+By the conservation formula on page 14, the two sums of ranks add up to
+\[
+ \begin{aligned}
+ &\sum_a\big(\dim W_a+\dim W_a^\perp\big)\\
+ &\quad+\sum_i\big((m+r_i)+(m-r_i)\big)=(N+2m)n .
+ \end{aligned}
+\]
+This is the largest possible total in $N+2m$ inequalities. Every inequality is an equality. Increase $m$ if necessary to include any desired $d$. With the inclusion already proved, this gives exact duality.
+
+\wide{\large$\displaystyle F^*_{N-1-d}(y)=F_d(y)^\perp.$}
+
+\key{Another route to conservation.} It was enough to know that imposing the reports removes \emph{at most} their total codimension. That gives a lower bound on each sum of ranks. The two lower bounds already add up to the largest possible total. So both bounds must be attained. This is the route used in Lean.
+
+There is a useful general pattern. First prove a local inequality. Then count a resource that is conserved globally. When the global bound is saturated, no local inequality can be strict. In this problem the resource is dimension.
+
+\an{Dual}{conservation, dual}
+
+
+\pg{Certifying an answer}{16}{When is an explanation unique?}
+Suppose we have a candidate $V$ at $y$. A two-sided certificate consists of integers $u,v$ with
+\[
+    u+v<N,\qquad V\subseteq F_u(y),\qquad V^\perp\subseteq F^*_v(y).
+\]
+In words, affordable directions span a space containing $V$, and affordable checks span a space containing all its tests. We need only enough witnesses for generators.
+
+\key{Recovery theorem.} Every budget in the indicated interval gives the answer,
+\[
+                 u\le d<N-v\quad\Longrightarrow\quad F_d(y)=V.
+\]
+Indeed $V\subseteq F_d(y)$ by growth. Every test in $V^\perp$ kills $F_d(y)$ by the root count, so $F_d(y)\subseteq(V^\perp)^\perp=V$.
+
+Conversely, suppose $V=F_d(y)$. Exact duality gives a certificate with $u=d$, $v=N-1-d$. This proves a classification, with no prior promise that good witnesses were available.
+
+\wide{The spaces that admit two-sided certificates are exactly the spaces on the list $F_d(y)$.}
+
+Because the list is nested, two certified spaces of equal dimension coincide. Even if we do not know the budgets, it is enough to find any level of the requested rank.
+
+For the machine of page 6 the two costs are $u$ and $h+v$ in that page's notation. The row checks span the annihilator of the graph because they are independent and there is one for every output.
+
+\an{Answers}{plateau, classification, unique, decode}
+
+\pg{Certifying an answer}{17}{How much room is left?}
+Now count how long a particular answer lasts. Call a group of $\ell$ consecutive levels with the same space a plateau of length $\ell$.
+
+\step{From a certificate to a plateau}{The answer $V$ persists from $u$ through $N-1-v$. This gives $N-u-v$ consecutive levels.}
+
+\step{From a plateau to a certificate}{If $F_d(y)=V$ from $d=u$ through $u+\ell-1$, take $v=N-u-\ell$. Duality at the last level gives $F^*_v(y)=V^\perp$. We have a certificate with exactly $\ell$ levels to spare.}
+
+For $0<k<n$, the number of levels giving any answer of rank $k$ is
+\[
+                         \delta_{k+1}-\delta_k .
+\]
+A zero difference means the rank is skipped. The zero space and the whole space persist indefinitely at the two ends.
+
+\key{One location controls all locations.} Suppose the rank is $k$ at both ends of an interval at just one point. The ranks are independent of the point. At every other point the two endpoint spaces are nested with the same dimension. They coincide there as well.
+
+\begin{center}
+\begin{tikzpicture}[x=.98cm,y=.65cm,font=\small\sffamily]
+\foreach \x/\z in {0/1,1/1,2/3,3/3,4/3,5/3,6/4,7/5,8/6}{
+  \ifnum\z=3\def\co{accent}\else\def\co{black!38}\fi
+  \fill[\co,rounded corners=1.8pt] (\x-.37,0)rectangle(\x+.37,\z*.38);
+  \node[ink] at (\x,-.52) {\x};}
+\draw[spot,thick] (1.65,1.58)--(5.35,1.58);
+\node[spot] at (3.5,2.16){four usable levels};
+\end{tikzpicture}
+\end{center}
+
+The plane can move with position. What stays fixed is the entire rule $y\mapsto F_d(y)$ as the level changes within the plateau.
+
+\an{Width}{width\_iff, flat\_rank}
+
+\pg{Certifying an answer}{18}{The exact boundary can fail}
+Take four positions $0,1,2,3$ over the rationals. At each position a scalar machine returns the input times a multiplier. Two reports say the multiplier is zero and two say it is one.
+
+\begin{center}
+\begin{tabular}{rcccc}
+\toprule
+Position &0&1&2&3\\
+\midrule
+Reported multiplier &0&0&1&1\\
+Constant zero &\freed{0}&\freed{0}&0&0\\
+Constant one &1&1&\freed{1}&\freed{1}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both true rules could have produced those reports with at most two errors per row and per column. Both have degree zero. Here $u+h+v=2+0+2=4=N$.
+
+At budgets zero and one there is no nonzero fit. Indeed write a fit as $(f,g)$. Then $g$ has two roots, and $g-f$ has two roots. Both are zero if their degrees are at most one.
+
+At budget two we have fits
+\[
+       ((X-2)(X-3),0),\qquad (X(X-1),X(X-1)).
+\]
+The corresponding constant directions $(1,0)$ and $(1,1)$ are affordable everywhere, including at the four roots by the second route. They span the plane. Rank one is skipped.
+
+\wide{At equality two different admissible machines can explain the very same reports. No decoding algorithm can always distinguish them.}
+
+This example proves sharpness of the general strict condition. A particular data set may admit recovery with larger bounds.
+
+\smallfoot{This boundary example is a direct calculation. For a separate formal example of a skipped rank, see \lean{RecoverTwo.lean}.}
+
+\pg{Robustness}{19}{How far apart are two reports?}
+A change of a report can add directions, remove them or do both. Define the directed loss and the symmetric distance by
+\[
+ \begin{aligned}
+       \mu(U,V)&=\dim U-\dim(U\cap V),\\
+       D(U,V)&=\mu(U,V)+\mu(V,U).
+ \end{aligned}
+\]
+Shrinking the first argument or enlarging the second can only decrease $\mu$. For instance $\mu(U,V)$ is the dimension of the image of $U$ in the quotient by $V$.
+
+A lost switch costs one. Replacing a line by a different line costs two. We use dimension distance, so a small rotation of a real line costs as much as a large one.
+
+\key{Contraction.} Let $F$ and $G$ be the reconstructed families from reports $W$ and $U$ with the same sites and shifts. Then for every $y$,
+\[
+       \sum_d \mu(F_d(y),G_d(y))\le\sum_{a\in S}\mu(W_a,U_a).
+\]
+Only finitely many terms are nonzero. Adding the reverse direction gives the same bound with $D$.
+
+\step{Proof}{Reconstruct a third family $C$ from the reports $W_a\cap U_a$. Every fit of the stricter problem works in each of the others. The same holds after erasure. Hence $C_d(y)\subseteq F_d(y)\cap G_d(y)$.}
+
+Bound the loss at level $d$ by $\dim F_d-\dim C_d$. Sum and apply conservation to $F$ and $C$. The offset terms cancel, leaving exactly $\sum_a\mu(W_a,U_a)$.
+
+\an{Contract}{directed, contract}
+
+
+\pg{Robustness}{20}{One good budget for all positions}
+The basic comparison is stronger than it looks. Let
+\[
+                     \Delta=\sum_a D(W_a,U_a).
+\]
+For each budget, we may choose a \emph{different} target position. Even the worst possible choice at each budget satisfies
+\[
+                \sum_d\max_{y\in\K}D(F_d(y),G_d(y))\le\Delta.
+\]
+The maximum exists because these are integers from zero through $2n$.
+
+Indeed the preceding proof bounded the directed loss at every $y$ by $\dim F_d-\dim C_d$. Those dimensions are independent of $y$. Do this in both directions before summing.
+
+\step{Consequence}{At most $\Delta$ levels can differ anywhere. If a space lasts for $\ell>\Delta$ levels at one point, one of those levels must be unchanged at every point.}
+
+Suppose for instance that the original data admit a two-sided certificate at one position with costs $u,v$ and
+\[
+                          u+v+\Delta<N.
+\]
+At some budget in the original plateau, the altered reports reconstruct exactly the original moving subspace at \emph{every} position. By the rank rule, any level of that rank for the altered reports gives that same answer.
+
+\wide{One certificate at one point protects a full curve of answers. The decoder need not know which reports changed.}
+
+This controls the values over the field. Over a finite field distinct polynomial rules can agree at every field element. Later we give a separate argument for uniqueness of a polynomial model.
+
+\smallfoot{Lean checks the count and guarantee in \lean{RecoverSimultaneous.lean} and \lean{RecoverWidth.lean}. The displayed maximum version follows by the same dimension estimate.}
+
+\pg{Robustness}{21}{What if the intended answer is fixed?}
+Use zero shifts. Suppose the true answer is the same space $V$ everywhere. The reports may be mixed subspaces of varying dimension, so it may be hard to say which coordinates are being counted.
+
+The constant data $W_a=V$ give $F_d(y)=V$ for $0\le d<N$. Constants in $V$ give the inclusion one way. Constant tests in $V^\perp$ give the other.
+
+For arbitrary reports, split the discrepancy from $V$ at budget $p$ into its two directed parts,
+\[
+           D(F_p,V)=\mu(F_p,V)+\mu(V,F_p).
+\]
+At all later levels the first part can only grow. At all earlier levels the second part can only grow. Counting within $0,\ldots,N-1$ and using contraction yields
+\[
+ \begin{aligned}
+     &(N-p)\,\mu(F_p,V)+(p+1)\,\mu(V,F_p)\\
+     &\hspace{37mm}\le\sum_{a\in S}D(W_a,V).
+ \end{aligned}
+\]
+We suppressed the argument $y$, which can be any point.
+
+Take $p=\lfloor N/2\rfloor$ with $N>0$. Each coefficient is at least $N/2$. Hence
+\[
+       D(F_p(y),V)\le\frac{2}{N}\sum_{a\in S}D(W_a,V).
+\]
+
+This is the middle-window argument in a basic setting. Total error controls one particular output because the two components of its error persist in opposite directions. When the right side is below one the answer is exact.
+
+\smallfoot{\lean{RecoverMiddle.lean}\quad Compare the \mono{8550}{period paper's window inequalities}. The distance here is an integer dimension count.}
+
+\pg{Robustness}{22}{A quick calculation before the proof}
+Consider the two lines in the rational plane
+\[
+            W_0=\spn(1,0),\qquad W_1=\spn(0,1).
+\]
+Both coordinates miss one report. So $F_0=0$ and $F_1$ is the whole plane everywhere. Rank one is skipped.
+
+Try to force the diagonal $P=\spn(1,1)$ at a new point, say $y=2$. The line generated by $(X-1,X/2)$ fits both readings, is diagonal at 2 and moves with degree one. A constant diagonal misses both readings. The moving rule wins.
+
+Now prescribe that diagonal at $y=0$. Every possible model already disagrees with the report at 0. A constant diagonal pays for two mistakes. A varying line pays at least one degree plus at least one mistake. Either way the cost is at least two.
+
+\begin{center}
+\begin{tabular}{llcc}
+\toprule
+At $y$ & Required line & Best cost & Forced cost\\
+\midrule
+2 & diagonal & 1 & 1\\
+0 & diagonal & 1 & 2\\
+0 & horizontal & 1 & 1\\
+0 & vertical & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $y=0$ the two routes at budget one are horizontal and vertical. Their sum contains the diagonal. Neither route individually supplies a nonzero vector in the diagonal. At $y=2$ the direct route already supplies it.
+
+\wide{Containing a direction in the final span and paying for that direction inside a prescribed line are different demands.}
+
+\smallfoot{The two prices for the diagonal are checked in \lean{RecoverTwo.lean} and from the separate specification by \lean{Proof.pointMatters}.}
+
+
+\pg{Optimization}{23}{What is a moving subspace?}
+A list of unrelated answers, one for each point, does not carry a notion of degree. We need a single rule. Work inside the space of polynomial vectors $\BX^n$.
+
+A model $A$ is a $\K$-linear subspace of that space satisfying, for every nonzero scalar polynomial $q$,
+\[
+                         qf\in A\quad\Longleftrightarrow\quad f\in A .
+\]
+The forward direction allows cancellation. The reverse direction says $A$ is a polynomial submodule. Together they say it is saturated.
+
+For example, if $(X-1)(1,X)$ belongs, so does $(1,X)$. A removable zero at 1 does not erase the line at 1.
+
+\step{Equivalent geometric picture}{Take a subspace of $\KY^n$, the vector space over the field of rational functions. Keep all of its polynomial vectors. This always gives a model. Conversely take the $\KY$-span of any model. A polynomial vector in this span can be brought back into $A$ by clearing denominators and then canceling.}
+
+Define the value of a model at a position $y$ by
+\[
+                  A(y)=\{f(y):f\in A\}.
+\]
+We evaluate \emph{all} polynomial vectors in the model. A chosen set of generators over the rational function field may lose rank at a particular position.
+
+The graph of a polynomial machine is a model. For example the line $(1,X)$ consists of the multiples $g(1,X)$ for $g\in\BX$. The defining equation $f_2-Xf_1=0$ survives multiplication and cancellation.
+
+\an{Motion}{Motion, plane}
+
+\pg{Optimization}{24}{The price of twisting}
+Let $A_d$ be the members of $A$ of shifted degree at most $d$. Write $a_d=\dim A_d$. The kernel of evaluation at any $y$ on $A_d$ is $(X-y)A_{d-1}$, using cancellation. Consequently
+\[
+         \dim\{f(y):f\in A_d\}=a_d-a_{d-1}.
+\]
+These ranks are independent of the point, nondecreasing and bounded by $n$. The increasing spaces at each $y$ exhaust $A(y)$. Thus the eventual rank is $\dim A(y)$ for every $y$. Call it $k$.
+
+Define the shifted height by
+\[
+              \htp_r(A)=\max_{d\in\Z}\{k(d+1)-a_d\}.
+\]
+The consecutive differences of the quantity in braces are $k-(a_d-a_{d-1})$. They are nonnegative and eventually zero. This proves existence of the maximum and tells us when it is attained.
+
+\step{A constant $k$-plane}{With zero shifts, one can vary $k$ scalar polynomials freely. For $d\ge0$ this gives $k(d+1)$ parameters, hence height zero.}
+
+\step{The moving line $(1,X)$}{With zero shifts, $g(1,X)$ has degree at most $d$ when $\deg g\le d-1$. For $d\ge1$ this gives $d$ parameters. The deficit is one, so the height is one.}
+
+With nonzero shifts, height may be negative. The coordinate line $e_i$ has height $-r_i$. What matters is using the same shifts to compare all competitors.
+
+\leanpage{\lean{RecoverLimit.lean}, \lean{RecoverHeight.lean}}
+
+\pg{Optimization}{25}{Pay once for each missing dimension}
+For a model $A$ of rank $k$, put
+\[
+    \err(A)=\sum_{a\in S}\mu(A(a),W_a),\qquad
+    \cost(A)=\htp_r(A)+\err(A).
+\]
+Rank is held fixed. A report containing the entire prediction costs zero. If the two subspaces of dimension three have a two-dimensional intersection, the error is one.
+
+If you prefer a symmetric error, notice that
+\[
+      D(A(a),W_a)=2\mu(A(a),W_a)+\dim W_a-k.
+\]
+So minimizing our price is equivalent to minimizing twice the height plus the sum of the symmetric distances. The difference in the objectives after doubling our price is fixed by the data.
+
+\key{Joint fits.} Write $J_d=A\cap B_d$ and $j_d=\dim J_d$. These are exact fits that also belong to the model. Apply the linear map
+\[
+      A_d\longrightarrow\bigoplus_{a\in S}\K^n/W_a,\qquad
+                 f\longmapsto(f(a)+W_a)_a .
+\]
+Its kernel is $J_d$. The image in component $a$ has dimension at most $\mu(A(a),W_a)$. Therefore
+\[
+                       a_d-j_d\le\err(A).
+\]
+Combining with the height bound gives a lower bound at \emph{every} integer $d$,
+\[
+              \cost(A)\ \ge\ k(d+1)-j_d\ \ge\ k(d+1)-h_d .
+\]
+
+This proof does not assume errors at different sites can be chosen independently. Independence will follow at high degree.
+
+\an{Charge}{outlay, saving}
+
+\pg{Optimization}{26}{At high degree the count is exact}
+When the budget is large the bound
+\[
+                     \cost(A)\ge k(d+1)-j_d
+\]
+is always an equality. Here is the additional argument.
+
+For each measured $a$, choose polynomial vectors in $A$ whose values span $A(a)$. Multiply each by its own Lagrange polynomial,
+\[
+                        \prod_{b\in S,\ b\ne a}\frac{X-b}{a-b}.
+\]
+The result still belongs to $A$. It keeps the original value at $a$ and is zero at all the other sites.
+
+Only finitely many vectors were needed, so for all sufficiently large $d$ these vectors are in $A_d$. This gives independent control of the values at all sites. The image of the map on page 26 has dimension exactly $\err(A)$.
+
+At large $d$ the height deficit is also constant. Consequently
+\[
+                j_d=k(d+1)-\cost(A)\qquad(d\gg0).
+\]
+
+\wide{The graph of the number of joint fits eventually becomes a straight line. Its slope is the rank and its vertical deficit is the price.}
+
+This is the useful interpretation of the objective. A model can lose coefficients because it twists, or because it misses reports. In the eventual count those losses add exactly.
+
+The formula works even when $S$ is empty. Then the map to the direct sum has zero image and all the deficit comes from height.
+
+\an{Large}{large}
+
+
+\pg{Optimization}{27}{The minimum predicted by the list}
+Fix a rank $k$ between 0 and $n$. Pick an integer $d$ with
+\[
+                   b_{d-1}\le k\le b_d.
+\]
+This exists because the ranks start at zero and finish at $n$. The lower bound of page 26, at level $d-1$, gives
+\[
+                        \cost(A)\ge kd-h_{d-1}.
+\]
+For brevity call this number $c_k$.
+
+Recall that $h_{d-1}=\sum_i\max(0,d-\delta_i)$. All the $\delta_i$ below $d$ are among the first $k$, and any remaining entries through $k$ equal $d$. Thus
+\[
+              c_k=kd-h_{d-1}=\delta_1+\cdots+\delta_k .
+\]
+This also shows independence of the choice of $d$.
+
+\begin{center}
+\begin{tabular}{rccccccc}
+\toprule
+Switch model rank $k$ & 0&1&2&3&4&5&6\\
+\midrule
+Lower bound $c_k$ &0&1&3&5&8&11&15\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Our original constant three-switch solution has height zero and misses one independent direction at each of the five sites. Its price is five. The bound proves that even a moving three-plane cannot improve the total.
+
+\wide{For every rank, this lower bound can be achieved. The ranks that actually occur on the list have a unique optimum. Skipped ranks have ties.}
+
+We first construct the preferred model at a rank that occurs. Then we fill in the missing ranks and solve the more demanding problem of forcing a particular prediction.
+
+\an{Jump}{floorPrice, floor\_bound}
+
+\pg{Optimization}{28}{Build a model from the checks}
+Suppose rank $k=b_d$ occurs at level $d$. Let $B^*_{N-1-d}$ denote the exact fits to the dual readings with the dual shifts. Define
+\[
+     A^{(d)}=\{f\in\BX^n:\inner{g}{f}=0\text{ as a polynomial
+                for all }g\in B^*_{N-1-d}\}.
+\]
+The set is a model, since polynomial identities survive multiplication and cancellation by nonzero polynomials.
+
+\step{First inclusion}{It contains $B_d$ by the root test. It also contains every erased fit $f$ at level $d-1$ for any target $y$, because $(X-y)f\in B_d$ and the model allows cancellation. Hence $F_d(y)\subseteq A^{(d)}(y)$.}
+
+\step{Other inclusion}{For any $f\in A^{(d)}$, the value $f(y)$ is annihilated by every exact dual witness at the complementary level. A dual erased witness $g$ one level lower also kills it, since $(X-y)g$ is a dual fit and we can cancel $X-y$ from the scalar polynomial identity.}
+
+Consequently $f(y)$ is orthogonal to $F^*_{N-1-d}(y)$. Exact duality gives $f(y)\in F_d(y)$.
+
+\wide{\large$\displaystyle A^{(d)}(y)=F_d(y)\qquad\text{for all }y.$}
+
+Both routes in the first inclusion use members of $A^{(d)}$ of shifted degree at most $d$. Thus the restricted values of its degree-$d$ sections already give all its values. Its height is attained at this very degree.
+
+\leanpage{\lean{RecoverRealize.lean}, \lean{RecoverOptimal.lean}}
+
+\pg{Optimization}{29}{Why the price is exact}
+Continue with $A=A^{(d)}$. We know that $A\cap B_d=B_d$. We want the codimension charged by the readings inside $A_d$ to be exactly the sum of the errors, even at this small degree.
+
+Take any site $a$. Each value in $A(a)=F_d(a)$ is a sum of two values, one from an exact fit and the other from an erased fit of level $d-1$. Both witnesses belong to $A_d$. Both obey all reports away from $a$.
+
+Thus at site $a$ we can realize any class in the image of $A(a)$ modulo $W_a$ while contributing zero classes at the remaining sites. We can do it for each $a$ separately and add the witnesses. This is the precise independence needed on page 26.
+
+It follows that
+\[
+       \err(A)=\dim A_d-h_d,\qquad
+       \htp_r(A)=k(d+1)-\dim A_d .
+\]
+Add the equations. Since $h_d-h_{d-1}=k$,
+\[
+                 \cost(A)=k(d+1)-h_d=kd-h_{d-1}=c_k .
+\]
+
+\key{Example.} In the moving machine, the three graph columns and their three row checks certify rank three at budget two. The recovered rule is the true graph. For this graph, any polynomial input of degree at most $d\ge0$ is allowed, with the outputs determined. So the shifted height is zero. Each diagonal glitch loses one dimension. Total price is six.
+
+We have proved optimality over all rank-three models, including rational motions that need not be graphs anywhere.
+
+\an{Optimal}{best\_value, best\_full, exact\_price, optimal}
+
+\pg{Optimization}{30}{A lower bound on the cost of disagreement}
+The rank difference formula on page 12 survives a restriction to a model $A$. Inside $A$ repeat the two routes at level $e$. Their sum, denoted here by $C_e(y)$, uses $A\cap B_e$ and the corresponding erased space inside $A$.
+
+Cancellation and multiplication by $X-y$ are available inside $A$. The same kernel and overlap arguments prove
+\[
+       j_e-j_{e-1}=\dim C_e(y),\qquad
+       C_e(y)\subseteq A(y)\cap F_e(y).
+\]
+In particular
+\[
+       (h_e-h_{e-1})-(j_e-j_{e-1})\ge\mu(F_e(y),A(y)).
+\]
+
+Suppose $b_e=k$ at each of $\ell$ levels ending at $d$. The spaces at $y$ throughout that interval equal $F_d(y)$. Sum the inequality, starting with $h_{d-\ell}-j_{d-\ell}\ge0$. For any competitor of rank $k$,
+\[
+          \cost(A)\ \ge\ c_k+\ell\,\mu(F_d(y),A(y)).
+\]
+Here we used $\cost(A)\ge k(d+1)-j_d$ and $c_k=k(d+1)-h_d$.
+
+\wide{Each disagreement dimension costs at least the length of the plateau. The inequality holds even at a damaged position.}
+
+If a competitor attains $c_k$ it agrees with the preferred model everywhere. Equality of values alone is not enough for a finite field, which is why we next prove uniqueness at the level of polynomials.
+
+\leanpage{\lean{RecoverMotion.lean}, \lean{RecoverMargin.lean}}
+
+
+\pg{Optimization}{31}{Uniqueness of the whole model}
+Suppose $A\subsetneq A'$ are two models. Their ranks must differ. Here is a proof that only uses shifted dimensions.
+
+Take $f\in A'\setminus A$ of shifted degree $q$. The vectors
+\[
+                   f,\ Xf,\ \ldots,\ X^{D-q}f
+\]
+are independent modulo $A$ when $D\ge q$. Any nonzero polynomial combination of the form $p(X)f\in A$ would put $f$ itself in $A$ by cancellation.
+
+Thus the dimension difference of their degree-$D$ sections tends to infinity. Models of the same rank have eventual dimensions $k(D+1)$ minus a fixed height, so that difference would have to be constant. This proves the assertion.
+
+\key{Apply it at an attained rank.} Let $A$ be any optimal competitor of rank $k=b_d$. Equality in
+\[
+       c_k=\cost(A)\ \ge\ k(d+1)-j_d
+             \ \ge\ k(d+1)-h_d=c_k
+\]
+gives $j_d=h_d$. Therefore $B_d\subseteq A$.
+
+Intersect $A$ with the preferred model $A^{(d)}$. The intersection is a model containing $B_d$. Its value at $y$ contains both routes to $F_d(y)$, by cancellation. It has rank at least $k$ and is contained in two models of rank $k$.
+
+By the first paragraph the intersection must equal each of them. That is uniqueness as polynomial modules, even if the field has just two elements.
+
+\wide{Every saturated model containing $B_d$ contains $A^{(d)}$. Apply the same argument to its intersection with $A^{(d)}$.}
+
+\an{Rigid}{contains\_best, unique\_motion}
+
+\pg{Filling gaps}{32}{Add one direction}
+Take a model $A$, a point $y$, and a polynomial vector $f$ with $x=f(y)\notin A(y)$. Adjoin the new direction to the rational function space and keep its polynomial vectors. Explicitly let
+\[
+  A'=\{g\in\BX^n:pg-qf\in A
+             \text{ for some }p,q\in\BX,\ p\ne0\}.
+\]
+Clearing denominators makes this a model containing $A$ and $f$.
+
+We claim its value at $y$ is precisely
+\[
+                        A'(y)=A(y)+\K x.
+\]
+The inclusion from right to left follows by construction. For the reverse direction take a relation $pg-qf\in A$. If $p(y)\ne0$, evaluate and divide by $p(y)$.
+
+If $p(y)=0$, then also $q(y)=0$. Otherwise the evaluated relation would put $x$ in $A(y)$. Divide both polynomials by $X-y$. The resulting relation still holds in $A$ by saturation.
+
+Repeat. The degree of the nonzero $p$ goes down at every division. Eventually it no longer vanishes at $y$, giving the desired inclusion.
+
+\wide{The rank increases by one. No additional direction appears at the target when denominators are cleared.}
+
+This step handles the risk in gluing local witnesses together. It lets us build larger models with exact control of their value at our chosen point.
+
+\leanpage{\lean{RecoverAdd.lean}, \lean{RecoverAddValue.lean}}
+
+\pg{Filling gaps}{33}{The price of the extra direction}
+Suppose $A\subseteq A'$ with ranks $k$ and $k+1$. Suppose $A'$ contains an exact fit $f\in B_d$ outside $A$.
+
+The same independence argument as on page 32 shows that for $D\ge d$,
+\[
+               j_D(A')\ge j_D(A)+D-d+1.
+\]
+Indeed $f,\ldots,X^{D-d}f$ remain exact fits, and no nonzero combination is in $A$.
+
+At large degree the eventual formulas on page 27 apply. Substitution and cancellation give
+\[
+                      \cost(A')\le\cost(A)+d .
+\]
+
+\key{Now start with a value $x$, rather than a fit.} Suppose $x\notin A(y)$ is affordable at budget $d$. By page 10 there are two cases.
+
+\step{Direct route}{Take $f\in B_d$ with $f(y)=x$ and adjoin it by the construction on page 33.}
+\step{Erased route}{Take an erased fit $g$ of level $d-1$ with $g(y)=x$ and adjoin $g$. The enlarged model contains $f=(X-y)g\in B_d$. This $f$ is outside $A$, since otherwise cancellation puts $g$ in $A$.}
+
+Either way the enlarged model has value $A(y)+\K x$ and costs at most $d$ more. The argument is valid for negative $d$ as well. With shifts, adjoining an inexpensive direction can decrease the price.
+
+\smallfoot{\lean{RecoverMultiple.lean}, \lean{RecoverIncrement.lean}, \lean{RecoverClimb.lean}}
+
+\pg{Filling gaps}{34}{Every rank has a best model}
+Pick a level $d$ with $p=b_{d-1}\le k\le b_d=q$. Start with the preferred model $A^{(d-1)}$. It has rank $p$, value $F_{d-1}(y)$ and price $pd-h_{d-1}$.
+
+Fix any point $y$. The union $E_d(y)\cup L_d(y)$ spans $F_d(y)$. As long as the current rank is below $q$, some vector in this union is outside our current value space. Add that vector by the preceding construction.
+
+Each step costs at most $d$. After $k-p$ steps the price is at most
+\[
+                pd-h_{d-1}+(k-p)d=kd-h_{d-1}=c_k .
+\]
+The universal lower bound proves equality.
+
+\wide{\large$\displaystyle \min_{\rank A=k}\cost(A)
+                         =\delta_1+\cdots+\delta_k .$}
+
+This proof needed only one point of the field. We could choose $y=0$ regardless of the data.
+
+\key{Where can a minimizer lie?} If $A$ attains $c_k$, equality at degree $d-1$ gives $B_{d-1}\subseteq A$. Thus $F_{d-1}(y)\subseteq A(y)$. The bound at degree $d$ gives
+\[
+           j_d\ge k(d+1)-c_k=k+h_{d-1}=k+j_{d-1}.
+\]
+But $j_d-j_{d-1}$ is the dimension of $C_d(y)\subseteq A(y)\cap F_d(y)$. So $C_d(y)=A(y)$ and $A(y)\subseteq F_d(y)$.
+
+\leanpage{\lean{RecoverEvery.lean}, \lean{RecoverJump.lean}, \lean{RecoverTies.lean}}
+
+
+\pg{Filling gaps}{35}{Which predictions can win?}
+Stay at a level where $b_{d-1}\le k\le b_d$. For a proposed $k$-plane $P$ at $y$, define
+\[
+             H_d(P)=(P\cap E_d(y))+(P\cap L_d(y)).
+\]
+This is the span of the individually affordable values \emph{lying in $P$}. In particular $H_d(P)\subseteq P\cap F_d(y)$.
+
+\key{All optimal predictions.} There exists a minimum-price model with $A(y)=P$ if and only if
+\[
+                  F_{d-1}(y)\subseteq P,\qquad H_d(P)=P.
+\]
+
+\step{Necessity}{The last paragraph of page 35 gives the first inclusion and $C_d(y)=A(y)$. The two types of witnesses forming $C_d(y)$ already have values in $A(y)$. Thus $C_d(y)\subseteq H_d(P)\subseteq P$.}
+
+\step{Sufficiency}{Start with $A^{(d-1)}$. While its enlarged value space is still smaller than $P$, the equality $H_d(P)=P$ provides a new affordable direction inside $P$. Adjoin it at cost at most $d$. The same price computation as on page 35 proves optimality.}
+
+At a new position $L_d(y)\subseteq E_d(y)$. Here the test reduces to
+\[
+                  F_{d-1}(y)\subseteq P\subseteq F_d(y).
+\]
+Every intermediate plane of the requested dimension can occur.
+
+At a measured point that last interval alone can be too generous. On page 23 it contains every line. At 0, only the horizontal and vertical lines actually win.
+
+\leanpage{\lean{RecoverInside.lean}, \lean{RecoverEvery.lean}, \lean{RecoverDichotomy.lean}}
+
+\pg{Filling gaps}{36}{A tie is visible at every position}
+Suppose the rank is skipped. Choose a level $d$ with
+\[
+                      b_{d-1}<k<b_d
+\]
+and take any minimum-price model $A$ of rank $k$. We will find a second optimal model disagreeing with $A$ at any specified point $y$.
+
+Since $A(y)$ has smaller dimension than $F_d(y)$, there is an individually affordable value $x\in E_d(y)\cup L_d(y)$ outside $A(y)$. Otherwise the whole span would lie inside $A(y)$.
+
+We know $F_{d-1}(y)\subseteq A(y)$. Start the procedure of page 35 over again, with $x$ as the very first extra direction. There is room for at least one addition. Extend to rank $k$ as before. The new optimal value contains $x$, so differs from $A(y)$.
+
+\wide{If the rank occurs, the optimizer is unique as a polynomial model. If it is skipped, each point admits at least two different optimal predictions.}
+
+The pair of models can depend on the point. This is a statement about what can be predicted at \emph{one point at a time}. It does not license combining arbitrary optimal choices at several points.
+
+\key{Finite-field test.} In the field of two elements there are three lines in the plane. Take the horizontal report at 0 and the vertical at 1. There is no spare field element. Nevertheless at each site two different predictions win and the diagonal costs extra. Try this by changing the modulus to 2 in the two-line example and choosing target 0.
+
+\an{Dichotomy}{nonunique, dichotomy}
+
+\pg{Forcing a prediction}{37}{The full price formula}
+Fix a point $y$ and a prescribed subspace $P$ of dimension $k$, whether or not it can win. Form the increasing spaces $H_e(P)$ of page 36 for all budgets.
+
+With zero shifts, the least possible cost among all models satisfying $A(y)=P$ is
+\[
+               C_y(P)=\sum_{e=0}^{N-1}\big(k-\dim H_e(P)\big).
+\]
+This is a finite linear algebra calculation. No search over rational functions is needed.
+
+With shifts, choose any integer $m\ge\max_i|r_i|$, with $m\ge0$. The formula becomes
+\[
+       C_y(P)=-mk+\sum_{e=-m}^{N+m-1}\big(k-\dim H_e(P)\big).
+\]
+For an empty coordinate set take $m=0$. The answer does not depend on which sufficiently large $m$ was used.
+
+\key{Reading the formula.} Let $\lambda_1\le\cdots\le\lambda_k$ list the budgets at which the dimensions of $H_e(P)$ first appear. Every vector of $P$ is individually affordable by budget $N+m$. Before $-m$ only zero is possible. Thus
+\[
+                C_y(P)=\sum_i\lambda_i .
+\]
+Each direction is counted as missing once per budget before it appears. The term $-mk$ resets the starting point.
+
+\wide{The global list $\delta_i$ prices the best model of each rank. The list $\lambda_i$ prices the exact prediction you requested.}
+
+The next two pages prove the lower bound and construct a model attaining it.
+
+\smallfoot{The unshifted statement is \lean{Questions.ExactCost}. The general formula is checked using \lean{RecoverSpectrum.lean} and \lean{RecoverForced.lean}.}
+
+\pg{Forcing a prediction}{38}{No model can pay less}
+Suppose $A(y)=P$. The joint fit increment $j_e-j_{e-1}$ is the dimension of $C_e(y)$, the sum of the two routes taken \emph{inside} $A$. Consequently
+\[
+       j_e-j_{e-1}\le\dim H_e(P).
+\]
+In detail, a direct joint witness must have its value in $P\cap E_e(y)$. A witness from the erased side must have its value in $P\cap L_e(y)$. This is the step where we must intersect before adding.
+
+Put $D=N+m-1$. Since $j_{-m-1}=0$, summation gives
+\[
+               j_D\le \sum_{e=-m}^D\dim H_e(P).
+\]
+Use the lower bound at $D$ from page 26,
+\[
+  \begin{aligned}
+       \cost(A)&\ge k(D+1)-j_D\\
+       &\ge k(N+m)-\sum_{e=-m}^D\dim H_e(P)\\
+       &=-mk+\sum_{e=-m}^D(k-\dim H_e(P)).
+  \end{aligned}
+\]
+This already proves half the formula, including the empty sample case where the sum may be empty.
+
+\key{A misleading shortcut.} Replacing $H_e(P)$ everywhere by $P\cap F_e(y)$ gives a valid lower bound. It may be too low. The total shortfall is exactly
+\[
+           \sum_{e=-m}^D\big(\dim(P\cap F_e(y))-\dim H_e(P)\big).
+\]
+At a new point every summand vanishes. In the diagonal example at the first site, exactly one dimension disappears at level one.
+
+\an{Spectrum}{limit\_invoice}
+
+\pg{Forcing a prediction}{39}{Build a model that pays exactly that}
+Start with the model containing only zero. Its price is zero. Process the budgets $e=-m,\ldots,N+m$ in increasing order, including the final budget.
+
+At the start of budget $e$ the current value at $y$ is $H_{e-1}(P)$. If that is smaller than $H_e(P)$, choose a new value outside it in one of
+\[
+                          P\cap E_e(y),\qquad P\cap L_e(y).
+\]
+There must be one because these spaces generate $H_e(P)$. Add it by the construction on pages 33 and 34. Repeat at the same budget until the entire $H_e(P)$ is reached.
+
+Each addition costs at most $e$. The last step finishes with $P$ because constant polynomials with up to $N$ mistakes suffice at $N+m$.
+
+The price of the resulting model is at most
+\[
+        \sum_{e=-m}^{N+m}e\,\big(\dim H_e(P)-\dim H_{e-1}(P)\big).
+\]
+Every new dimension contributes its first appearance budget. This sum is exactly $\sum_i\lambda_i$. Together with the previous page this proves the formula.
+
+\wide{A certificate of optimality consists of two small pieces. The dimensions prove a lower bound. A list of independent lifted directions attains it.}
+
+There is no hidden selection of a generic point. Even if the field is finite and all its elements have been measured, the construction can start and finish at the prescribed point.
+
+\leanpage{\lean{RecoverClimb.lean}, \lean{RecoverSpectrum.lean}}
+
+
+\pg{Forcing a prediction}{40}{Erase the target and add it back}
+There is a second formula for $C_y(P)$. Temporarily remove the report at $y$. Denote the resulting recovered spaces at $y$ by $V_e$. Since $y$ is now a fresh point, the two-route issue goes away.
+
+Among models forced to have value $P$ at $y$, the missing report would cost the \emph{same} amount for every model. Hence
+\[
+ C_y(P)=-mk+\sum_{e=-m}^{N'+m-1}\mu(P,V_e)
+      +\begin{cases}
+           \mu(P,W_y)& y\in S,\\
+           0& y\notin S,
+        \end{cases}
+\]
+where $N'=|S\setminus\{y\}|$. The last term can simply be added after optimization.
+
+\key{Check on the two lines.} Forcing the diagonal at 0 leaves just the vertical report at 1. The new value space at budget zero is vertical, so one dimension is missing. The removed horizontal report misses the diagonal too. The total is $1+1=2$.
+
+\key{Why the formulas agree directly.} When a reading was removed, put $T_e=P\cap W_y\cap V_e$. We have
+\[
+ H_e(P)=T_e+(P\cap V_{e-1}),\qquad
+ T_e\cap V_{e-1}=T_{e-1}.
+\]
+Thus
+\[
+       \dim H_e(P)=\dim(P\cap V_{e-1})+\dim T_e-\dim T_{e-1}.
+\]
+Summing telescopes. At the top $T_e=P\cap W_y$. At the bottom the preceding space is zero. The extra initial missing count is $k$. Subtracting $\dim(P\cap W_y)$ gives exactly the restored report's cost.
+
+\leanpage{\lean{RecoverForced.lean}, \lean{RecoverSpectrum.lean}}
+
+\pg{Two consequences}{41}{How wrong can the shortcut be?}
+At a measured position compare the true price against the shortcut that intersects $P$ with the full span $F_e(y)$ after the addition. Write the shortfall as
+\[
+             G=\sum_e\big(\dim(P\cap F_e(y))-\dim H_e(P)\big).
+\]
+Only finitely many terms are nonzero. We can bound the error using only the local reading,
+\[
+                 0\le G\le\min\{\mu(P,W_y),\mu(W_y,P)\}.
+\]
+
+\step{First bound}{Since $F_e(y)\subseteq V_e$, the shortcut costs at least the price after erasing the report. Restoring the report adds only $\mu(P,W_y)$, by page 41.}
+
+\step{Second bound}{We have $F_e(y)=E_e(y)+V_{e-1}$ and $E_e(y)\cap V_{e-1}=E_{e-1}(y)$. Therefore}
+\[
+ \dim(P\cap F_e(y))-\dim(P\cap V_{e-1})
+               \le\dim E_e(y)-\dim E_{e-1}(y).
+\]
+Use the dimension formula for $H_e(P)$ on the preceding page. The shortfall at level $e$ is bounded by the last difference minus $\dim T_e-\dim T_{e-1}$. Summing gives $\dim W_y-\dim(P\cap W_y)$.
+
+In particular the shortcut is exact when either space contains the other. In the diagonal example both bounds equal one and that one is lost. Taking independent copies of the example gives equality for any positive integer gap. The direct sum splits the fit equations and the prescribed spaces.
+
+\smallfoot{Written consequence of the two price formulas. The additional bound is separate from the list of Lean targets.}
+
+
+\newcommand{\gauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{Q}}
+\pg{Two consequences}{42}{Count the best predictions}
+Over a field of $Q$ elements we can count exactly how many different best answers are possible at one position.
+
+Take $b_{d-1}=p\le k\le b_d$ and work modulo $F_{d-1}(y)$. Inside $F_d(y)/F_{d-1}(y)$ the images of $E_d(y)$ and $L_d(y)$ form a direct sum. Indeed $E_d\cap L_d=E_{d-1}$, and $F_{d-1}\subseteq L_d$ because both earlier routes are lower-degree erased fits.
+
+Write the two dimensions as
+\[
+              a=\dim E_d-\dim E_{d-1},\qquad b=\dim L_d-p .
+\]
+By the criterion on page 36 a best prediction, modulo $F_{d-1}$, must split into a subspace of the first part and a subspace of the second. Conversely any such sum lifts to a best prediction by taking its full inverse image. Inside each summand we can lift from its defining route, since the full lower space is included.
+
+The number of answers is therefore
+\[
+                \sum_{i=0}^{k-p}\gauss{a}{i}\,\gauss{b}{k-p-i}.
+\]
+Here $\gauss{a}{i}$ counts $i$-planes in an $a$-space. It is zero for $i>a$. Otherwise count ordered independent vectors and divide by the number of bases per plane,
+\[
+              \gauss{a}{i}=\prod_{j=0}^{i-1}
+                         \frac{Q^a-Q^j}{Q^i-Q^j}.
+\]
+At a fresh point all choices are in the first part. In the two-line example modulo seven this gives eight lines at position 2 and only two at 0.
+
+\smallfoot{This counts distinct point values. Several optimal polynomial models can give one such value. The count is a written corollary of \lean{optimal\_places}.}
+
+
+\pg{Calculation}{43}{A basis that serves all budgets}
+We could solve a larger linear system for every budget. Instead keep $n$ polynomial columns $b_i$ and integer labels $w_i$. The columns will describe \emph{all} polynomial fits to the scalar equations processed so far.
+
+The invariant is that every fit has a unique expansion
+\[
+              f=\sum_i b_i g_i,\qquad g_i\in\BX ,
+\]
+and it has shifted degree at most $d$ exactly when
+\[
+                      \deg g_i\le d-w_i\qquad\text{for all }i.
+\]
+As usual the zero multiplier obeys a negative bound. Initially $b_i=e_i$ and $w_i=-r_i$.
+
+Each report $W_a$ gives scalar equations $\ell f(a)=0$ for a basis of row vectors $\ell$ annihilating $W_a$. Process these one at a time. Put $v_j=\ell b_j(a)$. If all entries are zero the equation is redundant. Otherwise choose a pivot $p$ with $v_p\ne0$ of smallest label among those with nonzero entries.
+
+\begin{enumerate}
+\item Replace every other column by $b'_j=b_j-(v_j/v_p)b_p$.
+\item Set $b'_p=(X-a)b_p$.
+\item Increase $w_p$ by one. Keep the other labels.
+\end{enumerate}
+
+All new columns obey the equation, and multiplication by a polynomial preserves the earlier ones. In the experiment each independent check has a pivot because at any one site the other sites can be made zero by interpolation.
+
+\smallfoot{This is a simple incremental interpolation basis algorithm. See the references on the last page for the wider theory of minimum-degree bases and efficient algorithms. The solver is tested separately from the Lean theorems.}
+
+\pg{Calculation}{44}{Why the cheapest pivot matters}
+Before the update the new equation reads
+\[
+                   \sum_j v_jg_j(a)=0.
+\]
+It is exactly the condition that
+\[
+        g_p+\sum_{j\ne p}(v_j/v_p)g_j
+\]
+is divisible by $X-a$. Use the quotient as the new $g'_p$ and set $g'_j=g_j$ for $j\ne p$. Substituting gives the same vector $f$. We have proved existence and uniqueness of the new expansion.
+
+Now consider the degree constraint. A contributing term has $v_j\ne0$, hence $w_j\ge w_p$. The numerator has degree at most $d-w_p$. The quotient has degree at most $d-w_p-1$. That is precisely the new bound.
+
+Conversely,
+\[
+          g_p=(X-a)g'_p-\sum_{j\ne p}(v_j/v_p)g'_j
+\]
+obeys the old bound whenever the new coefficients obey their bounds. This proves the invariant at every stage.
+
+At the end
+\[
+                    h_d=\sum_i\max(0,d+1-w_i).
+\]
+Taking consecutive differences shows that the sorted labels are the list $\delta_1,\ldots,\delta_n$ of page 13.
+
+\wide{The labels have two interpretations. They tell us when a direction first appears and what it costs to include one more dimension in a best model.}
+
+The sum starts at $-\sum_i r_i$ and grows by one per independent scalar equation, in agreement with page 14.
+
+\pg{Calculation}{45}{Use the columns at a damaged site}
+For budget $d$ put the columns with $w_i\le d$ into a matrix $B(X)$. Then
+\[
+          E_d(y)=\operatorname{im}B(y),\qquad
+          F_d(y)=\operatorname{im}B(y)+B'(y)\ker B(y).
+\]
+To see the second formula, a fit has the form $f=B g$. If $f(y)=0$ then $g(y)\in\ker B(y)$, and
+\[
+            f'(y)=B'(y)g(y)+B(y)g'(y).
+\]
+The second term is already a direct value. Conversely every constant vector in $\ker B(y)$ is an allowed choice for $g$. This proves both inclusions.
+
+For the prescribed-price calculation, we also build the erased basis. It gives $L_d(y)$ directly. Linear combinations of active columns can lift any desired value in the corresponding image. Gaussian elimination selects the new independent lifts at each grade as on page 40.
+
+\key{A cheapest unforced model.} Take the rational span of any $k$ basis columns with the $k$ lowest labels and keep all polynomial vectors in it. These columns are independent over $\KY$, by uniqueness after clearing denominators. Their polynomial multiples already give at least
+\[
+                      k(D+1)-\sum_{i=1}^k\delta_i
+\]
+independent joint fits for large $D$. The cost is at most the sum of the labels by page 27, proving optimality.
+
+This gives a direct computational construction in addition to the rank-by-rank proof in Lean.
+
+\smallfoot{For verification, the solver also recovers the height and the errors directly from these polynomial models. The next two pages give the justification.}
+
+
+\pg{Checking the calculation}{46}{Why determinants measure height}
+The price definition uses dimensions of polynomial sections. The calculator checks height by a different method. Here is a proof of equivalence.
+
+A saturated model $A$ has a polynomial basis because every submodule of a finite free module over the principal ideal domain $\BX$ is free. Write this basis as the columns of $B$.
+
+The maximal minors of $B$ have no common nonconstant factor. Otherwise choose an irreducible common divisor $\pi$. Reduction modulo $\pi$ gives dependent columns over the field $\BX/(\pi)$. Lift the relation to polynomials $c_i$ not all divisible by $\pi$. Then $Bc=\pi f$ with $f$ polynomial. By saturation $f=Bb$ for some polynomial $b$, so $c=\pi b$ by independence. Contradiction.
+
+In particular at every field element $y$ the columns are independent. The number of columns is the rank $k$ defined on page 25.
+
+For each column $j$ put $t_j=\degrees b_j$. Its shifted leading vector consists of the coefficients of $X^{t_j+r_i}$ in the respective coordinates, taking a negative exponent to mean zero. If the leading vectors have a nontrivial dependence, choose among its participants a column $j$ of largest $t_j$. Cancel its leading vector by adding scalar multiples of $X^{t_j-t_l}b_l$ for the other participants $l$.
+
+This elementary operation preserves the basis and decreases $\sum t_j$. Each nonzero column has degree at least $-m$, so the procedure stops with independent shifted leading vectors.
+
+\wide{Independence at the highest degrees prevents cancellation in any polynomial combination at its expected top degree.}
+
+\smallfoot{This determinant calculation and the solver are separate from the Lean height proof. The argument uses standard polynomial matrix reduction.}
+
+\pg{Checking the calculation}{47}{A second computation of the price}
+For the reduced basis on page 47, every nonzero combination $\sum b_jg_j$ has shifted degree $\max_j(t_j+\deg g_j)$. Hence the height from section counting is $\sum_j t_j$.
+
+For $I$ a choice of $k$ rows, the determinant $\det B_I$ has degree at most $\sum_j t_j+\sum_{i\in I}r_i$. Its coefficient there is the corresponding determinant of the shifted leading vectors. For at least one choice that coefficient is nonzero. Thus
+\[
+            \htp_r(A)=\max_{I:\det B_I\ne0}
+               \left(\deg\det B_I-\sum_{i\in I}r_i\right).
+\]
+
+Suppose instead we were handed independent polynomial columns $C$ spanning the model over $\KY$. They may generate only part of the polynomial module. Write $C=BG$ for a square polynomial matrix $G$. Each maximal minor has been multiplied by $\det G$. By the preceding page their common factor is precisely $\det G$ up to a nonzero scalar.
+
+The calculator takes the maximum above using $C$ and subtracts the degree of the common factor. These minors are called Plücker coordinates. At rank zero the empty determinant equals one.
+
+\step{Checking the errors}{If columns drop rank at $a$, choose a nontrivial constant combination vanishing there. Replace a participating column by this combination divided by $X-a$. The rational span is unchanged. Each maximal minor loses one factor $X-a$ up to a nonzero scalar.}
+
+This process terminates with independent values at $a$. They lie in $A(a)$ and their number is $k$, so they give the entire space there. The calculator can now count missing dimensions directly.
+
+\pg{Checking the calculation}{48}{What happens if we reverse the problem?}
+For a model $A$, take the orthogonal complement of its rational function space and keep all polynomial vectors. Call the result $A^\vee$. Its value at $y$ is exactly $A(y)^\perp$. Inclusion follows by evaluation, and equality by complementary ranks.
+
+The maximal minors of the complement, indexed by complementary row sets, agree up to signs and a common scalar in $\KY$. To see this, permute rows to put one invertible block first. Over $\KY$ choose bases of the two spaces in the forms
+\[
+        \begin{pmatrix}1_k\\ M\end{pmatrix},\qquad
+        \begin{pmatrix}-M^{\mathsf T}\\1_{n-k}\end{pmatrix}.
+\]
+Expanding each determinant along the identity rows leaves corresponding minors of $M$. Changing the bases multiplies each list by one determinant. When both polynomial lists have no common factor, the ratio is a nonzero field constant.
+
+Thus the opposite shifts give
+\[
+               \htp_{-r}(A^\vee)=\htp_r(A)+\sum_i r_i .
+\]
+At a site $a$ we have
+\[
+       \mu(A(a)^\perp,W_a^\perp)=\mu(A(a),W_a)+\dim W_a-k.
+\]
+It follows that
+\[
+  \cost_{-r,W^\perp}(A^\vee)=\cost_{r,W}(A)
+                        +\sum_i r_i+\sum_a\dim W_a-Nk .
+\]
+
+For fixed rank this changes all prices by the same amount. Optimizers and forced predictions therefore correspond under orthogonality. The individual check vectors on page 15 have led to a symmetry of the whole optimization problem.
+
+\smallfoot{Written corollary using the determinant calculation. The Lean target \lean{dual} establishes the earlier statement about the spaces $F_d$.}
+
+
+\pg{Try it}{49}{Three predictions to make yourself}
+Open the offline experiment. Each displayed number is a residue in a prime field. In the first three examples 6 plus 1 equals 0. Distinct sample positions still stay distinct.
+
+\step{The switch tie}{In the first panel remove switch 0 at site 2. At position 0, which was never measured, how many different best three-planes are possible?}
+
+The counts are now $2,3,4,1,2,2$. The first two chosen coordinates are 2 and 1. The remaining direction can be any line in the space of switches 0, 4 and 5. Modulo seven this gives
+\[
+                     (7^3-1)/(7-1)=57.
+\]
+At site 2 only switch 4 of that three-way tie is reported, so the new directions split into parts of dimensions one and two. The answer there is $1+8=9$.
+
+\step{The moving table}{Repair all six reports. At a new position should the cheapest rule cost anything?}
+
+No. The matrix still moves, but the shift of one covers exactly this degree of movement on the outputs. The height and the errors are both zero. The rank-three rule is unique.
+
+\step{All points sampled}{Use the fourth panel's example over the three-element field. There is no unused position. What price fits all the lines $(1,a)$ at $a=0,1,2$?}
+
+The moving line $(1,X)$ costs one. Its degree is one and there are no errors. No price-zero rule works, since a constant line cannot contain these three distinct directions. Its rank is certified by the witnesses $(1,X)$ and $(-X,1)$ with $1+1<3$.
+
+\smallfoot{These are exact predictions to check in \code{experiment/Recover.html}. All computations run locally.}
+
+\pg{Verification}{50}{What the Lean files establish}
+The archive contains 45 supporting modules plus a statement file and a proof file. The two statements use only Mathlib imports.
+
+\step{\lean{Questions.ExactCost}}{For every field, finite coordinate set, finite sample set, family of reports, target, prescribed subspace and natural number $c$, a model within budget $c$ exists precisely when the price computed from affordable directions is at most $c$. This is the unshifted version of page 38.}
+
+The model side quantifies over a saturated subspace of polynomial vectors. It bounds the deficit plus errors for \emph{every} integer degree. The other side counts individually affordable values in the requested subspace. Neither uses an intermediate recovery algorithm.
+
+\step{\lean{Questions.PointMatters}}{Over the rationals, the same line can cost two units at a measured point and one at a fresh point, for two sites and rank one. The proof gives the coordinate example explicitly.}
+
+The proof file also reports dependencies for the shifted results, exact duality, stability, the machine example, the forced optimum and the characterization of every winning prediction. See \code{targets.txt} for the complete list of 63 checked declarations.
+
+\wide{The checks concern the formal statements. The interpretation of the paper, the correspondence with the prose and the implementation of the calculator require separate judgment.}
+
+No theorem from the OpenAI, Anthropic or Alpöge projects is assumed in this development. The only axioms reported are propositional extensionality, classical choice and quotient soundness.
+
+\smallfoot{\lean{Questions.lean}, \lean{Proof.lean}, \lean{MathLab/Recover*.lean}}
+
+\pg{Verification}{51}{What I ran and what could go wrong}
+\step{Proof checks}{A clean Lake build compiled all 47 local modules using Lean 4.34.1. Lean's replay tool rechecked them with their imported dependencies. A separate checker, Nanoda, accepted 19,495 exported declarations in each of two runs. The decompressed exports had identical SHA-256 digests.}
+
+A deliberately changed claim asks for price one at the measured point where the original proof gives two. Lean rejected the changed source. Nanoda rejected a corresponding edit to the serialized statement with the proof left in place. These checks can detect that particular error. They cannot detect a mathematically unintended definition.
+
+\step{Calculator checks}{The solver's polynomial basis algorithm was compared with direct linear systems for all scalar coefficients and constraints. A second calculation tested the derivative formula. There were 11,637 such comparisons and 20,102 price calculations with constructed solutions.}
+
+For two coordinates we tried all report choices over the fields of two and three elements, including absent reports. The binary case also used all nine shift pairs in $\{-1,0,1\}^2$. We tried every binary three-coordinate report array with zero shifts.
+
+Independent enumeration checked 6,060 two-coordinate line prices and 8,092 binary three-coordinate line and plane prices. The count of best values was checked for 18,662 queries including trivial ranks and repeated rank queries. The shortcut on page 42 underestimated 1,941 prices across the full test set.
+
+\step{Scope}{The example solver uses exact small-prime arithmetic. It does not handle noisy real vectors or estimate numerical conditioning. Rank tests based on exact zero can be very sensitive to measurement noise.}
+
+\smallfoot{See \code{checks/} for the transcripts. The scripts \code{check.py} and \code{browser\_test.py} in \code{experiment/} reproduce the computational tests.}
+
+\pg{Sources}{52}{Where the ideas come from}
+\step{The motivating construction}{OpenAI, \emph{Monodromy and algebraic relations among periods}, 11 December 2026. Read the subsection \mono{8516}{Conditioning on earlier frequencies} and the \mono{8550}{window inequalities}. The arithmetic comparison, the estimates and the period conclusions belong to that paper.}
+
+The present exercise uses finite-dimensional spaces, one coefficient per window, then ordinary polynomial interpolation at arbitrary sites. The two-route recovery, forced-price calculation and examples here are a separate worked development. I make no claim that every result is new in the literature.
+
+\step{Polynomial interpolation bases}{Claude-Pierre Jeannerod, Vincent Neiger, Éric Schost and Gilles Villard, \src{https://arxiv.org/abs/1602.00651v2}{Fast Computation of Minimal Interpolation Bases in Popov Form for Arbitrary Shifts}. See also Neiger, \src{https://arxiv.org/abs/1602.00710v2}{Fast Computation of Shifted Popov Forms of Polynomial Matrices via Systems of Modular Polynomial Equations}.}
+
+These works provide a broader algorithmic setting for the labeled polynomial basis. Our simple incremental calculation has no claim to their running times or to producing a normalized Popov form.
+
+\step{Rational reconstruction}{Eleonora Guerrini, Romain Lebreton and Ilaria Zappatore, \src{https://arxiv.org/abs/2002.08748v1}{On the Uniqueness of Simultaneous Rational Function Reconstruction}. This is useful background on a related reconstruction problem with shared denominators and distinct hypotheses.}
+
+\step{What to take to another problem}{Ask what counts as a witness, what can rule a witness out and which quantity counts both sides. If a chosen measurement erases a witness, check whether a first surviving coefficient retains its direction.}
+
+\smallfoot{The files in the accompanying archive pin the checker and dependency versions and give instructions for rebuilding.}
+\end{document}
+

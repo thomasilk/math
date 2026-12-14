@@ -1,0 +1,8 @@
+work/Negative.lean:165:4: error: Tactic `rfl` failed: The left-hand side
+  2
+is not definitionally equal to the right-hand side
+  ↑1
+
+case refine_1
+⊢ 2 = ↑1
+Lean exit code 1

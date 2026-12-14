@@ -1,0 +1,12 @@
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 180436 declarations with no errors
+
+real	5m55.113s
+user	9m19.207s
+sys	0m10.888s
+nanoda exit code 0

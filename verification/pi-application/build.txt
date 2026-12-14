@@ -1,0 +1,8 @@
+'MathLab.Frequencies.pi_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathLab.Frequencies.pi_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathLab.Frequencies.pi_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathLab.Frequencies.pi_copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m14.298s
+user	0m6.233s
+sys	0m4.699s

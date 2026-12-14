@@ -1,0 +1,20 @@
+Arb via python-flint 0.9.0
+Depth 0 through 576 ratios.
+Depth 1 through 2878 ratios.
+Depth 2 through 6902 ratios.
+Depth 3 through 12642 ratios.
+Depth 4 through 20092 ratios.
+Depth 5 through 29246 ratios.
+Depth 6 through 40098 ratios.
+Depth 7 through 52642 ratios.
+Depth 8 through 66872 ratios.
+Depth 9 through 82782 ratios.
+Depth 10 through 100366 ratios.
+Depth 11 through 119618 ratios.
+Depth 12 through 140532 ratios.
+Shortest and longest common prefixes 11 844
+SHA-256 of comparison rows 51f73c38ba8848cef42044cb683453bb61dfa1127a06a662d150e745c0db60de
+
+real	0m56.312s
+user	0m47.365s
+sys	0m0.150s

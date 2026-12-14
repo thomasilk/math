@@ -1,0 +1,18 @@
+✔ [2725/2733] Built Questions (4.4s)
+ℹ [8932/8941] Replayed Cosine
+info: Cosine.lean:72:0: 'MathLab.Window.cFun_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:73:0: 'MathLab.Window.cFun_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:74:0: 'MathLab.Window.cost_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cosine.lean:75:0: 'MathLab.Window.cost_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8941/8941] Built Proof (8.1s)
+info: Proof.lean:83:0: 'Proof.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:84:0: 'Proof.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:85:0: 'Proof.nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:86:0: 'Proof.at_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:87:0: 'Proof.above_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8941 jobs).
+'Proof.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.at_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.above_transition' depends on axioms: [propext, Classical.choice, Quot.sound]

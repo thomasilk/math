@@ -1,0 +1,19 @@
+✔ [2037/2043] Built Questions (2.8s)
+✔ [2040/2043] Built MathLab.LogWaves (3.8s)
+✔ [2041/2048] Built MathLab.WaveSum (4.2s)
+✔ [2042/2052] Built MathLab.SparseCover (4.9s)
+✔ [2048/2052] Built MathLab.PhaseReturn (4.2s)
+✔ [2049/2053] Built MathLab.PeakSum (3.7s)
+✔ [2050/2054] Built MathLab.SignedBlock (4.7s)
+✔ [2052/2067] Built MathLab.SignedPeaks (5.5s)
+✔ [2261/2262] Built MathLab.BiasArc (4.4s)
+ℹ [2262/2262] Built Proof (5.8s)
+info: Proof.lean:27:0: 'Proof.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:28:0: 'Proof.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:29:0: 'Proof.signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:30:0: 'Proof.binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2262 jobs).
+'Proof.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof.binary' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,90 @@
+"""UI checks for the offline demo. Needs Playwright and Chromium."""
+from pathlib import Path
+import argparse,shutil
+from playwright.sync_api import sync_playwright
+def test(page_path,out):
+    out.mkdir(exist_ok=True,parents=True)
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=shutil.which('chromium'),headless=True,args=['--disable-dev-shm-usage'])
+        for w in [1250,880,810,650,390,320]:
+            p=browser.new_page(viewport={'width':w,'height':1110})
+            errors=[]; requests=[]
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            p.on('console',lambda e:errors.append(e.text) if e.type=='error' else None)
+            p.on('request',lambda r:requests.append(r.url) if r.url.startswith('http') else None)
+            p.set_content(page_path.read_text());p.evaluate('document.fonts.ready')
+            ui=lambda k:p.locator('#'+k)
+            def check():
+                issues=p.evaluate('''() => ({W:document.documentElement.scrollWidth, over:[...document.querySelectorAll("div,button,section,table,span,h1,p,header,main,output")].filter(a=>a.clientWidth>0 && a.scrollWidth-a.clientWidth>2 && !a.closest("[hidden]")).map(a=>[a.id,a.className,a.clientWidth,a.scrollWidth,a.textContent.slice(0,45)])})''')
+                assert not errors and not requests,(errors,requests)
+                assert issues['W']<=w and not issues['over'],(w,issues)
+            def shot(f):
+                check()
+                if w in (1250,390):
+                    p.screenshot(path=str(out/f'{f}-{w}.png'),full_page=True)
+            def click(k):p.locator(k).click(timeout=2500)
+            def enter(k,val): ui(k).evaluate('(a,v)=>{a.value=v;a.dispatchEvent(new Event("input"))}',str(val))
+            def panel(k):click(f'[data-case="{k}"]')
+            def same(k,t):assert ui(k).inner_text()==str(t),(k,ui(k).inner_text(),t)
+            def select(k,t):ui(k).select_option(str(t))
+            p.set_default_timeout(3500)
+            check()
+            same('best',5);same('forced',5);same('winner','Unique')
+            assert '0, 1, 2' in ui('inferred').inner_text()
+            shot('a')
+            click('#makeTie');same('winner','Several');check()
+            click('#unswitch');same('winner','Unique')
+            click('[data-switch="6"]');same('winner','Several')
+            click('#reset')
+            assert '0, 1, 2' in ui('prediction').inner_text()
+            panel('six');same('winner','Unique');same('best',6);same('forced',6)
+            for y in range(7):
+                select('where',y);same('winner','Unique');same('forced',6)
+            check();shot('b')
+            click('#more');assert 'no longer' in ui('machine').inner_text()
+            click('#undo');same('best',6)
+            click('#repair');same('best',0);same('forced',0)
+            click('[data-entry="0"]');same('best',1)
+            select('certificate','best')
+            p.locator('details').evaluate_all('(a)=>a.forEach(y=>y.open=true)')
+            check();panel('two')
+            same('best',1);same('winner','Several');same('forced',2)
+            assert '2 distinct best predictions' in ui('status').inner_text()
+            assert 'instead of 2' in ui('naive').inner_text()
+            check();shot('c')
+            click('#at2');same('forced',1);assert '8 distinct best predictions' in ui('status').inner_text();click('#at0');same('forced',2)
+            select('slope','0');same('forced',1)
+            select('slope','7');same('forced',1)
+            select('slope','1');same('forced',2)
+            select('which','optimal');same('forced',1)
+            select('which','manual')
+            enter('chosen','[[1,1]]');click('#force');same('forced',2)
+            enter('chosen','[[0,7]]');click('#force');assert 'unchanged' in ui('targetError').inner_text()
+            enter('chosen','[]');click('#force');same('forced',0);same('winner','Unique')
+            panel('custom');click('#load3');same('forced',1)
+            click('#load5');same('forced',5)
+            click('#load6');same('forced',6)
+            click('#load2');same('forced',2)
+            check()
+            for s in ['{','{"p":2}','{"p":4,"r":[1],"sites":[],"y":0,"P":[]}',
+                    '{"p":7,"r":[1],"sites":[[2,[]],[2,[]]],"y":0,"P":[]}']:
+                enter('code',s);click('#calculate')
+                assert 'unchanged' in ui('parse').inner_text()
+            enter('code','{"p":2,"r":[2],"sites":[],"y":1,"P":[[1]]}')
+            click('#calculate');same('best',-2);same('forced',-2);check()
+            click('[data-grade="-2"]');assert '−' in ui('sum').inner_text()
+            enter('code','{"p":11,"r":[5,-5,4,2,0,0,3,1],"sites":[[1,[[1,1,1,1,1,1,1,1]]],[0,[]]],"y":1,"P":[[4,1,5,0,0,10,7,4]]}')
+            click('#calculate');same('parse','');check()
+            click('#reset');same('forced',2)
+            panel('five');check()
+            print('pass',w,'px',flush=True)
+            p.close()
+        browser.close()
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('page',type=Path,nargs='?',default=Path(__file__).with_name('Recover.html'))
+    p.add_argument('out',type=Path,nargs='?',default=Path('screens'))
+    opts=p.parse_args()
+    test(opts.page,opts.out)
+
+

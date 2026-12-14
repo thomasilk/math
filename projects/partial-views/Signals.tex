@@ -1,0 +1,1442 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={What can a measurement hide?},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+
+\emergencystretch=2em
+\newcommand{\leanpage}[1]{\smallfoot{Lean files in \texttt{MathLab/}\quad #1}}
+\newcommand{\Lk}[2]{L_{#1}(#2)}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\capa}{\text{cap}}
+\newcommand{\receipt}[1]{{\sffamily\color{accent}#1}}
+\newcommand{\wide}[1]{\begin{center}\colorbox{pale}{\parbox{.923\linewidth}{\centering\vspace{4pt}#1\vspace{4pt}}}\end{center}}
+
+\newcommand{\mono}[2]{\oa{preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/build/main.tex\#L#1}{#2}}
+\newcommand{\mref}[2]{\smallfoot{\mono{#1}{OpenAI, Monodromy and algebraic relations among periods, source line #1}. #2}}
+\newcommand{\sizes}{\operatorname{size}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\logb}{\log_2}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\bit}[1]{{\color{ink}\ttfamily #1}}
+\newcommand{\entry}[3]{\key{#1}\quad\textbf{#2}\enspace #3\par}
+\newcommand{\smcode}[1]{{\color{accent}\small\ttfamily #1}}
+\newcommand{\trail}[1]{\smallfoot{Lean\quad\smcode{#1}}}
+\definecolor{sand}{HTML}{FFE5B2}
+\definecolor{line}{HTML}{9EBBB1}
+\newcommand{\sixgrid}[2]{%
+  \begin{scope}[shift={(#1,0)}]
+    \foreach \b in {0,...,5}{\foreach \c in {0,...,5}{
+      \pgfmathtruncatemacro{\has}{(#2==0 ? (\b<4 || \c<4) : (\b<2 && \c<2))}
+      \ifnum\has=1
+        \fill[accent,rounded corners=1.4pt] (\c+.05,5.05-\b) rectangle ++(.9,.9);
+      \else
+        \fill[pale,rounded corners=1.4pt] (\c+.05,5.05-\b) rectangle ++(.9,.9);
+      \fi
+    }}
+  \end{scope}}
+\begin{document}
+\fontsize{12.75pt}{15.65pt}\selectfont
+\kicker{A WORKED INVESTIGATION \quad / \quad INFORMATION AND ARITHMETIC}
+{\fontsize{33}{38}\selectfont\bfseries\color{ink}
+What can a\\measurement hide?\par}
+\vspace{5pt}
+A number theorist asks what a handful of measurements can tell us about one object. A sender asks how many messages can fit through the same limits. We will use the same counting trick twice.
+
+\begin{center}
+\begin{tikzpicture}[x=.535cm,y=.535cm]
+\sixgrid{0}{0}
+\sixgrid{12}{1}
+\node[font=\sffamily\bfseries\Large,text=ink] at (9,3.65) {$5\times32$};
+\node[font=\sffamily\bfseries\Large,text=spot] at (9,2.2) {$+\,4$};
+\node[font=\sffamily\small,text=ink] at (3,-.7) {Use five times};
+\node[font=\sffamily\small,text=ink] at (15,-.7) {Use once};
+\end{tikzpicture}
+\end{center}
+
+\wide{\key{164 messages fit. Message 165 cannot.}\\[3pt]
+Three readers see pairs of tracks. Each may see\\at most 32 different reports.}
+
+\key{Inside}\quad Two proofs of this exact answer. A fast formula for all three-track limits. A more general rule for combining measurements, with an error smaller than one letter. And a six-cell example that explains why a hypothesis matters.
+
+\smallfoot{A study note prepared by Codex, 14 December 2026. Independent finite mathematics prompted by the OpenAI period manuscript. Includes a guide to the accompanying Lean proofs. No claim of research priority.}
+
+\pg{BEGIN HERE}{01}{One message, three partial views}
+Imagine three strips of paper labelled $A,B,C$. On each strip write five bits. A message is the whole stack. Three readers see different pairs of strips.
+
+\begin{center}
+\begin{tikzpicture}[x=.87cm,y=.74cm]
+\foreach \a/\b/\c/\i in {0/0/1/0,0/1/1/1,1/1/0/2,0/1/0/3,1/0/1/4}{
+\foreach \z/\t in {2/\a,1/\b,0/\c}{
+\fill[pale,rounded corners=2.5pt] (\i+.04,\z+.04) rectangle ++(.92,.92);
+\node[text=ink,font=\ttfamily\bfseries] at (\i+.5,\z+.5){\t};
+}}
+\foreach \k/\z in {A/2,B/1,C/0}\node[text=ink,font=\sffamily\bfseries] at (-.6,\z+.5) {\k};
+\foreach \a/\r/\z in {AB/{00101\ \ 01110}/2,BC/{01110\ \ 11001}/1,AC/{00101\ \ 11001}/0}{
+\draw[->,thick,color=accent] (5.45,\z+.5)--(6.5,\z+.5);
+\node[text=spot,font=\sffamily\bfseries] at (7.15,\z+.5){\a};
+\node[anchor=west,text=ink,font=\ttfamily] at (7.9,\z+.5){\r};
+}
+\end{tikzpicture}
+\end{center}
+
+We choose a \emph{code}, a set of allowed stacks. Everybody knows the code. Each reader must have at most 32 possible reports \emph{over the entire code}. Different messages may look the same to one reader.
+
+\step{First try.}{Allow just four strings per strip. We get $4^3=64$ messages. Every reader sees at most $4^2=16$ pairs.}
+
+\step{Second try.}{Allow six strings per strip. This would give 216 messages, but each reader would see 36 pairs. Four too many.}
+
+The extra freedom comes from letting some choices on one strip rule out particular choices on another. The question is how to arrange those dependencies without using too much of any one budget.
+
+Here \emph{hide} refers to counting possibilities. A reader may learn an entire fact about the message. These codes have no promised secrecy or protection against errors.
+
+\smallfoot{The offline page \code{measure.html} has three experiments. Try the second one with five letters and one bit per pair per letter.}
+
+
+\pg{BEGIN HERE}{02}{Every bit gets counted twice}
+Write $M$ for the number of messages and $U,V,W$ for limits on the numbers of $AB,AC,BC$ reports. A famous projection bound gives
+\[
+ M^2\le UVW.
+\]
+Here is a counting proof. Write $x_{ab},y_{ac},z_{bc}$ for the indicators that a pair ever appears. With $d_b=\sum_a x_{ab}$ and $e_c=\sum_a y_{ac}$,
+\[
+ M \le \sum_{b,c}z_{bc}\sum_a x_{ab}y_{ac}
+ \le \sum_{b,c} z_{bc}\sqrt{d_b e_c}.
+\]
+The first step admits every triple consistent with its three pairs. The second uses Cauchy--Schwarz in the $a$ variable. Use it again, now on the allowed $(b,c)$ pairs.
+\[
+ M^2 \le W \sum_{b,c}d_be_c \le WUV .
+\]
+This is the discrete Loomis--Whitney inequality in dimension three. On taking logarithms, two copies of the information in the message fit inside the three report limits.
+
+For 32 reports each, this gives $M\le\lfloor32\sqrt{32}\rfloor=181$. A perfect cube of side $\sqrt{32}$ would be ideal. Its side length is impossible for a set of strings.
+
+\wide{\key{The question that survives the bound}\\
+How big can a nearly cubical code actually be?}
+
+\smallfoot{If the limits are all 64, use eight strings on each strip. All $8^3=512$ messages fit, meeting the bound exactly.}
+
+\pg{BEGIN HERE}{03}{Cut a corner off the cube}
+Label six distinct five-bit strings $0,\dots,5$, for example by writing those numbers in binary. Fix the $A$ string. For each choice, mark the allowed pairs of $B$ and $C$ strings.
+
+\begin{center}
+\begin{tikzpicture}[x=.525cm,y=.525cm]
+\sixgrid{0}{0}\sixgrid{12}{1}
+\foreach \j in {0,...,5}{
+\foreach \o in {0,12}{
+\node[font=\scriptsize,text=ink] at (\j+.5+\o,6.48){\j};
+\node[font=\scriptsize,text=ink] at (-.49+\o,5.5-\j){\j};
+}}
+\node[text=spot,font=\sffamily\small] at (3,7.45){$A=0,\ldots,4$};
+\node[text=spot,font=\sffamily\small] at (15,7.45){$A=5$};
+\node[text=ink,font=\sffamily\small] at (3,-.7){32 pairs each};
+\node[text=ink,font=\sffamily\small] at (15,-.7){4 pairs};
+\end{tikzpicture}
+\end{center}
+Read $B$ down the rows and $C$ across the columns. Dark squares are allowed.
+
+\step{The BC reader}{sees only the first shape. It contains the second, so the total is $36-4=32$.}
+
+\step{The AB reader}{sees six possible $B$ values with each of five $A$ values, then two more with the last $A$. That is $5\cdot6+2=32$.}
+
+\step{The AC reader}{gets the same count by symmetry.}
+
+Thus $5\cdot32+4=\mathbf{164}$ messages fit. The proof of optimality starts on page 12. There is also a formula for arbitrary limits, fast enough to run as you move a slider.
+
+\trail{InfoThirtyTwo.lean \quad Pairs.attain}
+
+
+\pg{THE ARITHMETIC SOURCE}{01}{One unknown in several places}
+Why start with three strips of paper when the source is a paper on periods? Because its authors face a related problem. Each measurement can be bounded in a different place. They need a bound on the \emph{same object} using all those measurements together.
+
+\key{A toy problem from the manuscript}\quad A polynomial $P$ of degree at most $d$ has $d+1$ coefficients. Knowing its value at zero gives one of them. Values at $d+1$ distinct points determine all of them. Substituting into $1,x,\ldots,x^d$ gives the rows of a matrix with determinant
+\[
+  \prod_{0\le i<j\le d}(a_j-a_i).
+\]
+What if you know only the last $m$ binary digits of each answer? Take $P=A+Bx$ and use $0,2$. The first answer gives $A$ modulo $2^m$. Subtract to learn $2B$. Exactly two choices of $B$ remain, for any $m\ge1$.
+
+\wide{If $M$ inputs have at most $r_1$ first outputs and $r_2$ second outputs, then $M\le 2r_1r_2$.}
+
+Every pair of outputs has at most two preimages. Taking logarithms changes the missing bit to an additive cost. Dividing by $m$ makes that cost vanish. The Smith normal form gives the same conclusion for any fixed integral matrix of nonzero determinant.
+
+\mref{1924}{The distinct evaluation points here are a model for separate arithmetic translates of a single row.}
+
+\pg{THE ARITHMETIC SOURCE}{02}{From counting to a size}
+For a finite abelian group $A$, a character is a homomorphism $A\to\Q/\Z$. Choose a character uniformly at random. Its restriction to a subgroup $H$ is uniform among the $|H|$ characters of $H$. Every character extends, and the restriction map has equal-sized fibers. The information revealed is $\log |H|$.
+
+\key{What the paper adds}\quad A complex subspace can point in an irrational direction. Reducing its vectors modulo $2^m$ is generally meaningless. The authors encode an ordered family of complex subspaces as a state on the characters of a finite group.
+
+For a sequence indexed by $k$ they use units $r=\log k$, boundedly many group generators, and $\log |A|=O(r)$. In a stabilized metric space a line of reference states has an additive length coordinate. The cold reference has size zero, the hot one has limiting size $\lim\log |A|/r$. Intermediate objects have a size in between.
+
+A map $f$ is tested by a shear of two labels,
+\[
+ (\xi,\upsilon)\longmapsto(\xi-f^{\mathsf t}\upsilon,\upsilon).
+\]
+A vanishing normalized displacement is the compatibility condition. It lets the paper define images, inverse images and restrictions that act like those of subgroups.
+
+The construction of these spaces and the proof that complex flags give suitable states are substantial inputs. Ordinary entropy explains the first example only.
+
+\mref{1952}{See also the \mono{2041}{shear test} and \mono{2113}{image adjunction}.}
+
+\pg{THE ARITHMETIC SOURCE}{03}{Cut the digits before transporting}
+There are two inequalities. Their directions matter. Write $s$ for size and $f_!X$ for the image of a state. If the joint kernel has negligible logarithmic size, the first says
+\[
+ \tag{L1} s(X)\le \sum_i s((f_i)_! X).
+\]
+For each row individually, divide a long band of binary digits into a bounded number of shorter bands $J$. The second says
+\[
+ \tag{L2}\sum_J s((f_J)_! X_J)\le s(f_!X).
+\]
+The subscript denotes the induced map or the corresponding graded object. The image on a graded piece sits inside the corresponding piece of the image. This explains the inequality, even when grading loses information.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.67cm]
+\foreach \x/\lab in {0/{source},7.2/{receiver}}{
+\node[font=\sffamily\bfseries,text=ink] at (\x+2.1,2.65){\lab};
+\foreach \j in {0,...,5}{
+\fill[accent!80!white] (\x+.71*\j,1.15) rectangle ++(.64,.82);
+\fill[pale] (\x+.71*\j,0) rectangle ++(.64,.82);}
+\foreach \j in {1,2}{\draw[spot,dashed,thick](\x+1.42*\j-.035,-.14)--++(0,2.3);}}
+\draw[->,thick,ink](4.60,1)--(6.8,1);
+\node[font=\scriptsize\sffamily,text=spot,align=center] at (5.68,1.83){compare\\one band};
+\end{tikzpicture}
+\end{center}
+
+The cut is made on \emph{labels}. Keeping the low $j$ digits is a quotient on labels. On the original group it corresponds to taking multiples of $2^{m-j}$. The order reversal is essential for reducing an integral matrix on each piece.
+
+\mref{2179}{The same limited-precision rule can now act on an arbitrarily chosen short band.}
+
+\pg{THE ARITHMETIC SOURCE}{04}{The comparison has a quantifier}
+At the source take rows $e_i=e g_i$ spanning a dyadic lattice up to index $s_k=k^{o(1)}$. There are $q$ rows, where $q$ is the dimension of the relevant quotient. They stay on the \emph{same} source. The basic row $e$ has a special vanishing property in the receiving packets. Its translates at the source may lack that property.
+
+In a band of $j$ digits, elementary divisors $2^{v_l}$ give joint kernel size $2^{2\sum_l\min(j,v_l)}\le s_k^2$. There are two real copies per complex coordinate. The logarithm divided by $\log k$ tends to zero.
+
+The comparison theorem lets us fix a finite list of measurements, \emph{then} choose embeddings and other auxiliary data giving the same limiting measurements in all packets after transport. It would be much weaker to choose a new source for every row.
+
+\[
+\begin{aligned}
+ s(X_0)
+ &=\sum_Js(X_{0,J})\\
+ &\le\sum_{i,J}s((e_i)_!X_{0,J}) &&\text{by L1}\\
+ &=\sum_{i,J}s(e_!X_{i,J}) &&\text{by transport}\\
+ &\le\sum_i s(e_!X_i) &&\text{by L2}.
+\end{aligned}
+\]
+
+At receiver $i$, transport turns $e_i$ back into $e$ to the needed precision. If an extra cost $\ell_J$ is allowed in the first inequality on each band, the final bound increases by $\sum_J\ell_J$.
+
+\mref{2633}{See \mono{3020}{packet choice} and \mono{3100}{the sum over subbands}. The numerical summation is \lean{Transfer.aggregate}.}
+
+
+\pg{THE ARITHMETIC SOURCE}{05}{Make a hidden line expensive}
+A descending flag $F$ assigns an integer level to each independent direction. Write $h(F)=\sum_j j\dim(F^j/F^{j+1})$. A line that survives up to level $N$, with everything else at level zero, costs $N$.
+
+The paper assigns an active flag $F$, a second flag $G$, and a weight filtration with total weight $W$ to a $q$-dimensional space. On a sufficiently large band with right endpoint $R$ the formula is
+\[
+ \tag{L3} 2Rq-W+2\eta h(F)+2(1-\eta)h(G).
+\]
+Here $\eta_0\le\eta\le1$ with $\eta_0>0$. The parameter may depend on the grid. When $G$ is the Hodge flag, symmetry pairs the indices $p$ and $m-p$ in weight $m$. Thus $2h(G)=W$.
+
+Assume the paper's mean order hypotheses. If weights and Hodge indices are bounded in absolute value by $a$ and $e$ kills $F^1$, a receiving target can have weight $-a$, active index $0$, second index $a$. Its size is $2R+(3-2\eta_i)a$. Putting page 8 to work gives
+\[
+ 2Rq+\eta(2h(F)-W)\le 2Rq+(3-2\eta_0)aq.
+\]
+As $W\le aq$, we obtain the limiting bound
+\[
+ \frac{h(F)}q\le\frac{3-\eta_0}{2\eta_0}a .
+\]
+The proposition selects points with this limsup bound. At a fixed point one can put an arbitrarily high level on a proposed algebraic line killed by $e$. If the translates still span after every finite extension, that line cannot exist.
+
+\mref{2313}{See \mono{3036}{mean order bound} and \mono{3176}{fixed line test}. Numerical deduction in \lean{Transfer.mean}.}
+
+\pg{THE ARITHMETIC SOURCE}{06}{Why the orbit matters}
+A period matrix $P=c^{-1}$ compares algebraic de Rham coordinates with rational Betti coordinates. Think of integrals of algebraic differential forms along topological cycles. The paper's period orbit theorem says, for the specified systems over number fields,
+\[
+  H(P)=0\quad\Longrightarrow\quad H(gP)=0
+  \quad\text{for every }g\in G(\C).
+\]
+Here $H$ is any polynomial with algebraic coefficients. The paper proves that the connected part of the algebraic closure of the dyadic Galois image descends to a group $G$ over $\Q$. Closure here means Zariski closure, cut out by polynomial equations.
+
+\key{Why the fixed line idea helps}\quad Encode degree-$d$ monomials by tensor powers. A polynomial equation becomes one row killing one algebraic vector after comparison. The same group element must act on every factor.
+
+What if the row translates leave a common kernel $K$? It may fail to be a Hodge substructure. The paper pushes the full state to the quotient \emph{before} dividing into bands. It places below it an auxiliary state with uniform weight $a$ and dormant level $-a$. If the high line survives there, the bounds would force
+\[
+ 2Rq-3aq+2\eta_0 N \ \le\ (2R+3a)q .
+\]
+Choose $N>3aq/\eta_0$. The line must lie in $K$. This extends the equation to the orbit and implies $\operatorname{trdeg}_{\A}\A(P)\ge\dim G$.
+
+\smallfoot{\mono{3209}{Period orbit theorem} and \mono{3257}{common kernel argument}. OpenAI's \oa{lean/docs/382.md\#L24}{scope note} excludes the general orbit theorem from its formal comparison statements. The argument above is a reading of the manuscript.}
+
+\pg{THE ARITHMETIC SOURCE}{07}{One extra measurement}
+\key{A conditional deduction}\quad Suppose we have the full comparison setup and can include a trivial Tate line with active index $1$, dormant index $0$ and weight $0$. Include it \emph{before} choosing the spread, packets and embeddings. Its full-band size is $2R+2\eta$. Matching this one measurement forces the selected grids to have the same $\eta$.
+
+Suppose the $q$ receivers admit weight, active and dormant targets $(m_i,s_i,p_i)$. This requires compatible arrows, for instance vanishing on $W_{m_i-1},F^{s_i+1},G^{p_i+1}$ with the required height control. Write $L\ge0$ for total additive loss. Page 8 and L3 give
+\[
+\begin{split}
+ h(F)-W/2\le{}&\sum_i(s_i-m_i/2)\\
+ &+(\eta^{-1}-1)\sum_i(p_i-m_i/2)+L/(2\eta).
+\end{split}
+\]
+For pure weight $w$, set $m_i=w$, $p_i=P_0\ge w/2$. Then
+\[
+ \frac{h(F)}q\le\frac{\sum_i s_i}q+
+ (\eta_0^{-1}-1)(P_0-w/2)+\frac{L}{2\eta_0q}.
+\]
+The width $P_0-w/2$ is unchanged by a Tate twist. For types $(1,0),(0,1)$, $s_i=L=0$, the right side is $(\eta_0^{-1}-1)/2$.
+
+If every fixed integer stretching of the active levels is admissible with uniformly bounded overhead, dividing by the stretch gives $h(F)\le\sum_i s_i$. Over a moving base the derivative condition can forbid stretching. The numerical argument alone gives no such admissibility.
+
+\smallfoot{\mono{2585}{Transversality}, \mono{2633}{comparison}, \mono{2350}{map conditions}. The Lean file \lean{InfoTransfer} proves the arithmetic once the listed inputs hold.}
+
+
+\pg{THE SHARP FIVE-LETTER BOUND}{01}{Why 165 cannot fit}
+Return to the three strips. The analogy to the arithmetic argument is simple. Measure one object several ways and charge for what those measurements can miss. Here the object is a finite set. We can count the loss exactly.
+
+Fix $A=i$, and let $T_i$ be the set of $BC$ pairs in that slice of our code. Put
+\[
+ b_i=\#\{\text{rows used}\},\quad c_i=\#\{\text{columns used}\},
+ \quad v_i=|T_i|.
+\]
+The $AB$ and $AC$ reports give $\sum b_i,\sum c_i\le32$. Every $T_i$ lies in the same set of at most 32 cells, so
+\[
+ v_i\le\min(32,b_i c_i).
+\]
+We also have, for \emph{every} two slices,
+\[
+ \boxed{v_i+v_j\le32+\min(b_i,b_j)\min(c_i,c_j).}
+\]
+Indeed the left side counts the union once and the overlap once more. The union has at most 32 cells. The overlap can only use rows and columns occurring on both sides.
+
+\step{A quick test.}{A full $5\times6$ slice uses 30 cells. Can another slice be a full $6\times5$? Their intersection has at most $5\cdot5$ cells, so the union would need at least 35.}
+
+Ignoring this detail lets different slices make incompatible assumptions about which pairs a reader can see. The rest of the proof uses a single especially informative slice, when one exists.
+
+\trail{InfoSlices.lean \quad Pairs.overlap, Pairs.bound}
+
+\pg{THE SHARP FIVE-LETTER BOUND}{02}{Choose a price for a row and a column}
+Drop the subscript for one slice. We seek a row price $l$ and column price $r$ with $l+r=14$, the \emph{same} two prices for all slices. We want
+\[
+ 2v+F(v)\le lb+rc,\qquad
+ F(v)=\begin{cases}
+ 0 & v=0,\\
+ 12 & 1\le v\le4,\\
+ 20 & v\ge5 .
+ \end{cases}
+\]
+Why these numbers? Try equal prices $7,7$. At total width $b+c=12$ the largest allowed slice has 32 cells. Its spare charge is $84-64=20$. At width two the only nonempty slice has one cell, leaving $14-2=12$.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$b+c$ & 7 & 8 & 9 & 10 & 11 & 12\\
+\midrule
+Largest possible $v$ &12&16&20&25&30&32\\
+$7(b+c)-2v$ &25&24&23&20&\textcolor{spot}{17}&20\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $b+c\ge12$ use $v\le32$. For smaller totals the product is at most $\lfloor(b+c)^2/4\rfloor$. The spare charge for totals $2,3,4,5,6$ is at least $12,17,20,23,24$, respectively.
+
+The only potential problem is a $5\times6$ or $6\times5$ slice with 29 or 30 cells. Every other shape of total width 11 has product at most 28. If there is no problem slice, equal prices work.
+
+\trail{InfoPlane.lean \quad Pairs.neutral}
+
+\pg{THE SHARP FIVE-LETTER BOUND}{03}{A nearly full slice sets the prices}
+Suppose a problem slice exists. Choose a largest such slice, and interchange $B,C$ if needed so its dimensions are $5,6$. Write $w$ for its size. Use the prices in the same row of this table.
+\begin{center}
+\begin{tabular}{@{}cccr@{}}
+\toprule
+$w$ & $l$ & $r$ & $5l+6r$\\
+\midrule
+29 & 6 & 8 & $78=2\cdot29+20$\\
+30 & 4 & 10 & $80=2\cdot30+20$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The overlap bound becomes
+\[
+ v\le32-w+\min(b,5)\min(c,6).
+\]
+For $b,c\ge6$ the price is at least 84, enough for any slice. If $b\ge6,c\le5$, we need only check
+\[
+ 2(32-w+5c)+20\le 6l+rc .
+\]
+At $c=5$ equality holds. The left side falls at least as quickly as the right as $c$ decreases. If $b\le5,c\ge7$, check $2(32-w+6b)+20\le lb+7r$ in the same way at $b=5$.
+
+This leaves only $0\le b\le5$, $0\le c\le6$. Take the upper estimate $z=bc$ except at $(5,6)$, where $z=w$. Check $2z+F(z)\le lb+rc$ for these 42 entries. The next page gives the entire check for both price lists.
+
+\trail{InfoPlane.lean \quad Pairs.slanted}
+
+
+\pg{THE SHARP FIVE-LETTER BOUND}{04}{Finish the count}
+Each entry is the unused amount $lb+rc-2z-F(z)$. Rows increase from $b=0$ through 5. Columns increase from $c=0$ through 6. All entries are nonnegative.
+\begin{center}
+{\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\multicolumn{7}{c}{$(l,r)=(6,8)$}\\
+\midrule
+0 & 8 & 16 & 24 & 32 & 40 & 48\\
+6 & 0 & 6 & 12 & 18 & 16 & 22\\
+12 & 4 & 8 & 4 & 8 & 12 & 16\\
+18 & 8 & 2 & 4 & 6 & 8 & 10\\
+24 & 12 & 4 & 4 & 4 & 4 & 4\\
+30 & 8 & 6 & 4 & 2 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\quad
+\begin{tabular}{@{}rrrrrrr@{}}
+\multicolumn{7}{c}{$(l,r)=(4,10)$}\\
+\midrule
+0 & 10 & 20 & 30 & 40 & 50 & 60\\
+4 & 0 & 8 & 16 & 24 & 24 & 32\\
+8 & 2 & 8 & 6 & 12 & 18 & 24\\
+12 & 4 & 0 & 4 & 8 & 12 & 16\\
+16 & 6 & 0 & 2 & 4 & 6 & 8\\
+20 & 0 & 0 & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}}
+\end{center}
+Let $d$ count slices of at least five cells and $e$ count nonempty smaller slices. Summing the prices and also counting cells directly gives two bounds on $M$.
+\[
+ 2M+20d+12e\le14\cdot32,\qquad M\le32d+4e.
+\]
+Suppose $M\ge165$. Then $10d+6e\le59$.
+
+\step{Six or more large slices}{already cost at least 60.}
+\step{Exactly five}{need at least two small ones. These bring the cost to 62 or more.}
+\step{Four or fewer}{need at least ten small ones. These alone cost at least 60.}
+
+All possibilities fail, so $M\le164$. The grid on page 4 proves equality. We used no bound on the number of available strings in this upper estimate.
+
+\trail{InfoPlane.lean \quad Pairs.afford \qquad InfoThirtyTwo.lean \quad Pairs.five}
+
+\pg{ALL THREE-TRACK LIMITS}{01}{Count repeated pairs in layers}
+We can solve the entire finite problem without guessing prices. Allow $m,n,p$ values on the three tracks. Let $u,v,w$ be the limits on $AB,AC,BC$ respectively. All six parameters are nonnegative integers.
+
+Write $d_b$ for the number of $A$ values occurring with $B=b$. Similarly define $e_c$ using $C$. Turn the counts into two decreasing lists, allowing equality.
+\[
+ b_i=\#\{b:d_b\ge i\},\qquad c_i=\#\{c:e_c\ge i\}
+ \qquad(1\le i\le m).
+\]
+These count all the $AB$ and $AC$ reports once when summed. In particular $\sum b_i\le u$ and $\sum c_i\le v$.
+
+\begin{center}
+\begin{tikzpicture}[x=.56cm,y=.56cm]
+\foreach \j/\h in {0/2,1/4,2/1,3/3,4/2}{
+ \foreach \i in {1,...,\h}{
+ \ifnum\i=2 \fill[spot] (\j+.06,\i-.94) rectangle ++(.88,.88);
+ \else \fill[accent] (\j+.06,\i-.94) rectangle ++(.88,.88);\fi}
+ \node[font=\small] at (\j+.5,-.6){\h};}
+\draw[->,thick,ink](5.9,2)--(7.4,2);
+\foreach \i/\h in {1/5,2/4,3/2,4/1}{
+\foreach \j in {1,...,\h}{
+\ifnum\i=2 \fill[spot] (7.94+\j-.88,\i-.94) rectangle ++(.88,.88);
+\else \fill[accent] (7.94+\j-.88,\i-.94) rectangle ++(.88,.88);\fi}
+\node[anchor=west,text=ink,font=\small] at (13.45,\i-.5){$b_{\i}=\h$};}
+\end{tikzpicture}
+\end{center}
+
+A pair $(b,c)$ occurring with at least $i$ values of $A$ has to use a row and column counted at level $i$. There are at most $b_i c_i$ such pairs and at most $w$ in total. Add their counts over all levels. A pair used $t$ times is counted $t$ times. Hence
+\[
+ \boxed{M\le\sum_{i=1}^m \min\{w,b_i c_i\}.}
+\]
+\trail{InfoTracks.lean \quad Pairs.plan\_upper}
+
+\pg{ALL THREE-TRACK LIMITS}{02}{One set can fill every layer}
+Take \emph{any} decreasing lists of nonnegative integers satisfying the four budget conditions
+\[
+ b_i\le n,\quad c_i\le p,\quad \sum b_i\le u,\quad \sum c_i\le v .
+\]
+Draw the rectangles $R_i$ consisting of the first $b_i$ rows and $c_i$ columns. Each contains its successor.
+
+\begin{center}
+\begin{tikzpicture}[x=.54cm,y=.54cm]
+\foreach \i/\b/\c in {0/5/5,1/4/4,2/3/2}{
+\begin{scope}[shift={({7*\i},0)}]
+\foreach \j in {1,...,5}{\foreach \k in {1,...,5}{
+\pgfmathtruncatemacro{\on}{(\j<=\c && \k<=\b)}
+\pgfmathtruncatemacro{\xx}{(\on && \k<=4 && (\j<=2 || (\k<=2 && \j<=3)))}
+\ifnum\xx=1 \fill[accent] (\j,5-\k) rectangle ++(.9,.9);
+\else\ifnum\on=1\fill[sand] (\j,5-\k) rectangle ++(.9,.9);
+\else\fill[pale] (\j,5-\k) rectangle ++(.9,.9);\fi\fi}}
+\end{scope}}
+\foreach \x/\count in {3.45/10,10.45/10,17.45/6}{
+\node[font=\small,text=ink] at (\x,-.7){\count\ cells};}
+\end{tikzpicture}
+\end{center}
+With $w=10$, the dark cells form a common choice of at most ten $BC$ pairs, restricted to each rectangle.
+
+In general choose a set $D$ of at most $w$ cells. Include the largest rectangle of size at most $w$. If there are larger rectangles, fill up to $w$ inside the smallest of them. Use the empty set for a missing small rectangle. Then
+\[
+ |R_i\cap D|=\min(w,b_i c_i)\quad\text{for every }i.
+\]
+Use $R_i\cap D$ for $A=i$. All budgets hold. The best upper bound from page 16, maximized over the two lists, is now an exact formula. This is why a \emph{single} choice of cells was important.
+
+\trail{InfoRectangles.lean \quad Pairs.cap\_chain, Pairs.exact\_plan}
+
+
+\pg{ALL THREE-TRACK LIMITS}{03}{Find the first rectangle that fills the limit}
+There may be enormously many decreasing lists. Here is a shortcut. Cap $w$ at $np$. If $w=0$, there are no messages. Assume $w>0$.
+
+In a proposed plan find the last rectangle of area at least $w$ and the first of smaller area. Put the whole $n\times p$ box before the list and an empty box after it to cover the extreme cases.
+
+Start with the small rectangle. Enlarge one side at a time, by one unit, until you reach the large rectangle. Record just the first step at which the area reaches or exceeds $w$.
+
+\begin{center}
+\begin{tikzpicture}[x=.51cm,y=.46cm]
+\foreach \x/\j in {0/5,10/6}{
+ \foreach \k in {1,...,6}{\foreach \i in {1,...,\j}{
+ \ifnum\i=6
+ \fill[spot] (\x+\i,6-\k) rectangle ++(.9,.9);
+ \else
+ \fill[accent] (\x+\i,6-\k) rectangle ++(.9,.9);
+ \fi}}
+}
+\draw[->,thick,color=ink] (7,3)--(9.9,3);
+\node[font=\sffamily\small,text=ink] at (3.5,-.85) {30 cells};
+\node[font=\sffamily\small,text=ink] at (14,-.85) {36 cells};
+\node[font=\small,text=spot] at (8.5,4.5) {$w=32$};
+\end{tikzpicture}
+\end{center}
+
+Swap $B,C$ if needed. The step goes from $(a,g)$ to $(a,g+1)$, so
+\[
+  1\le a\le n,\qquad g=\left\lfloor\frac{w-1}{a}\right\rfloor<p.
+\]
+Each original rectangle either fits inside $(a,g)$ or contains $(a,g+1)$. Every large rectangle can now be cut to exactly $(a,g+1)$ with no loss in its contribution of $w$ cells.
+
+\trail{InfoPivot.lean \quad Pairs.bracket, Pairs.cut\_exists}
+
+\pg{ALL THREE-TRACK LIMITS}{04}{What is the last column worth?}
+Fix the crossing width $a$. A rectangle with $a$ rows earns $a$ cells per column up to $g$ columns. Its final column earns
+\[
+ r=w-ag,\qquad 1\le r\le a .
+\]
+Let $l$ count the large rectangles, already cut down. In each rectangle let $x_i$ be its row count after this cut and put $s_i=\min(g,c_i)$. Thus $\sum s_i+l\le v$. The two lists are decreasing and
+\[
+ \text{total}=\sum_i x_i s_i + rl .
+\]
+We can spend at most $u$ rows with at most $a$ per rectangle. Put
+\[
+ q=\min(m,\lfloor u/a\rfloor),\qquad h=\min(u,ma)-qa .
+\]
+There is room for $q$ whole widths and $h<a$ extra rows. In particular $l\le q$.
+
+\key{Spend rows where they earn most}\quad Set $t=s_{q+1}$ if $q<m$ and $t=0$ otherwise. Then
+\[
+ \begin{aligned}
+ \sum_i x_i s_i&=t\sum_i x_i+\sum_i x_i(s_i-t)\\
+ &\le t(qa+h)+a\sum_{i\le q}(s_i-t)\\
+ &=a\sum_{i\le q}s_i+ht .
+ \end{aligned}
+\]
+After the first $q$ terms the differences are nonpositive. A single threshold proves the bound without moving any individual cell.
+
+\trail{InfoAllocate.lean \quad Pairs.pay\_top}
+
+\pg{ALL THREE-TRACK LIMITS}{05}{Spend the other budget in order}
+Set $S=\sum_{i\le q}s_i$. The score is at most $aS+rl+ht$. The remaining constraints are
+\[
+ S\le qg,\quad l\le q,\quad t\le g,\qquad S+l+t\le v .
+\]
+All variables are nonnegative integers. Think of $v$ tickets. Each pays for one column in a particular rectangle.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Where the ticket goes & Slots & Cells earned\\
+\midrule
+First $g$ columns in full widths & $qg$ & $a$\\
+Last column of a full width & $q$ & $r$\\
+A column in the partial width & $g$ & $h$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Fill the first row of the table before the others, then give priority to the higher of $r$ and $h$. When $h=0$ we can ignore zero-paying tickets. A swap of a ticket from a cheaper slot to a dearer available one preserves feasibility and improves the score.
+
+\step{Why greedy is exact here.}{If $v\le qg$, take $q$ rectangles of width $a$ and fill their columns in order up to $g$ each. When $v>qg$, make the first $l$ of the $q$ rectangles one column deeper. Add a final $h$ by $t$ rectangle if it has positive area. All the shapes are nested.}
+
+Use $D$ consisting of the $a$ by $g$ rectangle plus the first $r$ cells of the last column. This realizes the count. In the case $g=0$ the same construction uses just the last column.
+
+\trail{InfoPayments.lean, InfoAllocate.lean, InfoFill.lean}
+
+\pg{ALL THREE-TRACK LIMITS}{06}{The complete formula}
+Given alphabet sizes $m,n,p$ and pair limits $u,v,w$ in the order $AB,AC,BC$, replace $w$ by $\min(w,np)$. Return zero if this is zero. Otherwise try the following calculation both as written and with $n,p$ and $u,v$ swapped.
+
+For each integer $a$ from $\lceil w/p\rceil$ through $n$ compute
+\[
+\begin{array}{ll}
+g=\lfloor(w-1)/a\rfloor, & r=w-ag,\\
+q=\min(m,\lfloor u/a\rfloor), & h=\min(u,ma)-qa,\\
+S=\min(v,qg), & z=v-S .
+\end{array}
+\]
+Write $x_+=\max(0,x)$. The number for this trial is
+\[
+ aS+
+ \begin{cases}
+ r\min(z,q)+h\min((z-q)_+,g) & r\ge h,\\
+ h\min(z,g)+r\min((z-g)_+,q) & r<h .
+ \end{cases}
+\]
+Take the largest trial value. This is the exact maximum number of messages, including when one size or budget is zero.
+
+\wide{\key{At most $n+p$ trials}\\
+Each takes a fixed number of ordinary integer operations.}
+
+We can permute the tracks to make the two sizes in the scan as small as possible. The bit cost of the arithmetic depends on the lengths of the integers. When the tracks are strings, the number of values per track can grow exponentially in the number of bits.
+
+\trail{InfoFast.lean \quad Pairs.fast, Pairs.run, Pairs.greatest}
+
+\pg{ALL THREE-TRACK LIMITS}{07}{Three checks by hand}
+\step{Our original code.}{Set all six parameters to 32. At $a=6$ we get $g=5$, $r=2$, $q=5$, $h=2$. Pay 25 tickets at six, then seven tickets at two. We get $150+14=164$. The last column construction uses a different grid from page 4 with the same size. The price proof rules out every larger answer.}
+
+\step{A smaller example.}{At five values and five reports each, the continuous bound allows 11. At $a=2$ we get $g=2$, $r=1$, $q=2$, $h=1$. Four tickets earn two each and one earns one. The maximum is nine. Scanning $a=1,\ldots,5$ is short enough to check on paper.}
+
+\step{An asymmetric example.}{Use 16 values per track and limits $(19,70,7)$. After swapping $B,C$, choose $a=5$. We have $g=1$, $r=2$, $q=14$, $h=0$. Fourteen tickets at five, then five at two, give $80$. The Lean proof checks the full scan.}
+
+\begin{center}
+\begin{tabular}{@{}c@{\quad}rrrrrr@{}}
+\toprule
+Letters & 1 & 2 & 3 & 4 & 5 & 6\\
+Maximum & 2 & 8 & 20 & 64 & 164 & 512\\
+\midrule
+Letters & 7 & 8 & 9 & 10 & 11 & 12\\
+Maximum & 1380 & 4096 & 11300 & 32768 & 91654 & 262144\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here each track is binary and each pair may reveal one bit per letter in the sense of a bound on its report count. At even lengths equal integral sides attain Loomis--Whitney exactly.
+
+\trail{InfoPairTests.lean \quad Pairs.same, Pairs.unequal}
+
+\pg{ALL THREE-TRACK LIMITS}{08}{The earlier combinatorial problem}
+Think of a tripartite graph. Its three sets of vertices are the possible values of $A,B,C$. Put in an edge for each possible pair report. Every message is a triangle. After fixing the graph we may include every triangle without introducing any extra pair.
+
+\begin{center}
+\begin{tikzpicture}[x=.98cm,y=.67cm]
+\foreach \i in {0,1,2}{
+\coordinate (a\i) at (\i*1.2+3.5,5);
+\coordinate (b\i) at (\i*1.2,0);
+\coordinate (c\i) at (\i*1.2+7,0);}
+\foreach \i/\j in {0/0,0/2,1/0,1/2,2/1,2/2}{
+\draw[line,thick](a\i)--(b\j);
+\draw[line,thick](a\i)--(c\j);}
+\draw[line,thick](b0) to[bend left=14] (c0);
+\draw[line,thick](b2) to[bend left=13] (c2);
+\draw[spot,very thick](a1)--(b2)--(c0)--cycle;
+\foreach \k in {a,b,c}{\foreach \i in {0,1,2}{\fill[ink] (\k\i) circle (2.9pt);}}
+\node[above,text=ink] at (a1) {$A$};\node[below,text=ink] at (b1) {$B$};\node[below,text=ink] at (c1) {$C$};
+\end{tikzpicture}
+\end{center}
+
+Andrew Frohmader's \src{https://arxiv.org/abs/1006.4689v1}{\emph{Flag $f$-vectors of three-colored complexes}} addresses this extremal count. Theorem 2.25 gives a procedure for prescribed vertex and pair counts. Pair limits can be used there by capping them at the available numbers of edges and adding any missing edges. That operation cannot decrease the number of triangles.
+
+His introduction already gives the five-report example. His Theorem 2.2 recalls the more general compression result of Björner, Frankl and Stanley. The two-list proof here counts degrees directly and obtains an arithmetic scan. It does not use the earlier classification as an assumption.
+
+\smallfoot{\src{https://doi.org/10.37236/20}{Published article, Electronic Journal of Combinatorics 19 (2012), P13}. The diagram highlights one triangle. Each vertex denotes one possible string.}
+
+
+\pg{A MORE GENERAL LAW}{01}{Pay for each measurement}
+What survives with ten readers, unrelated budgets and a different alphabet? For now replace the budgets by \emph{prices}. An input letter $x$ belongs to a finite nonempty set $A$. Reader $i$ sees $f_i(x)$ in a finite alphabet $R_i$. Assign price $c_i\ge0$ to a unit of information learned by reader $i$.
+
+For any nonempty $S\subseteq A$ put
+\[
+ K_c(S)=\log |S|-\sum_i c_i\log |f_i(S)|.
+\]
+Keeping twice as many letters earns one bit. Doubling the set of possible reports to reader $i$ costs $c_i$ bits. Use base two for bit examples. The main formulas and Lean code use natural logarithms, a uniform change of units.
+
+\key{Three limits in disguise}\quad Take the three pair readers, each priced at $1/2$. The inequality $K_c(S)\le0$ is precisely the projection inequality from page 3.
+
+What if each letter has its own probability? If high-probability inputs have similar reports, the reader may typically learn very little even with many possible reports. Could changing probabilities improve the best score?
+
+\wide{\key{Answer}\\
+For arbitrary maps, yes. Under a common cancellation rule, the best set already does as well as every possible probability distribution.}
+
+The rest of the note builds that rule, proves it and uses the equality cases to turn prices back into budgets.
+
+\trail{InfoScore.lean \quad score, countScore}
+
+\pg{A MORE GENERAL LAW}{02}{Information is average surprise}
+An outcome of probability $p$ has surprise $-\log p$. The entropy of a random variable is its average surprise,
+\[
+ H(X)=-\sum_x p_x\log p_x,\qquad 0\log 0=0 .
+\]
+A fair coin has one bit. A coin that always shows heads has zero.
+
+\begin{center}
+\begin{tikzpicture}[x=8.2cm,y=2.25cm]
+\draw[line] (0,1)--(1,1);
+\draw[ink,->] (0,0)--(1.07,0);
+\draw[ink,->] (0,0)--(0,1.19);
+\draw[accent,very thick,domain=.001:.999,samples=100] plot (\x,{(-\x*ln(\x)-(1-\x)*ln(1-\x))/ln(2)});
+\draw[spot,dashed] (.5,0)--(.5,1);
+\foreach \x/\a in {0/0,.5/{1/2},1/1}{\node[font=\small,below] at (\x,-.03){$\a$};}
+\node[left,font=\small] at (0,1){1 bit};
+\fill[spot] (.5,1) circle(2pt);
+\end{tikzpicture}
+\end{center}
+
+A variable supported on at most $r$ points has entropy at most $\log r$, with equality for the uniform distribution on $r$ points. More generally, if $q$ is another distribution positive wherever $p$ is positive,
+\[
+ D(p\Vert q)=\sum_{x:p_x>0}p_x\log(p_x/q_x)\ge0 .
+\]
+Indeed $-\log z\ge1-z$ applied to $z=q_x/p_x$ gives this after summing. Equality forces $p=q$. Choose uniform $q$ to get the support bound.
+
+This small inequality will also detect independence. It is the reason that keeping track of equality, even in a rough estimate, can identify a whole structure.
+
+\trail{InfoBase.lean, InfoCross.lean, InfoUniform.lean}
+
+\pg{A MORE GENERAL LAW}{03}{When knowing more helps}
+Write $H(Y\mid X)$ for the average entropy left in $Y$ after observing $X$. There is no choice to make on zero-probability outcomes because the average ignores them.
+
+\step{Count in two stages.}{Write a joint probability as $p_{xy}=p_xp_{y\mid x}$ wherever it is positive. Taking logarithms, multiplying by $-p_{xy}$ and summing yields}
+\[
+ H(X,Y)=H(X)+H(Y\mid X).
+\]
+
+\step{Forget some of the first stage.}{If $Z$ is determined by $X$, then $H(Y\mid X)\le H(Y\mid Z)$. The difference is the average of}
+\[
+ D\bigl(\operatorname{law}(Y\mid X=x)\,\Vert\,
+        \operatorname{law}(Y\mid Z=Z(x))\bigr).
+\]
+Expand the definition on the previous page and group the second terms by $Z$. Taking $Z$ constant shows $H(Y\mid X)\le H(Y)$ with equality exactly when $Y$ is independent of $X$.
+
+\key{The new score}\quad Set
+\[
+ \Phi_c(X)=H(X)-\sum_i c_i H(f_i(X)).
+\]
+If $X$ is uniform on $S$, each report has entropy at most the logarithm of its range. Therefore $\Phi_c(X)\ge K_c(S)$. The direction comes from subtracting the information that readers learn.
+
+We must go back in the harder direction, from the best distribution to a set at least as good.
+
+\trail{InfoJoint.lean, InfoCondition.lean \quad count\_le in InfoScore.lean}
+
+\pg{A MORE GENERAL LAW}{04}{The cancellation rule}
+Use a table $x*y$ on the letters. Each row and column lists every letter once. This is a \emph{Latin square}. If you know the table entry and either input, you can recover the missing input.
+
+Each report has its own Latin square $*_i$. Require only
+\[
+     f_i(x*y)=f_i(x)*_i f_i(y).
+\]
+For instance, group homomorphisms work. The input table must be common to all measurements.
+
+\begin{center}
+\begin{tikzpicture}[x=.82cm,y=.69cm]
+\foreach \i in {0,...,3}{
+  \node[font=\small,text=spot] at (\i,4){\i};
+  \node[font=\small,text=spot] at (-1,3-\i){\i};
+  \foreach \j in {0,...,3}{
+    \pgfmathtruncatemacro{\z}{mod(\i+\j,4)}
+    \ifodd\z \fill[sand] (\j-.46,2.55-\i) rectangle ++(.92,.9);
+    \else \fill[pale] (\j-.46,2.55-\i) rectangle ++(.92,.9);\fi
+    \node[text=ink] at (\j,3-\i){\z};}}
+\draw[->,very thick,accent](4.4,1.5)--(7.7,1.5);
+\node[text=ink,font=\small] at (6.1,2.35){parity};
+\foreach \i in {0,1}{\foreach \j in {0,1}{
+  \pgfmathtruncatemacro{\z}{mod(\i+\j,2)}
+  \ifodd\z \fill[sand] (\j+8.55,1.55-\i) rectangle ++(.92,.9);
+  \else \fill[pale] (\j+8.55,1.55-\i) rectangle ++(.92,.9);\fi
+  \node[text=ink] at (\j+9,2-\i){\z};}}
+\end{tikzpicture}
+\end{center}
+The report records parity. Addition modulo four becomes addition modulo two after reporting.
+
+Associativity is optional. For three-bit strings, add corresponding bits modulo two and add $x_1 y_1 y_2$ to the third output bit. The first two bits recover the necessary prefix of a missing input. Then the third recovers its last bit. Reading prefixes respects this table.
+
+In decimal labels $(4*4)*2=2$ while $4*(4*2)=3$. The proof will only combine two independently sampled letters at a time.
+
+\trail{InfoLatin.lean, InfoScore.lean \quad Latin, Compatible}
+
+\pg{A MORE GENERAL LAW}{05}{A set that behaves like a smaller table}
+For a nonempty subset $S$ write $S*S=\{x*y:x,y\in S\}$. We call $S$ a square here if
+\[
+                       |S*S|=|S|.
+\]
+Every row indexed by $S$ on columns $S$ already contains $|S|$ entries. Equality says they all use the same output set. The same holds for columns. $S*S$ may be different from $S$.
+
+\key{Example}\quad Under addition modulo four take $S=\{1,3\}$. The restricted table has rows $(2,0)$ and $(0,2)$. Its two outputs are both even.
+
+If $X$ is uniform on a square then $f_i(X)$ is uniform on $f_i(S)$. Here is one way to see it. With $Y$ an independent copy, $U=X*Y$ is independent of $Y$ and of $X$ separately. Every row and column produces the same uniform distribution.
+
+This independence survives in the three reports $f_i(X),f_i(Y),f_i(U)$. For any positive-probability reported inputs $a,b$, the probability of output $a*_i b$ equals the probability of $a$ by conditioning on the second report $b$ and cancelling. By conditioning on $a$ it also equals the probability of $b$. All positive reported masses coincide.
+
+\wide{Uniform on a square gives exact agreement\\between $\Phi_c$ and $K_c$ at every price.}
+
+\trail{InfoSquare.lean, InfoMix.lean, InfoScore.lean \quad Compatible.count\_eq}
+
+
+\pg{THE MIXING ARGUMENT}{01}{Use the cheaper price on the mixture}
+Two lists of prices satisfy $0\le c_i\le d_i$. Take independent letters $X,Y$ with possibly different distributions. Put $U=X*Y$. The map $(X,Y)\mapsto(U,Y)$ is one-to-one. Hence
+\[
+ H(X)+H(Y)=H(U)+H(Y\mid U).
+\]
+For reader $i$ use the abbreviations $X_i,Y_i,U_i$ for the three reports. We can make the same calculation on that reader's table. Conditioning on $U$ tells at least as much as conditioning on $U_i$, so
+\[
+  H(U_i)+H(Y_i\mid U)\le H(X_i)+H(Y_i).
+\]
+Multiply by $c_i$. Also charge $(d_i-c_i)$ times the inequality $H(Y_i\mid U)\le H(Y_i)$. This gives
+\[
+ c_i H(U_i)+d_i H(Y_i\mid U)
+       \le c_i H(X_i)+d_i H(Y_i).
+\]
+Subtract all the charges from the input identity. The result is our main tool.
+\[
+\boxed{\begin{aligned}
+ \Phi_c(X)+\Phi_d(Y)\le{}&\Phi_c(U)\\
+  &+\sum_u\Prob(U=u)\Phi_d(Y\mid U=u).
+\end{aligned}}
+\]
+Inside the sum take the score of the entire conditional distribution at $u$. All readers use the \emph{same} conditioning event.
+
+The mixture $U$ keeps the lower prices. What remains to be specified after revealing it pays the higher prices.
+
+\trail{InfoPrices.lean \quad Compatible.ordered}
+
+\pg{THE MIXING ARGUMENT}{02}{The widest and narrowest winners}
+Call a distribution best if its score is maximal. Best distributions exist because entropy, including $-p\log p$ at zero, is continuous on a compact simplex. Among the best at given prices, choose one with greatest input entropy, called \emph{wide}. A \emph{thin} one has least input entropy.
+
+Take $X$ best at $c$ and $Y$ best at $d$. The right side of the mixing inequality cannot exceed the left. Equality follows, term by term.
+\begin{itemize}
+\item The mixture $U$ is best at $c$.
+\item For every $u$ of positive probability, the conditional distribution of $Y$ given $U=u$ is best at $d$.
+\item Every reader's individual price inequality is an equality.
+\end{itemize}
+Also $H(U)\ge H(X)$ because $H(Y\mid U)\le H(Y)$.
+
+If $X$ is wide, $U$ cannot have greater entropy. If $Y$ is thin, each conditional distribution must have entropy at least $H(Y)$, so $H(Y\mid U)=H(Y)$.
+
+\wide{Either choice forces $H(U)=H(X)$,\\so $U$ is independent of $Y$.}
+
+Concretely, for every $y$ occurring in $Y$, the shifted letter $X*y$ has the same distribution. This conclusion holds even if there are many winning distributions.
+
+\trail{InfoCompact.lean, InfoPrices.lean, InfoThin.lean}
+
+\pg{THE MIXING ARGUMENT}{03}{The best probability comes from a set}
+Take $X$ wide and let $Y$ be an independent copy. Prices agree. By page 30, $H(U)=H(X)=H(Y)$. We can apply the entropy identity with the other input retained as well. Thus $U$ is independent of each input separately.
+
+If $x,y$ are in the common support $S$, cancellation gives
+\[
+ \begin{aligned}
+ \Prob(X=x)
+ &=\Prob(U=x*y\mid Y=y)\\
+ &=\Prob(U=x*y)\\
+ &=\Prob(U=x*y\mid X=x)=\Prob(Y=y).
+ \end{aligned}
+\]
+Every positive input mass is the same. Every output in $S*S$ has that same mass. Since both distributions sum to one, $|S*S|=|S|$.
+
+The argument also works for two copies of a thin winner. In both cases the input is uniform on a square. Page 28 gives uniformity of all reports.
+
+\wide{\key{The exact price theorem}\\[3pt]
+$\displaystyle\max_X\Phi_c(X)=
+ \max_{S\ne\varnothing} K_c(S)=\max_{S\ \mathrm{square}}K_c(S)$.}
+
+Indeed page 26 gives one inequality for every set, and the wide winner attains the other. Taking all prices zero recovers $\log|A|$. If a single report is the entire letter with price one, every distribution wins. Uniformity here refers to the chosen extreme winners.
+
+\trail{InfoOptimal.lean \quad Compatible.optimal, Compatible.test\_sets}
+
+\pg{WHAT EQUALITY SAYS}{01}{Which letters can occur together?}
+Fix a letter $x$ and prices $c$. Among all best distributions giving $x$ positive mass, let
+\[
+ \begin{array}{ll}
+ B_c(x)&\text{be the union of their supports,}\\
+ D_c(x)&\text{be the intersection of their supports.}
+ \end{array}
+\]
+We will see that each of these two sets itself supports a uniform winner. Call them the outer and inner blocks.
+
+\begin{center}
+\begin{tikzpicture}[x=1.42cm,y=.85cm]
+\foreach \v/\lab in {0/000,1/001,2/010,3/011,4/100,5/101,6/110,7/111}{
+\ifnum\v<2 \fill[accent,rounded corners=3pt] (\v+.04,.05) rectangle ++(.92,.88);
+\node[font=\ttfamily,text=white] at (\v+.5,.5){\lab};
+\else
+\ifnum\v<4 \fill[sand,rounded corners=3pt] (\v+.04,.05) rectangle ++(.92,.88);
+\else \fill[pale,rounded corners=3pt] (\v+.04,.05) rectangle ++(.92,.88);\fi
+\node[font=\ttfamily,text=ink] at (\v+.5,.5){\lab};\fi}
+\draw[thick,spot] (0,-.12)--++(0,-.23)--++(4,0)--++(0,.23);
+\node[below,text=spot,font=\sffamily\small] at (2,-.37){outer block};
+\node[above,text=accent,font=\sffamily\small] at (1,1){inner};
+\end{tikzpicture}
+\end{center}
+For the prefix reports of three bits, each priced at $1/2$, the best sets through $000$ all contain $001$. Some contain $010$ and $011$. None contain a string beginning with one.
+
+\key{Why both kinds of winner meet any chosen letter}\quad A row or column translation sends a distribution to another one with the same entropy and the same report entropies. This follows because it permutes the alphabet, and each corresponding report translation permutes that report alphabet.
+
+Fix a letter of positive mass and translate it to $x$. The Latin property guarantees a translation. It preserves being wide or thin. Thus we can choose a wide and a thin winner containing our particular $x$.
+
+\trail{InfoBlocks.lean, InfoThin.lean \quad wide\_at, thin\_at}
+
+\pg{WHAT EQUALITY SAYS}{02}{A higher price cannot cross a boundary}
+Let $X$ be wide at $c$ with support $S$ containing $x$. Let $Y$ be \emph{any} best law at higher or equal prices $d$, also containing $x$. Denote its support by $T$.
+
+The shifts $X*y$ have identical distributions for $y\in T$. On supports, for every such $y$,
+\[
+ S*y=S*x=x*S .
+\]
+The first equality uses independence on page 30. The second uses the square property of $S$. Thus $x*y\in x*S$. Cancel $x$ to see that $y\in S$.
+
+\wide{Every higher-price winner that meets $S$ is contained in $S$.}
+
+Use this first at equal prices. A wide support through $x$ contains every other winning support through $x$. It follows that $S=B_c(x)$. Two wide supports either agree or are disjoint. They partition $A$ into blocks, all of the same size by translation.
+
+Now allow unequal prices. Any outer block at $d$ meeting $B_c(x)$ sits inside it. Consequently
+\[
+                         B_d(x)\subseteq B_c(x).
+\]
+A strict inclusion reduces the cardinality by a factor of at least two. An old block is a disjoint union of equally large new blocks.
+
+The reasoning works with \emph{any} compatible table for these reports. The outer block was defined using only the reports, prices and supports.
+
+\trail{InfoPrices.lean, InfoBlocks.lean \quad Wide.contain, refine, half}
+
+\pg{WHAT EQUALITY SAYS}{03}{What every best law must contain}
+Now choose $Y$ thin at $d$ with support $T$, and let $X$ be any best input at $c\le d$. Write $p$ for its probability distribution. We know $U$ is independent of $Y$. This forces $p$ to be constant on $T$, even if the constant is zero.
+
+Take $x,y\in T$. Since $T$ is a square, there is a $z\in T$ with $x*x=y*z$. Hence
+\[
+ \begin{aligned}
+ p(x)&=\Prob(U=x*x\mid Y=x)\\
+ &=\Prob(U=y*z\mid Y=z)=p(y).
+ \end{aligned}
+\]
+Cancellation identifies the first input once we condition on the second. Independence permits the change of conditioning value.
+
+At equal prices, if $p$ gives $x$ positive mass then it gives the whole of $T$ positive mass. Taking a thin winner through $x$ shows that $T=D_c(x)$. Thus inner blocks also partition the alphabet, and the same reasoning gives $D_d(x)\subseteq D_c(x)$.
+
+\wide{A best distribution lives inside one outer block.\\It is constant on each inner block.}
+
+These two conditions can be insufficient. For two bits and the two coordinate reports at price one, the score is $-I(X_1;X_2)$, the negative mutual information. Every independent law wins. The outer block is the entire square and the inner blocks are singletons. A uniform law on the diagonal still loses one bit.
+
+\trail{InfoThin.lean \quad Thin.equal\_mass, Thin.inner\_eq}
+
+
+\pg{WHAT EQUALITY SAYS}{04}{How many ties can there be?}
+Assume $c_i\le d_i$ and $c_i<d_i$ whenever $d_i>0$. Take \emph{arbitrary} winners $X,Y$ at those prices. The reader inequalities on page 29 are equalities. For each $d_i>0$ there is a positive charge on the second inequality, so
+\[
+ H(Y_i\mid U)=H(Y_i).
+\]
+The average conditional score at $d$ equals the original score at $d$. All the paid terms are unchanged. Thus $H(Y\mid U)=H(Y)$, and we again get independence.
+
+Take $Y$ wide at $d$. The calculation on page 34, which used only independence and the square property, makes every old winner constant on its support. Therefore
+\[
+       B_d(x)\subseteq D_c(x)\subseteq B_c(x).
+\]
+Along a ray $c_i=t w_i$ with fixed $w_i\ge0$, call a price exceptional if $D_c(x)\ne B_c(x)$. All letters give the same test by translation. After each exceptional price the outer block strictly shrinks. It at least halves in size by page 33.
+
+\wide{There are at most $\lfloor\logb |A|\rfloor$ exceptional prices along a ray.}
+
+At all other prices a best law through $x$ is uniquely the uniform law on its block. There can still be many disjoint blocks, all related by translations.
+
+\trail{InfoStrict.lean, InfoScale.lean \quad crossing, unique\_at, ties\_ray}
+
+\pg{WHAT EQUALITY SAYS}{05}{A sharp staircase}
+Use $m$ bits. Reader $j$ sees the first $j$ bits, for $1\le j\le m$. Charge everyone $t$ per bit. By the entropy chain rule the score is
+\[
+ \sum_{j=1}^m \big(1-(m-j+1)t\big)
+               H(X_j\mid X_1,\dots,X_{j-1}).
+\]
+Each entropy is between zero and one bit. Achieve the maximum by making each bit with positive coefficient fair and independent of the previous bits, and fixing each bit with negative coefficient.
+
+At a zero coefficient we may do either. Both choices give optimal sets containing the all-zero letter and of different sizes. This happens at every $1/m,1/(m-1),\ldots,1$. It attains the bound.
+
+\begin{center}
+\begin{tikzpicture}[x=8cm,y=.77cm]
+\foreach \i/\n in {0/1,1/2,2/4,3/8}{
+  \draw[line] (0,\i)--(1.18,\i);
+  \node[left,font=\small,text=ink] at (0,\i){$\n$};}
+\draw[accent,line width=1.6pt] (0,3)--(.33333,3)--(.33333,2)--(.5,2)--(.5,1)--(1,1)--(1,0)--(1.18,0);
+\foreach \x/\y/\v in {.33333/2/{1/3},.5/1/{1/2},1/0/1}{
+  \draw[spot,dashed] (\x,-.2)--(\x,\y);
+  \fill[spot] (\x,\y) circle (2pt);
+  \draw[spot,fill=white] (\x,\y+1) circle (2.6pt);
+  \node[below,font=\small,text=ink] at (\x,-.3){$\v$};}
+\node[text=spot,font=\small] at (.85,2.4){three-bit letters};
+\end{tikzpicture}
+\end{center}
+
+At $t=1/2$ and $m=3$, fix the first bit. The second can be fixed or free. The third is fair. Through $000$ the inner block has two letters and the outer one has four. On the plot, the upper and lower dots show their sizes at each jump.
+
+\smallfoot{Worked example. Try \code{measure.html}, first panel, and select prefixes. That experiment enumerates every nonempty set of the eight letters.}
+
+\pg{WHAT EQUALITY SAYS}{06}{For groups, test normal subgroups}
+Suppose the letters are elements of a finite group and all reports are group homomorphisms. Neither commutativity nor surjectivity is required. Left and right translations carry outer blocks to the corresponding outer blocks.
+
+Take $B=B_c(1)$. For $x\in B$ we have
+\[
+                     xB=B_c(x)=B .
+\]
+Thus $B$ contains the identity, is closed under multiplication, and contains $x^{-1}$ since $1\in xB$. It is a subgroup. For arbitrary $g$,
+\[
+                        gB=B_c(g)=Bg ,
+\]
+so it is normal. Its cosets are precisely the outer blocks.
+
+\wide{To bound every probability score from above,\\it suffices to test the normal subgroups.}
+Indeed the uniform distribution on $B$ is best, with score $K_c(B)$. Conversely every subgroup is a set, so its count score is at most the maximum probability score.
+
+\key{Why this reduction can save a lot}\quad On a finite simple group the tests reduce to the identity subgroup and the whole group. Every nontrivial homomorphism out of a simple group has trivial kernel. Each such report therefore carries all the input entropy, in agreement with this two-case calculation.
+
+For general Latin operations the blocks still give a congruence. Shifting an outer block by a row or a column permutes blocks. Hence the block containing $x*y$ depends only on the two input blocks.
+
+\trail{InfoNormal.lean \quad Groups.normal, Groups.test\_normal, Groups.best\_coset}
+
+\pg{ANALYSIS}{01}{A sum of products}
+A normalized finite Brascamp--Lieb question asks for the largest possible value of
+\[
+ Z=\sum_{x\in A}\prod_i q_i(f_i(x))^{c_i},
+\]
+where each $q_i$ is a probability distribution on reader $i$'s alphabet. Ignore a factor with $c_i=0$. The answer under our cancellation rule is
+\[
+                    \boxed{\max Z=\exp\big(\max_S K_c(S)\big).}
+\]
+Here logarithms are natural. Write $F(x)$ for the product. The case $Z=0$ is harmless for the upper bound. Otherwise normalize $F$ to get $p=F/Z$. On its support we have
+\[
+ \begin{aligned}
+ \log Z &= H(p)+\sum_x p_x\log F(x)\\
+        &= \Phi_c(p)-\sum_{i:c_i>0}c_i D(p_i\Vert q_i)
+        \le\max_X\Phi_c(X),
+ \end{aligned}
+\]
+where $p_i$ denotes the distribution reported by reader $i$.
+
+Conversely take a best input $p$ and use its reported distributions as $q_i$. Then $F>0$ wherever $p>0$, and the inequality $D(p\Vert F/Z)\ge0$ gives $\log Z\ge\Phi_c(p)$.
+
+\key{Exact equality condition}\quad A family of reports attains the maximum exactly when the positive-price distributions are all marginals of one best input. Both directions follow from the two calculations. This also explains why a common input matters.
+
+\trail{InfoGibbs.lean, InfoFunctional.lean, InfoEquality.lean \quad functional\_iff}
+
+\pg{ANALYSIS}{02}{Read one symbol at a time}
+Suppose two input letters $X,Y$ can depend on each other. Each reader sees first $f_i(X)$ and then $g_i(X,Y)$. The second report may adapt to the first input. The entropy chain rule gives
+\[
+\begin{split}
+ H(f_i(X),g_i(X,Y))
+   &=H(f_i(X))+H(g_i(X,Y)\mid f_i(X))\\
+   &\ge H(f_i(X))+H(g_i(X,Y)\mid X).
+\end{split}
+\]
+We obtained a \emph{lower} bound on information revealed, so we get an upper bound on the score after subtracting the charge.
+
+The input entropy splits exactly into $H(X)+H(Y\mid X)$. Consequently the two-step score is bounded by the first-step score plus the average score for the second step with the history fixed.
+
+\wide{If the first score is at most $M_1$ and every second-step score is at most $M_2$, their total is at most $M_1+M_2$.}
+
+This argument does not require Latin operations. The local problems can be solved separately. If the second report uses $Y$ alone, independent best inputs attain the sum exactly.
+
+Iterate on an $N$-letter word. When each reader uses the same function at every position, the maximum entropy score is $N$ times the single-letter maximum. No independence assumption on the allowed input words enters the upper bound.
+
+\trail{InfoTriangular.lean, InfoWord.lean \quad triangular\_bound, parallel\_best}
+
+\pg{ANALYSIS}{03}{When does the best set repeat?}
+For repeated reports write $f_i^N$ for the map applying $f_i$ separately to each position. Let $\mathcal C\subseteq A^N$ be a nonempty code. Combining the previous page with the price theorem gives, for compatible Latin operations,
+\[
+ \log|\mathcal C|-\sum_i c_i\log|f_i^N(\mathcal C)|
+       \le N\max_{S\ne\emptyset}K_c(S).
+\]
+Use the uniform distribution on the code. The input entropy is exact. The individual reported entropies are bounded above by the logarithms of the reported counts. This yields the displayed inequality. A Cartesian product of $N$ copies of a maximizing set gives equality.
+
+\key{Example}\quad If every set of letters satisfies $|S|\le L\prod_i |f_i(S)|^{c_i}$, all word sets satisfy
+\[
+ |\mathcal C|\le L^N\prod_i |f_i^N(\mathcal C)|^{c_i}.
+\]
+Without the common Latin structure the probability version still repeats exactly. The one-letter \emph{set} constant may fail. The six-cell experiment will show this on a symmetric alphabet.
+
+\step{Return to page 8.}{There we needed to add information across short digit bands. Here we have an analogous guarantee for arbitrary nonnegative charges, under different hypotheses. The argument uses the ordinary entropy of a finite distribution. Applying it to general geometric flag states would require a separate theorem.}
+
+\trail{InfoWord.lean, InfoPricesDual.lean, InfoMenu.lean}
+
+
+\pg{FROM PRICES TO BUDGETS}{01}{A finite menu}
+Suppose report $i$ has an allowance $b_i\ge0$ per letter. A code fits at length $N$ if
+\[
+        \log|f_i^N(\mathcal C)|\le N b_i
+        \quad\text{for each }i .
+\]
+Choose a reference letter $x$. For the rest of this argument we assume the common Latin rule. Make a list $\mathcal M$ of the outer blocks through $x$ at \emph{all} nonnegative price lists, together with $\{x\}$. There are only finitely many different subsets.
+
+For $S\in\mathcal M$ define a rate $r(S)=\log|S|$ and costs $g_i(S)=\log|f_i(S)|$. Let $C$ be the solution of a finite linear program. We choose fractions $\lambda_S$ of positions on which to use the different sets.
+\[
+\begin{aligned}
+ C=\max\ &\sum_S\lambda_S r(S)\\
+ \text{subject to }&
+ \sum_S\lambda_S g_i(S)\le b_i \quad\text{for each }i,\\
+ &\lambda_S\ge0,\qquad \sum_S\lambda_S=1.
+\end{aligned}
+\]
+There is always a feasible choice, the singleton. The feasible region is compact. One may equally allow \emph{all} nonempty subsets in this optimization. The price argument on the next page gives the same answer, since a winner at every price is already on the menu.
+
+\wide{The best code can never exceed rate $C$.\\A nested product code can approach it within one letter of total information.}
+
+\trail{InfoMenu.lean, InfoOneLetter.lean}
+
+\pg{FROM PRICES TO BUDGETS}{02}{One choice for all readers}
+We need to turn many separate price tests into \emph{one} mixture meeting all constraints. A mixture with rate at least $z$ and costs at most $b_i$ exists exactly when, for every $c_i\ge0$,
+\[
+ z-\sum_i c_i b_i
+       \le\max_{S\in\mathcal M}\big(r(S)-\sum_i c_i g_i(S)\big).
+\]
+One direction follows by taking averages. For the other, form a vector for each menu item with coordinates $z-r(S)$ and $g_i(S)-b_i$. We want a convex combination with all coordinates nonpositive.
+
+Pick a combination $y$ minimizing $\|y_+\|^2$, the sum of squares of its positive parts. Suppose the minimum is positive. The tests supply a vector $v$ in the menu with $y_+\cdot v\le0$. Indeed normalize the weights by the first weight when it is positive. When it is zero use the singleton.
+
+For $0<\epsilon<1$ move towards $v$. Coordinate by coordinate, replacing each original coordinate by its positive part only raises it, so
+\[
+ \|((1-\epsilon)y+\epsilon v)_+\|^2
+       \le(1-\epsilon)^2\|y_+\|^2+\epsilon^2\|v\|^2.
+\]
+For small $\epsilon$ the right side is strictly less than the minimum, a contradiction.
+
+Apply page 40 with $z=\log|\mathcal C|/N$, $N>0$. It passes every price test. So a \emph{single} mixture dominates the code in rate under all the budgets, proving the upper bound.
+
+\trail{InfoMinimax.lean, InfoPricesDual.lean \quad Compatible.rate\_iff in InfoMenu}
+
+\pg{FROM PRICES TO BUDGETS}{03}{Why the menu can be nested}
+A fractional optimum might appear to require two sets neither of which contains the other. We will remove crossings without violating a single budget.
+
+Take incomparable menu sets $S,T$. Both contain the reference letter. Draw independent $X,Y$ uniformly from them. Write $s=\log|S|$, $t=\log|T|$ and $U=X*Y$. As before,
+\[
+ H(U)+H(Y\mid U)=s+t.
+\]
+And for every reader,
+\[
+ H(U_i)+H(Y_i\mid U)
+       \le H(X_i)+H(Y_i)=g_i(S)+g_i(T).
+\]
+Each menu item is a square, so the reported distributions are uniform.
+
+\key{The first rate strictly increases}\quad We have $H(U)\ge s$. Equality would imply that $U$ and $Y$ are independent. All the sets $S*y$ for $y\in T$ would then agree. By the overlap at the reference letter and cancellation, the proof on page 33 forces $T\subseteq S$. Impossible. Interchanging the two roles gives $H(U)>t$ as well.
+
+\wide{These two new profiles preserve the total rate,\\use no more of any report, and have\\a first rate strictly larger than either original.}
+
+We have produced distributions, while the optimization uses actual sets. The price tests fix this mismatch on the next page.
+
+\trail{InfoProfile.lean, InfoSpread.lean \quad Compatible.spread}
+
+\pg{FROM PRICES TO BUDGETS}{04}{Reward separation among equal totals}
+The two profiles on page 43 pass the price tests individually. For the first, insert the law of $U$ in the price theorem. For the second, insert the conditional law of $Y$ for each $u$, then average. Thus two menu mixtures exist with respective mean rates
+\[
+ \alpha\ge H(U),\quad \beta\ge H(Y\mid U)
+\]
+and costs bounded by the two report profiles. In particular $\alpha>\max(s,t)$ and $\alpha+\beta\ge s+t$.
+
+Among the optimal feasible mixtures, choose one maximizing the second moment $\sum_S\lambda_S r(S)^2$. This is possible by compactness. If it uses both $S,T$, remove equal positive mass from each and insert the same mass of each new mixture.
+
+All budgets hold. Total rate cannot fall. The second moment strictly increases, since the mean of a square dominates the square of the mean and
+\[
+ \alpha^2+\beta^2>s^2+t^2.
+\]
+To check the strict step when $\alpha\le s+t$, replace $\beta$ by the smaller $s+t-\alpha$. The difference is then $2(\alpha-s)(\alpha-t)>0$. When $\alpha>s+t$ even the first square is enough.
+
+\wide{An optimal mixture exists whose positive-weight\\sets are totally ordered by inclusion.}
+That order aligns \emph{all} the costs and the reward. We are about to use one rounding decision for all of them at once.
+
+\trail{InfoShift.lean, InfoSpread.lean \quad Compatible.nest}
+
+\pg{FROM PRICES TO BUDGETS}{05}{Round the thresholds together}
+Arrange the chosen sets $S_1\supseteq\cdots\supseteq S_d$ in decreasing order. Let $p_j$ be the total mixture weight on the first $j$ sets, $p_0=0$. At length $N$ use
+\[
+             \lfloor Np_j\rfloor-\lfloor Np_{j-1}\rfloor
+\]
+copies of $S_j$. The counts sum to $N$. For any one of the nonnegative costs or the reward write its values as $g_1\ge\cdots\ge g_d\ge g_{d+1}=0$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.18cm,y=.72cm]
+\foreach \x/\w/\h in {0/2.6/3,2.6/1.8/2,4.4/2.6/1}{
+\fill[pale] (\x,0) rectangle ++(\w,\h);
+\draw[ink,line width=1pt] (\x,\h)--++(\w,0);}
+\foreach \x/\h in {1/3,2/3,3/2,4/2,5/1,6/1,7/1}{
+\fill[accent!56!white] (\x-.97,.02) rectangle (\x-.03,\h-.04);
+\draw[line] (\x,0)--(\x,3.15);}
+\draw[spot,dashed] (2.6,0)--(2.6,3.2);\draw[spot,dashed] (4.4,0)--(4.4,2.25);
+\draw[ink] (0,0)--(7.1,0);
+\node[text=ink,below,font=\small] at (3.5,-.1){Seven positions, with counts $2,\ 2,\ 3$};
+\end{tikzpicture}
+\end{center}
+
+The total lost in rounding is exactly
+\[
+ \sum_{j=1}^d (Np_j-\lfloor Np_j\rfloor)(g_j-g_{j+1}).
+\]
+Expand the right side to see the identity. Each term is nonnegative. Their sum is strictly less than $g_1$ if $g_1>0$, and zero otherwise. The price of rounding is controlled by the \emph{range}, independently of how many sets or readers there are.
+
+\trail{InfoQuantile.lean, InfoLayers.lean \quad The code sums by levels.}
+
+\pg{FROM PRICES TO BUDGETS}{06}{The one-letter guarantee}
+Use the Cartesian product of the rounded choices, in the order above. The number of messages is the product of the numbers of available letters. Each report set is also a product, so logarithms add exactly.
+
+All report costs round downward. The reward loses less than $\log|A|$ for $|A|>1$. Calling the largest feasible message count $M_N$, we get
+\[
+ \boxed{\quad NC-\log|A|<\log M_N\le NC.\quad}
+\]
+The lower bound holds for an explicit kind of code. All coordinate sets contain the same fixed letter and each contains the next. When $|A|=1$, both the rate and the logarithm are zero. Dividing through by $N$ proves convergence to $C$.
+
+\key{Can the universal loss be reduced?}\quad Take $A=\{0,1\}^m$ with $m\ge1$ and let each reader see one bit. Fix a length $N\ge1$ and a number $0\le w<1$. Give each reader $w/N$ bits per letter.
+
+At length $N$ every report count is at most $2^w<2$. All readers see fixed strings, so $M_N=1$. Yet the mixture using the whole alphabet for a fraction $w/N$ of positions and a fixed letter otherwise is feasible. It gives $NC\ge wm$ bits.
+
+Taking $w$ close to one makes the gap approach $m=\logb|A|$. These examples choose budgets for the length being tested. They rule out any uniform improvement by a fixed fraction.
+
+\trail{Questions.lean, Proof.lean \quad Proof.measurementBound, Proof.sharp}
+
+
+\pg{FROM PRICES TO BUDGETS}{07}{Back to the three strips}
+For three binary tracks let $\alpha,\beta,\gamma$ be the per-letter budgets, in bits, for $AB,BC,AC$. Order the three numbers as $l\le m\le h$. The exact long-run rate is
+\[
+ C=\min\{3,\ 1+l,\ l+m,\ (\alpha+\beta+\gamma)/2\}.
+\]
+To see this, take a uniform codeword. Write $x,y,z$ for $H(A)$, $H(B\mid A)$, $H(C\mid A,B)$, each divided by the word length. They belong to $[0,1]$. By the chain rule and conditioning,
+\[
+ x+y\le\alpha,\quad y+z\le\beta,\quad x+z\le\gamma.
+\]
+For example, $H(B\mid A)+H(C\mid A,B)\le H(B,C)$. The four bounds follow by adding constraints.
+
+To attain their minimum $C$ fractionally, start with
+\[
+ x=(C-\beta)_+,\qquad y=(C-\gamma)_+,\qquad z=(C-\alpha)_+ .
+\]
+Each is at most one. Their sum is at most $C$. With two positive terms use $C\le l+m$, with three use $2C\le\alpha+\beta+\gamma$. Raise any coordinates up to one until the sum reaches $C$. The initial lower bounds guarantee all three pair constraints at the end.
+
+At length $N$ give the tracks $\lfloor Nx\rfloor,\lfloor Ny\rfloor,\lfloor Nz\rfloor$ free bits respectively. This loses less than three bits in total. At price caps of one bit per pair, length five gives 64 messages this way. Page 21 accounts for the finite optimum of 164.
+
+\smallfoot{The offline page shows both answers. Its long-run allocation uses units of $1/24$ bit when the budgets are in twelfths.}
+
+\pg{BREAK THE RULE}{01}{Three cells already show a gap}
+Allow the input cells $(0,0),(0,1),(1,0)$. Two readers see the row and the column. Charge $1/2$ per reader. For a selection of cells the exponential of the set score is $M/\sqrt{RC}$ with $M$ cells, $R$ rows and $C$ columns.
+
+The whole board gives $3/2$. One cell gives one. Two cells give at most $\sqrt2$. Thus the best set score is $\log(3/2)$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.75cm,y=1.1cm]
+\foreach \i/\j/\v in {0/1/{1/2},1/1/{1/4},0/0/{1/4}}{
+\fill[pale,rounded corners=3pt] (\i+.02,\j+.04) rectangle ++(.96,.92);
+\node[text=ink] at (\i+.5,\j+.5){$\v$};}
+\draw[line,dashed,thick] (1.02,.04) rectangle ++(.96,.92);
+\node[text=spot] at (1.5,.5){$\times$};
+\foreach \j/\p in {0/{3/4},1/{1/4}}{
+\node[text=accent] at (\j+.5,-.36){$\p$};}
+\node[text=accent] at (2.45,1.5){$3/4$};
+\node[text=accent] at (2.45,.5){$1/4$};
+\end{tikzpicture}
+\end{center}
+
+Try the distribution in the table. Both report distributions are $(3/4,1/4)$. The probability score is
+\[
+ \tfrac34\log 3-\tfrac12\log 2
+     =\log(3/2)+\tfrac14\log(4/3).
+\]
+It beats every set. Consequently no Latin table on the three cells can respect both reports through Latin output operations.
+
+\key{An extra calculation}\quad The exact probability maximum is $\log((1+\sqrt5)/2)$. Apply the identity on page 38 to the product of square roots of the two report laws. Maximizing the sum is the largest singular value of the symmetric zero-one matrix with rows $(1,1),(1,0)$. Its top unit eigenvector is positive, so the maximizing weights are allowed.
+
+\trail{InfoCorner.lean \quad Corner.gap, Corner.impossible \quad The last calculation is written.}
+
+\pg{BREAK THE RULE}{02}{Even complete symmetry can mislead}
+Perhaps the gap comes only from the privileged corner. Try the six off-diagonal cells of a three-by-three board. Any cell can be moved to any other by permuting the three labels simultaneously. The row and column reports each get permuted too.
+
+\begin{center}
+\begin{tikzpicture}[x=1.32cm,y=1cm]
+\foreach \i in {0,1,2}{
+ \node[text=spot] at (-.35,2.5-\i){$\i$};
+ \node[text=spot] at (\i+.5,3.37){$\i$};
+ \foreach \j in {0,1,2}{
+  \ifnum\i=\j
+    \node[text=line] at (\j+.5,2.5-\i){$\times$};
+  \else
+    \ifnum\i=2 \fill[accent,rounded corners=2pt] (\j+.04,2.04-\i) rectangle ++(.92,.92);
+    \node[text=white,font=\ttfamily] at (\j+.5,2.5-\i){\i\j};
+    \else \fill[pale,rounded corners=2pt] (\j+.04,2.04-\i) rectangle ++(.92,.92);
+    \node[text=ink,font=\ttfamily] at (\j+.5,2.5-\i){\i\j};\fi
+  \fi}}
+\end{tikzpicture}
+\end{center}
+
+Charge $3/4$ per reader. For any selection of cells,
+\[
+               M^4\le 2(RC)^3.
+\]
+Here is a short check. If either dimension is one, $M$ is at most two and the other dimension equals $M$ for a nonempty selection. If both are two, the two sets of labels must intersect, so $M\le3$. For dimensions $2,3$ or $3,2$, $M\le4$. For $3,3$ use $M\le6$. Substitution proves the claim. Any full row or column gives equality.
+
+A universal power rule of the form on page 40 would imply that at length $N$,
+\[
+                    M_N^4\le 2^N(R_N C_N)^3
+\]
+for all codes, where $R_N,C_N$ count distinct report strings. Can symmetry alone force this bound?
+
+\trail{InfoSix.lean \quad Six.single, Six.symmetric}
+
+\pg{BREAK THE RULE}{03}{The first failure in one family}
+Take all $2^N$ binary strings as columns. The row is the string of all twos, with permission to change it at \emph{at most one} position. If that position has column bit $c$, set the row there to $1-c$. Here is one six-letter message.
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Column &0&1&1&0&0&1\\
+Row &2&2&\textcolor{spot}{0}&2&2&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+All cells lie off the diagonal. Each column string allows $N+1$ rows. Across all column strings the possible rows are the constant one and the two possible exceptional values at each of $N$ positions.
+\[
+ M_N=2^N(N+1),\qquad R_N=2N+1,\quad C_N=2^N.
+\]
+The proposed inequality simplifies to
+\[
+                   (N+1)^4\le(2N+1)^3 .
+\]
+It holds through $N=5$ in this family. At $N=6$ the two sides are
+\[
+                 \textcolor{spot}{2401>2197}.
+\]
+Thus a 448-message code with 13 rows and 64 columns refutes the repeated bound. No compatible Latin table exists, despite the transitive permutations.
+
+\wide{Symmetry moves one letter to another.\\The table argument combines independent inputs\\and still allows cancellation in both directions.}
+
+\trail{InfoSix.lean \quad Six.six \qquad The offline experiment displays the words.}
+
+\pg{BREAK THE RULE}{04}{Where the advantage comes from}
+Choose a uniform binary column. With probability $1-e$ put the row at 2. Otherwise make it the complement of the column. Write $h(e)$ for the binary entropy in natural units.
+
+The letter reveals the column and the independent decision to make an exception. The row reveals this decision and reveals the column only when there is an exception. Thus
+\[
+ \begin{aligned}
+ H(\text{cell})&=\log2+h(e),\\
+ H(\text{row})&=h(e)+e\log2,\\
+ H(\text{column})&=\log2.
+ \end{aligned}
+\]
+With prices $3/4$, the score becomes
+\[
+ \tfrac14\big(\log2+h(e)-3e\log2\big).
+\]
+At $e=1/9$ this is $\tfrac14\log(9/4)$, strictly larger than the set bound $\tfrac14\log2$. A rare exception can convey information more cheaply than a one-letter set can express.
+
+\key{A general reason longer words help}\quad Approximate any law by rational probabilities. For lengths clearing their denominators, take every word with exactly those frequencies. Its logarithmic count is $NH(X)+O(\log N)$ by the multinomial formula and Stirling's estimate. Each report has fixed frequencies too, so its logarithmic count is at most $NH(X_i)+O(\log N)$.
+
+Together with page 39 and continuity, this gives the maximum probability score as the limiting per-letter set score, also for arbitrary maps. For intermediate lengths append a fixed letter to each word as many times as needed. The added length for fixed rational probabilities is bounded.
+
+\smallfoot{Written analysis. The explicit six-letter violation on page 50 needs neither a limiting argument nor numerical entropy approximations.}
+
+
+\pg{TRANSFER TEST}{01}{A problem to solve without a search}
+A letter is a permutation of three cards. One reader sees whether the permutation is even or odd. Another sees the entire permutation. Both charge $t$ per bit. At which values of $t$ can winning supports of different sizes occur through the same letter?
+
+\key{Pause here}\quad There are 63 nonempty subsets and infinitely many probability distributions. Which test reduces the problem?
+
+\vspace{6pt}
+\hrule
+\vspace{6pt}
+
+\key{Solution}\quad The sign and identity maps are homomorphisms. Page 37 lets us use normal subgroups. Besides the identity and all of $S_3$, the only one is $A_3$, the even permutations. A normal subgroup containing one transposition must contain all three, hence the whole group. A nonidentity even permutation generates $A_3$.
+
+\begin{center}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Set & Signs & Full reports & Score in bits\\
+\midrule
+Identity &1&1& $0$\\
+Even permutations &1&3& $(1-t)\logb 3$\\
+All permutations &2&6& $(1-t)\logb 6-t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last two scores differ by $1-2t$. The winners change at $t=1/2$ and $t=1$. Each price has two different optimal sizes through the identity. Page 35 allows at most $\lfloor\logb 6\rfloor=2$ such values. These are therefore the only ones.
+
+\smallfoot{Written application of the normal-subgroup reduction and the tie bound. The group calculation is included so it can be checked without software.}
+
+\pg{TRANSFER TEST}{02}{Four questions to take away}
+\step{Can the same thing be measured twice?}{If the $i$th reader sees a function of the $j$th reader's report, adding prices may overcharge the shared information. Conditioning on the actual common input gives a safe direction for the inequality.}
+
+\step{What is lost when information is moved?}{In the arithmetic argument a kernel of order $k^{o(1)}$ is cheap in $\log k$ units. Try index $k^\delta$ instead. Two real copies can lose up to $2\delta$ per band. With $J$ bands the loss is bounded by $2J\delta$. In the calibrated pure case of page 11 this adds at most $J\delta/(\eta_0 q)$ to the mean.}
+
+\step{Do the equality cases survive?}{A value bound alone does not explain which letters move together. Conditional independence at equality produced the blocks, their refinement and the nesting that makes common rounding possible.}
+
+\step{Is the calculation reversible?}{Page 16 converts a code to two lists, which might throw away most of its structure. Page 17 constructs a code from every feasible pair of lists. The reverse construction is what makes that simplification exact.}
+
+\wide{\key{Try a new problem}\\
+Give an upper bound, try to realize it, and identify\\the precise compatibility condition if you cannot.}
+
+\smallfoot{The kernel exercise is conditional on the indicated size and transfer bounds still being available. The paper's original mean order theorem uses subpower index.}
+
+\pg{CHECKS}{01}{Where to enter the Lean proofs}
+The archive \code{LatinInfoLean.zip} contains the mathematical source, experiments and check logs. Start with a question and read only the indicated files under \code{MathLab/}.
+
+\entry{Page 4}{Can we fit 164?}{\lean{InfoThirtyTwo.lean} constructs the code, while \lean{InfoPlane} and \lean{InfoSlices} rule out 165. The final theorem \lean{Pairs.five} treats strings of five Booleans.}
+
+\entry{Page 21}{How can the fast formula be trusted?}{Read \lean{InfoFast.lean} from \lean{Pairs.greatest} backwards. \lean{InfoTracks} and \lean{InfoRectangles} prove the list equivalence. \lean{InfoPivot}, \lean{InfoPayments}, \lean{InfoAllocate} and \lean{InfoFill} prove that the short scan achieves its best value.}
+
+\entry{Page 31}{Why do sets suffice?}{The cancellation assumptions are in \lean{InfoScore}. Try \lean{InfoOptimal}, then \lean{InfoPrices} for the ordered inequality. The inner and outer blocks are developed in \lean{InfoBlocks} through \lean{InfoScale}.}
+
+\entry{Page 46}{What exactly is guaranteed?}{Read \lean{Questions.lean} at the archive root. Its definitions of \lean{MeasurementBound} and \lean{Sharp} need no entropy terminology. \lean{Proof.lean} connects them to \lean{Compatible.one\_letter} and \lean{Bits.sharp}.}
+
+\entry{Page 50}{Can symmetry replace cancellation?}{Read \lean{InfoSix.lean}, especially \lean{Six.single} and \lean{Six.six}. The construction uses an optional exceptional position.}
+
+\smallfoot{Only the numerical implications in \lean{InfoTransfer.lean} formalize material from pages 5--11. No OpenAI proof module is needed for this finite study.}
+
+\pg{CHECKS}{02}{What was checked}
+The 51 Lean source files built with Lean 4.34.1 and the pinned Mathlib dependencies. All 51 modules were replayed with \code{leanchecker}. The 51 selected statements in \code{targets.txt} reported the usual foundational axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+An independent checker, Nanoda, accepted the exported environment of 20,465 declarations required for these targets. Exports from a working tree and a fresh build gave the same decompressed digest. The included verification command reproduced it.
+
+\key{Deliberate failure}\quad For the sharpness example every permitted code has exactly one message. Change that claim to two while keeping the proof. Lean rejects the type. Editing the corresponding argument in the serialized statement also makes the independent checker reject it.
+
+\key{The executable examples}\quad The JavaScript on the offline page is a separate implementation. The tests cover all 187,500 slider combinations. They compare the rate calculation with a separate grid search, rotate the three tracks, check report counts, and test the ends of every block of the encoder.
+
+The finite solver was also compared with decreasing-list enumeration on 5,727 cases and with every subset of six small boxes. All 164 messages in the illustrated construction were enumerated. The page was exercised at six browser widths from 320 to 1,250 pixels.
+
+\smallfoot{See \code{README.md} for versions, commands and limits. These checks establish the stated formal theorems and test the implementation. They cannot validate a translation of an unrelated geometric theorem.}
+
+\pg{SOURCES}{01}{Where the ideas came from}
+\step{The arithmetic motivation.}{OpenAI, \oa{preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/paper.pdf}{\emph{Monodromy and algebraic relations among periods}}, 11 December 2026. See \mono{1924}{measuring two filtrations}, \mono{2313}{flag states}, \mono{2633}{comparison of transverse filtrations}, \mono{2972}{mean order} and \mono{3209}{period orbit}. The \oa{lean/docs/382.md\#L24}{formal scope statement} is important. The extra measurement on page 11 is an application under the stated premises.}
+
+\step{Projections and integer counts.}{Loomis and Whitney, \src{https://doi.org/10.1090/S0002-9904-1949-09320-5}{\emph{An inequality related to the isoperimetric inequality}} (1949). Frohmader, \src{https://arxiv.org/abs/1006.4689v1}{\emph{Flag $f$-vectors of three-colored complexes}}, especially the introduction and Theorem 2.25. The exact scan here is a separate derivation for the maximum with three pair budgets.}
+
+\step{Finite group inequalities.}{Michael Christ, \src{https://arxiv.org/abs/1307.8442v1}{\emph{The optimal constants in Hölder--Brascamp--Lieb inequalities for discrete Abelian groups}}, Theorems 1.1 and 1.2. Jonathan Bennett and Eunhee Jeong, \src{https://arxiv.org/abs/2011.13762v1}{\emph{Fourier duality in the Brascamp--Lieb inequality}}, Propositions 6.1--6.3, on finite groups and convolution.}
+
+\step{Entropy and mixing.}{Carlen and Cordero-Erausquin, \src{https://arxiv.org/abs/0710.0870v2}{\emph{Subadditivity of the entropy and its relation to Brascamp--Lieb type inequalities}}, Theorem 2.1. Liu, Courtade, Cuff and Verdú, \src{https://arxiv.org/abs/1702.06260v3}{\emph{Information-theoretic perspectives on Brascamp--Lieb inequality and its reverse}}, on duality and the doubling argument.}
+
+\smallfoot{The work above is an exercise in applying and checking ideas. I have not established priority for the extensions or the proofs.}
+\end{document}
+

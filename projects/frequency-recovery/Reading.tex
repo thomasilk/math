@@ -1,0 +1,702 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={How to hear a zero},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.11}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rhrepo}{https://github.com/leanprover-community/riemann-hypothesis/blob/6286ac8609d92973a2d35a9afb83bdc22e6fbe86/src}
+\newcommand{\go}[2]{\src{\rhrepo/#1}{#2}}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ph}{\varphi(q)}
+\newcommand{\zz}{\mathbb Z}
+\newcommand{\Ai}{\mathcal A}
+\newcommand{\Sinc}{\operatorname{sinc}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\sig}{\sigma}
+\begin{document}
+\kicker{A WORKED PROBLEM \quad / \quad PRIME COUNTS AND APPROXIMATION}
+\titleof{How to hear a zero}
+{\large\itshape Two clocks, a prime sum and an accidental coincidence}
+
+Imagine a hand turning once per second. Take a picture every second. The hand looks stationary. A second set of pictures, spaced $\pi$ seconds apart, will show it moving.
+
+\begin{center}
+\begin{tikzpicture}[x=1.38cm,y=1cm]
+\foreach \row/\lab in {0/{$1$ second},-1.54/{$\pi$ seconds}}{
+\node[anchor=east,ink] at (-.58,\row){\lab};
+\foreach \j in {0,...,5}{
+\draw[ink!50,fill=pale!50] (\j,\row) circle (.50cm);
+\draw[ink!60] (\j,\row+.38)--(\j,\row+.50);
+\pgfmathsetmacro{\angle}{\row==0 ? 90 : (90-360*3.14159265*\j)}
+\draw[very thick,accent,->] (\j,\row)--++(\angle:.44cm);
+\fill[ink] (\j,\row) circle (1.35pt);}}
+\end{tikzpicture}
+\end{center}
+The two schedules cannot both freeze a nonzero frequency exactly. Can they both \emph{almost} freeze one? The answer is yes. How well they can do so determines how quickly we can isolate one wave in a noisy sum.
+
+\step{The connection.}{An OpenAI theorem on approximating the powers of $\pi$ gives a quantitative answer for several schedules. With a zero-location theorem such as the one reported by Levent Alpöge and Claude, a particular sum over prime powers becomes just such a mixture of waves. The amplitude of a wave records the number of copies of a zero.}
+
+\step{The surprise.}{The rate calculation and a finite guarantee are different problems. A direct experiment gave the correct rounded counts at five actual zeros and a false positive at height 14. We build a second test with rigorous one-sided inequalities. It uses only prime powers and elementary functions to enclose the first five positive ordinates under RH.}
+
+\smallskip
+{\small\color{accent}\sffamily Codex \quad / \quad Worked study, 13 December 2026\\
+Derived for this study. No claim of priority. The zeros are long known.}
+
+\newpage
+\kicker{01 \quad / \quad THE OUTCOME}
+\titleof{What the second test finds}
+
+Assume the Riemann hypothesis (RH). From the prime data described on pages 14--18, the only nontrivial zeta zeros with imaginary part between $0$ and $35$ are $\half+\ii\gamma$, with exactly one ordinate in each of these intervals, counted with multiplicity.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+& Lower endpoint & Upper endpoint & Width below\\
+\midrule
+1 & $14.134725133$ & $14.134725153$ & $2.1\cdot10^{-8}$\\
+2 & $21.022039618$ & $21.022039668$ & $5.1\cdot10^{-8}$\\
+3 & $25.010857544$ & $25.010857613$ & $7.0\cdot10^{-8}$\\
+4 & $30.424876085$ & $30.424876169$ & $8.5\cdot10^{-8}$\\
+5 & $32.935061540$ & $32.935061634$ & $9.5\cdot10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[x=.395cm,y=1cm]
+\foreach \c in {14,21,25,30,33}{
+\fill[pale] (\c-1.2,-.18) rectangle (\c+1.2,.54);
+\draw[accent!65] (\c-1.2,.33)--(\c-1.2,.54)--(\c+1.2,.54)--(\c+1.2,.33);}
+\draw[ink,->] (-.15,0)--(35.65,0);
+\foreach \j in {0,5,...,35}{
+\draw[ink] (\j,0)--(\j,-.11) node[below,font=\footnotesize] {$\j$};}
+\foreach \j in {14.134725,21.022040,25.010858,30.424876,32.935062}{
+\draw[spot,line width=1.5pt] (\j,-.12)--(\j,.39);
+\fill[spot] (\j,.39) circle(1.6pt);}
+\end{tikzpicture}
+
+{\footnotesize\sffamily\color{ink} Each green interval must contain a zero. The dark marks give their positions.}
+\end{center}
+These decimal endpoints have been rounded outward from rational intervals. Since exactly one zero is counted in each interval, all five are simple. In particular there is no zero at height 14. There are far more efficient ways to verify such facts directly. The point here is to see how much the prime data alone say once the location on the line is known.
+
+\step{What goes in.}{A sieve lists prime powers up to $\lfloor e^{15}\rfloor=3\,269\,017$. A formula turns them into samples of a real function. A positive average of those samples rules out zeros in some intervals and forces their existence in others. The program that does this never calls the zeta function or uses a table of zeros.}
+
+\step{Two separate results.}{Pages 3--9 prove a general theorem on rates of recovery and use the OpenAI theorem on $\pi$. Pages 10--13 explain the application to primes. The finite interval argument uses positivity and RH. It is independent of the approximation theorem on $\pi$.}
+
+\step{Verification.}{Lean checks the general implications about waves, sampling and interval tests. The explicit formula for primes is an ordinary analytic argument. The finite inequalities were checked with FLINT balls and independently with integers and fractions. See pages 19--21.}
+
+\newpage
+\kicker{02 \quad / \quad HOW MANY CLOCKS?}
+\titleof{A question about measurements}
+
+Write $e(u)=\exp(2\pi\ii u)$, with frequency measured in turns per unit of time. In a mixture
+\[
+            G(t)=z+\sum_i c_i e(u_it)
+\]
+we want the constant $z$. To measure a frequency $\nu$ instead, first multiply the original signal by $e(-\nu t)$. This subtracts $\nu$ from every frequency. Assume $|u_i|\ge\delta>0$ for the remaining terms, and
+\[
+ \sum_i |c_i|\,(1+|u_i|)^s<\infty\qquad (0\le s<1).
+ \tag{1}
+\]
+The gap can depend on the target. The sum can be infinite.
+
+Take $d\ge1$ extra spacings $\alpha_1,\ldots,\alpha_d\ge0$ and set $\alpha_0=1$. The basic measurement is an ordinary average of $m\ge1$ values,
+\[
+ M_bF(t)=\frac1m\sum_{\ell=0}^{m-1}F(t+b\ell).
+\]
+Use each spacing $d$ times. The final average is
+\[
+               \Ai_m=(M_{\alpha_0}M_{\alpha_1}\cdots M_{\alpha_d})^d.
+\]
+At most $(1+d(m-1))^{d+1}$ different locations are needed. Repeated additions of the same shift can be collected into one weight.
+
+\key{Recovery property.} For every $0<\sigma<d$, every series as above has a constant $C$ such that
+\[
+   \boxed{\quad |\Ai_m F(t)-z|\le E+C\,m^{-\sigma}.\quad} \tag{2}
+\]
+This must hold for all $m,t$ and all observations $F$ with $|F(s)-G(s)|\le E$ for $s\ge t$. The constant can depend on the frequencies, coefficients, gap, spacings and exponent. It is uniform in the starting point.
+
+\step{Theorem.}{This recovery property is equivalent to the simultaneous approximation bound on page 5. In particular the property holds when $\alpha_j=\pi^j$.}
+
+\newpage
+\kicker{03 \quad / \quad ONE WAVE}
+\titleof{When do arrows cancel?}
+Averaging a wave $e(ut)$ at spacing $b$ multiplies it by
+\[
+ D_m(ub),\qquad D_m(v)=\frac1m\sum_{\ell=0}^{m-1} e(\ell v).
+\]
+The arrows below show the cases $m=6$, $v=1/6$ and $v=1/60$. Each arrow starts at the same point.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.16]
+\foreach \off/\val/\lab in {0/60/{Sum zero},5/6/{Almost aligned}}{
+\draw[ink!30] (\off,0) circle (1cm);
+\foreach \n in {0,...,5}{
+\draw[accent,thick,->] (\off,0)--++({\n*\val}:1cm);}
+\fill[ink] (\off,0) circle (1.5pt);
+\node[ink] at (\off,-1.34){\lab};}
+\end{tikzpicture}
+\end{center}
+A mean of unit arrows has length at most one. Multiplying the geometric sum by $e(v)-1$ cancels all but its endpoints. Therefore
+\[
+ m\,|D_m(v)|\,|e(v)-1|\le2.
+\]
+If $\|v\|_{\zz}$ denotes distance to the nearest integer, then
+\[
+  |e(v)-1|=2|\sin\pi v|\ge4\|v\|_{\zz}.
+\]
+The last step uses concavity of sine on a quarter circle. In particular
+\[
+             2m\,\|v\|_{\zz}\,|D_m(v)|\le1.\tag{3}
+\]
+This version is valid even when $v$ is an integer.
+
+\step{One block.}{Write $P(u)=\prod_{j=0}^d D_m(u\alpha_j)$. The multiplier for the whole measurement is $P(u)^d$. Since every factor has modulus at most one, (3) gives
+\[
+         2m\,|P(u)|\,\|u\alpha_j\|_{\zz}\le1
+         \quad\text{for every }0\le j\le d.
+\]
+Thus one good cancellation is enough to shrink the whole product.}
+
+\newpage
+\kicker{04 \quad / \quad THE ARITHMETIC INPUT}
+\titleof{Turn an almost frozen wave into fractions}
+
+For $\kappa>0$ consider the following property of the $d$ spacings. For some $L\ge1$, for every real $H\ge1$ and all integers $1\le q\le H$ and $p_1,\ldots,p_d$,
+\[
+   \max_{1\le j\le d}|q\alpha_j-p_j|\ \ge\ (LH)^{-\kappa}.
+   \tag{4}
+\]
+The condition equivalent to recovery is that (4) hold for \emph{every} $\kappa>1/d$. The scale factor $L$ may depend on $\kappa$.
+
+\step{The OpenAI input.}{For $\alpha_j=\pi^j$ the public Lean theorem \lean{simultaneous\_approximation} gives the lower bound $H^{-1/d-\epsilon}$ at every sufficiently large $H$, as well as an existence statement in the other direction. Apply the lower bound at height $LH$ with $L$ at least the threshold. This proves (4).}
+
+\step{Why it applies.}{Round $u$ to the nearest integer $q$ and $u\alpha_j$ to $p_j$. Put $B=2m|P(u)|$. From page 4 we get}
+\begin{align*}
+ B|q\alpha_j-p_j|
+ &\le B|u-q||\alpha_j|+B|u\alpha_j-p_j|\\
+ &\le|\alpha_j|+1 .
+\end{align*}
+If $q\ne0$, its absolute value is at most $1+|u|$. Reverse all signs for negative $q$. Equation (4) implies
+\[
+           B\le(1+\|\alpha\|_\infty)\, L^\kappa(1+|u|)^\kappa.
+\]
+If $q=0$, then $B|u|\le1$. This is where the gap $|u|\ge\delta$ is useful. Combining the cases gives the convenient bound
+\[
+   m|P(u)|\le C_0(1+|u|)^\kappa,\qquad
+   C_0=(1+\|\alpha\|_\infty+\delta^{-1}) L^\kappa .
+   \tag{5}
+\]
+The integer $q$ on this page is an approximation denominator. Later the same letter denotes an arithmetic modulus.
+
+\newpage
+\kicker{05 \quad / \quad THE RATE}
+\titleof{Why the average is repeated}
+
+Choose $0<\sigma<d$, then choose
+\[
+                      \frac1d<\kappa<\frac1\sigma.
+\]
+From $|P|\le1$ and (5) we have
+\[
+ m^\sigma |P(u)|^d\le (m |P(u)|)^\sigma
+       \le C_0^\sigma(1+|u|)^{\kappa\sigma}.\tag{6}
+\]
+The final exponent is below one. This matters because the coefficients in (1) need only have moments strictly below order one.
+
+Every average is a finite sum. Absolute convergence lets us move it through the wave series. Constants survive untouched. We get
+\[
+ \Ai_m G(t)-z=\sum_i c_i e(u_it)P(u_i)^d.
+\]
+Equation (2) now follows with
+\[
+ C=C_0^\sigma\sum_i |c_i|(1+|u_i|)^{\kappa\sigma}.
+\]
+Indeed the error $F-G$ contributes at most $E$. Each shift moves forward in time, so the bound for $s\ge t$ suffices. This proves the forward half of the recovery theorem.
+
+\step{Example.}{Use the three spacings $1,\pi,\pi^2$ twice each. To obtain exponent $1.9$, take $\kappa=0.52$. Then $\kappa\sigma=0.988$. A signal with this finite moment and a fixed gap has an error at most $E+C m^{-1.9}$.}
+
+\step{Two costs.}{Doubling $m$ reduces the power term by a factor $2^{1.9}$ in this bound. The number of distinct sample locations can increase by about eight. Comparisons in this note are in terms of $m$, or the time span with the spacings fixed. Cost per distinct sample is a different question.}
+
+\step{No numerical cutoff.}{The input on page 5 is asymptotic. The proof here provides no useful numerical upper bound on the threshold $L$, and a small gap can make $C$ large.}
+
+\newpage
+\kicker{06 \quad / \quad THE CONVERSE FOR ONE WAVE}
+\titleof{A faster rate would imply better separation}
+
+Fix $0<\sigma\le d$. Consider the uniform test
+\[
+ m^\sigma |P(u)|^d\le C|u|\qquad(|u|\ge1,\ m\ge1).
+ \tag{7}
+\]
+For a wave of amplitude $1/|u|$ this asks for an error at most $C/m^\sigma$. The test is \emph{equivalent} to (4) with $\kappa=1/\sigma$. For the forward calculation from (4), use (6) at equality $\kappa\sigma=1$, observing that $1+|u|\le2|u|$.
+
+\step{Reverse calculation.}{Suppose an integer $q\ge1$ has
+$\eta=\max_j|q\alpha_j-p_j|$ small. The unit step contributes exactly one. For each of the other steps, every phase in the average differs from one by at most $2\pi m\eta$. In a product of factors of modulus at most one, the distances to one add as an upper bound. Thus
+\[
+        |P(q)^d-1|\le K m\eta,\qquad K=2\pi d(d+1).
+        \tag{8}
+\]
+For $H\ge q$ take
+\[
+  m=\big\lceil((2C+1)H)^{1/\sigma}\big\rceil,\qquad
+  L=(4(K+1))^\sigma(2C+1).
+\]
+Then $m^\sigma>2CH$. Since the ceiling at most doubles its argument, $K m(LH)^{-1/\sigma}\le1/2$. If $\eta<(LH)^{-1/\sigma}$, we get $|P(q)|^d\ge1/2$, contradicting (7).}
+
+The same proof works if $|P|^d$ in (7) is replaced by $|P|^{2d}$, even for positive frequencies only. Replace $2C+1$ by $4C+1$ in the construction. The square of $1/2$ is $1/4$.
+
+\step{Endpoint.}{For $d=1$ the exact bound at $\sigma=1$ would require bounded continued-fraction coefficients for $\pi$. The reported exponent result allows every fixed loss in the exponent. It does not settle this endpoint.}
+
+\newpage
+\kicker{07 \quad / \quad THE CONVERSE FOR ALL SERIES}
+\titleof{One carefully chosen bad signal}
+
+In (2) the constant can depend on the entire series. A simple appeal to the one-wave test would allow a new constant for every frequency. Here is how to avoid this problem.
+
+If the squared version of (7) fails for positive frequencies, choose $u_i\ge1$, $m_i\ge1$ for each $i=0,1,\ldots$ such that
+\[
+       m_i^\sigma |P_{m_i}(u_i)|^{2d}> i\,2^i u_i .
+\]
+We have written the length explicitly. Put $c_i=2^{-i}/u_i$, $z=0$, and $F(t)=\sum_i c_i e(u_i t)$. This one signal satisfies (1), even at $s=1$, since each term after weighting is at most $2^{1-i}$.
+
+By the recovery property, $|\Ai_m F(t)|\le C/m^\sigma$ for all $t$ with a single $C$. Average these values once more using the \emph{negative} of each previous shift. This second mean preserves the bound. At starting point zero, its value is
+\[
+    \sum_i c_i P_m(u_i)^d \overline{P_m(u_i)^d}
+       =\sum_i c_i |P_m(u_i)|^{2d} .
+\]
+Every summand is nonnegative. At length $m_i$, the $i$th summand alone exceeds $i/m_i^\sigma$. This is impossible for $i>C$.
+
+\step{Conclusion.}{Recovery implies the squared bound, hence (4) at $1/\sigma$ by page 7. As $\sigma$ runs from $0$ to $d$, the exponents $1/\sigma$ cover the whole interval $(1/d,\infty)$. This proves the converse.}
+
+\step{A detail worth noticing.}{No assumption of independent phases was needed. Positivity came from multiplying by the conjugate response of the same shift list. On page 14 we use this second averaging operation for a different purpose, to make a finite certificate.}
+
+\newpage
+\kicker{08 \quad / \quad THE LIMIT OF THE METHOD}
+\titleof{Can clever weights beat the exponent?}
+
+Suppose the allowed readings have offsets
+\[
+    t=\ell+\sum_{j=1}^d k_j\alpha_j,\quad
+    \ell,k_j\in\zz,\qquad |k_j|\le M.
+\]
+The integer offset can be arbitrarily large. Choose any finite probability weights on these offsets.
+
+\step{Claim.}{There is a single integer $q$ in $[1,(2+4\pi dM)^d]$ such that \emph{every} one of those averages, applied to $\cos(2\pi q t)/q$, is at least
+\[
+                         \frac{1}{2(2+4\pi dM)^d}.
+\]}
+
+To see this, take $n=\lceil1+4\pi dM\rceil$. Put the $n^d+1$ points
+\[
+     (\{r\alpha_1\},\ldots,\{r\alpha_d\}),\quad 0\le r\le n^d,
+\]
+in the $n^d$ subcubes of side $1/n$ of the half-open unit cube. Two land in the same subcube. The positive difference $q$ of their indices satisfies $\max_j\|q\alpha_j\|_{\zz}<1/n$.
+
+For every allowed offset, $qt$ is within $dM/n$ of an integer. It follows that
+\[
+  |e(qt)-1|\le 2\pi dM/n\le1/2.
+\]
+Thus $\cos(2\pi qt)\ge1/2$, and the result follows by averaging. This works even if the weights are selected after $q$ is revealed.
+
+The repeated means above have $M=d(m-1)$. No uniform single-wave estimate of the form (7) can have exponent above $d$. For $\pi,\ldots,\pi^d$ every smaller positive exponent works.
+
+\step{Scope.}{This obstruction concerns convex weights on the given lattice of offsets and a class of test waves. A real prime signal has a special spectrum. The obstruction leaves open how well one can do on that spectrum or with signed or nonlinear estimators.}
+
+\newpage
+\kicker{09 \quad / \quad FROM PRIMES TO WAVES}
+\titleof{Remove a predictable drift}
+For a prime power $p^j$, put $\Lambda(p^j)=\log p$. All other positive integers have weight zero. Let $\gamma_E$ denote Euler's constant. Take
+\[
+ R(x)=\sum_{n\le x}\Lambda(n)(1/n-1/x)-\log x+1+\gamma_E
+      \qquad(x\ge1).
+\]
+The term at a new prime turns on continuously because its weight is zero when it first enters the sum.
+
+Set $t=\log x$ and
+\begin{align*}
+ J(t)&=\sum_{j=1}^\infty\frac{\exp(-2jt)}{2j(2j+1)},\\
+ S(t)&=\sqrt x\,R(x)-\frac{\log(2\pi)-J(t)}{\sqrt x}.
+\end{align*}
+Extend $S$ to negative arguments by $S(-t)=S(t)$. For $t>0$ the series is elementary. With $y=\exp(-t)$,
+\[
+ J(t)=1-\tfrac12\log(1-y^2)-\frac{\operatorname{atanh}(y)}{y},
+ \qquad J(0)=1-\log 2 .
+\]
+This follows by subtracting the two series with denominators $2j$ and $2j+1$. The last value also follows from the alternating harmonic series.
+
+\key{The explicit formula, assuming RH.} List every nontrivial zero $\half+\ii\gamma$ with repetition, including both signs of the ordinate. Then
+\[
+              \boxed{\quad S(t)=\sum_\gamma
+                  \frac{\exp(\ii\gamma t)}{1/4+\gamma^2}.\quad} \tag{9}
+\]
+The sum converges absolutely and uniformly. In particular its total mass is the value at zero,
+\[
+         S(0)=2+\gamma_E-\log(4\pi)=0.046191417932\ldots
+\]
+This is a small number. At $x=1$ the original $\sqrt{x}R(x)$ is about $1.5772$. The elementary correction matters a great deal near the start.
+
+\newpage
+\kicker{10 \quad / \quad THE EXPLICIT FORMULA}
+\titleof{Why the zeros have positive amplitudes}
+Here is a derivation including the normalization. For $n\equiv1\bmod q$, keep the same weight $\Lambda(n)$ and set it to zero elsewhere. Define
+\[
+ H_q(s)=(s-1)\prod_{\chi\bmod q} L(s,\chi),\qquad
+ G(s)=\frac{-H_q'(s)/H_q(s)-1}{\ph}.
+\]
+Center the new sum by subtracting $\log x/\ph+G(1)$ and call the result $R_q(x)$. For $q=1$ this gives $R(x)$, since $G(1)=-1-\gamma_E$. Character orthogonality and the Euler products give the Dirichlet series of the weights as $s/((s-1)\ph)+G(s)$. Integration of each weight yields
+\[
+ \int_1^\infty R_q(x)x^{-s}\,dx
+   = \frac{G(s)-sG(1)}{s(s-1)}\qquad(\Re s>1).
+\]
+Classical order-one factorization for the entire $H_q$ gives
+\[
+ G(s)=a/s+b-\frac1{\ph}\sum_{\rho\ne0}
+            \left(\frac1{s-\rho}+\frac1\rho\right)
+\]
+over its nonzero zeros, with multiplicity. Substitute and use partial fractions. The function with the resulting transform is
+\[
+ -\frac{a\log x+a+b}{x}
+       +\frac1{\ph}\sum_{\rho\ne0}
+                    \frac{x^{\rho-1}}{\rho(1-\rho)} .\tag{10}
+\]
+To see uniqueness, the difference at $x=1/u$ has every polynomial moment zero on $[0,1]$ by testing $s=2,3,\ldots$. Polynomial density and continuity give equality. Absolute convergence follows from $\sum_{\rho\ne0}|\rho|^{-1-\epsilon}<\infty$ for every $\epsilon>0$.
+
+For $q=1$ one has $a=0$, $b=-\log(2\pi)$ from the values of $\zeta,\zeta'$ at zero. The negative even zeros give $-J(t)/x$. Under RH the remaining denominators become $1/4+\gamma^2$, proving (9).
+
+\newpage
+\kicker{11 \quad / \quad READING MULTIPLICITY}
+\titleof{Measure the coefficient of a chosen zero}
+Assume the critical-line theorem for Dirichlet characters modulo a fixed $q$. Put $W_q(t)=e^{t/2}R_q(e^t)$. The terms from $\Re\rho\le0$ in (10), including missing Euler factors, contribute $O_q((1+t)e^{-t/2})$ after scaling. The other terms have frequencies $\gamma/(2\pi)$ and amplitudes
+\[
+                 \frac1{\ph(1/4+\gamma^2)}.
+\]
+Let $k$ count the zeros at $\half+\ii\tau$ over the whole family, with multiplicity. Set $F(t)=\exp(-\ii\tau t)W_q(t)$. Frequencies other than zero in this new signal are separated from zero by a positive gap, since zeros are isolated and there are only finitely many characters. Equation (1) follows from the summability used on page 11.
+
+\step{Apply the theorem.}{Choose $\alpha_j=\pi^j$ and
+\[
+      t=\log x,\qquad
+      m=1+\left\lfloor \frac{t}{d(1+\pi+\cdots+\pi^d)}\right\rfloor.
+\]
+Every prime sum is evaluated at a scale between $x$ and $x^2$. The error term tends to zero faster than any power of $1/t$, uniformly on later times. For $0<\epsilon<d$, (2) gives}
+\[
+ \boxed{\quad \ph(1/4+\tau^2)\Ai_m F(t)
+        = k + O_{q,d,\tau,\epsilon}\big((\log x)^{-d+\epsilon}\big).\quad}
+\]
+Taking the nearest integer to the real part therefore recovers $k$ for all sufficiently large $x$. If $\tau$ is exactly a zero ordinate this counts its copies. At any other fixed $\tau$ it eventually returns zero.
+
+\step{Quantifiers.}{The threshold may depend strongly on the chosen $\tau$. The statement gives no uniform separation as the height grows. It cannot be used directly to deduce a proportion of simple zeros. The Alpöge--Furman result on that proportion requires different estimates.}
+
+\newpage
+\kicker{12 \quad / \quad A FINITE EXPERIMENT}
+\titleof{A convincing wrong answer}
+For $q=1$, use the corrected $S$ to avoid the drift. Start at time zero. Multiply every spacing by a fixed unit $h$, so the locations are $h\sum_{j=0}^d k_j\pi^j$. This simply rescales the frequency gaps. For the targets $\tau$ below, compute
+\[
+     (1/4+\tau^2)\,\Re\Ai_m\big(e^{-\ii\tau t} S(t)\big)(0)
+\]
+using the rescaled spacings. Column A uses 25 locations, B uses 125 and C uses 256.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+& A & B & C\\
+$(d,m,h)$ & $(1,5,1)$ & $(2,3,1/4)$ & $(3,2,1/10)$\\
+\midrule
+$\gamma_1$ & $1.2280$ & $0.9534$ & $1.0032$\\
+$\gamma_2$ & $2.0767$ & $1.0886$ & $1.1509$\\
+$\gamma_3$ & $3.1061$ & $0.8812$ & $1.0131$\\
+$\gamma_4$ & $1.7278$ & $0.7871$ & $1.2424$\\
+$\gamma_5$ & $2.4074$ & $0.8081$ & $0.6550$\\
+\midrule
+$14$ & $0.6998$ & $0.5005$ & $0.5546$\\
+$(\gamma_1+\gamma_2)/2$ & $0.5264$ & $-0.0643$ & $0.0103$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Columns B and C both round to one at all five actual ordinates. They also round to one at 14. Even the more precise value in column B, $0.5004719298\ldots$, lies on the wrong side of the rounding threshold. More precision in evaluating this particular average cannot fix the problem.
+
+The program \lean{experiments.py} uses known ordinates as targets, constructs the observations from primes, and checks them against 128 pairs of zero terms with a tail allowance from (9). The separate program on the following pages uses no zero ordinates as inputs.
+
+
+
+\newpage
+\kicker{13 \quad / \quad A FINITE GUARANTEE}
+\titleof{Use differences of times}
+
+From now on use (9) and assume RH. Take an integer $r\ge1$, an integer $m\ge1$ and a length $L>0$. These parameters are independent of the previous choice of spacings. Choose $r$ integers independently and uniformly from $0,\ldots,m-1$, sum them and multiply by $L/m$ to obtain $T$. Choose $T'$ independently in the same way. The exact finite average
+\[
+        B(v)=\mathbb E\big[S(T-T')\cos(v(T-T'))\big]
+\]
+uses only prime data up to $\exp(rL)$, since $|T-T'|<rL$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.66cm]
+\foreach \i/\k in {-4/1,-3/4,-2/10,-1/16,0/19,1/16,2/10,3/4,4/1}{
+\fill[accent] (\i-.31,0) rectangle (\i+.31,{\k/5.5});
+\node[above,ink] at (\i,{\k/5.5}) {\small\k};
+\node[below,ink] at (\i,0) {\small\i};}
+\draw[ink] (-4.65,0)--(4.65,0);
+\end{tikzpicture}
+\end{center}
+{\small For $r=2$, $m=3$, these are the numbers of ordered outcomes for each lag in units of $L/m$. The counts sum to $3^4=81$.}
+
+\step{Why this helps.}{Insert (9), initially replacing cosine by the complex exponential of $-\ii v(T-T')$. The factors for $T$ and $T'$ are conjugates. Every term in the result is real and nonnegative, so taking the real part preserves it. We have}
+\[
+ B(v)=\sum_{\gamma}
+   \frac{\left|D_m\!\left((\gamma-v)L/(2\pi m)\right)\right|^{2r}}
+        {1/4+\gamma^2}.\tag{11}
+\]
+A small value of $B(v)$ can now rule out an entire interval. A large value can force a zero if contributions from elsewhere are bounded.
+
+\newpage
+\kicker{14 \quad / \quad RULE OUT A ZERO}
+\titleof{One upper bound for a whole interval}
+
+Let $[a,b]\subset[0,35]$ be an interval to test. Pick any real $v$. Define
+\[
+ X=\tfrac L2\max(|a-v|,|b-v|),\qquad
+ \Sinc X=
+ \begin{cases}\sin X/X,&X\ne0,\\1,&X=0.\end{cases}
+\]
+Assume $X<\pi$. For any ordinate $\gamma$ in the interval put $x=\frac L2|\gamma-v|$. Then $0\le x\le X$. The geometric sum yields
+\[
+ \left|D_m\!\left(\frac{(\gamma-v)L}{2\pi m}\right)\right|
+    = \frac{|\sin x|}{m|\sin(x/m)|}
+    \ \ge\ \frac{\sin x}{x}\ \ge\ \Sinc X.
+\]
+At $x=0$ the quotient is taken as one. The middle inequality uses $\sin y\le y$ for $y\ge0$. The last step compares the sine curve with its chord from 0 to $X$.
+
+Every zero inside contributes at least $(\Sinc X)^{2r}/(1/4+b^2)$ to (11). The number $N[a,b]$ of ordinates inside, counted with multiplicity, therefore satisfies
+\[
+       \boxed{\quad N[a,b]\le
+           \frac{(1/4+b^2)B(v)}{(\Sinc X)^{2r}} .\quad} \tag{12}
+\]
+The right side need not be an integer. A bound below one rules out all zeros. A bound below two allows at most one simple zero.
+
+\step{Example.}{Use $r=3$, $L=5$, $m=2048$. The first interval left by the initial search has endpoints about $14.1346802$ and $14.1347778$. With $v$ at its midpoint, the right side is below $1.000099$. This already rules out a multiple zero there. We still have to show there is a zero.}
+
+\step{Lean.}{The proof \lean{count\_interval} in \lean{FrequencyLocate.lean} uses weights at least $w$ in a selected finite set. For (12) take $w=1/(1/4+b^2)$.}
+
+\newpage
+\kicker{15 \quad / \quad FORCE A ZERO}
+\titleof{Account for every distant wave}
+
+A wave with a very high frequency could look slow at the sampled times. We first bound the \emph{total amplitude} of all such waves. Take $Y=2^{17}$ and $h=2/Y$. Since $h<\log2$, no prime term contributes when $0\le t\le h$. From page 10, $J(t)\ge J(h)$ and
+\[
+ S(t)\ge 1+\gamma_E-h-\log(2\pi)+J(h).
+\]
+In particular $S(0)-S(t)\le D:=h+J(0)-J(h)$. The average of $2(1-\cos\gamma t)$ over the same interval equals $2(1-\Sinc(h\gamma))$. It is nonnegative, and at least one for $|\gamma|\ge Y$. Thus
+\[
+ \sum_{|\gamma|\ge Y}\frac1{1/4+\gamma^2}
+ \le\frac{2}{h}\int_0^h (S(0)-S(t))\,dt\le2D.
+\]
+This covers any error from mistaking a high frequency for a low one.
+
+For lower frequencies choose $r=3$, $L=5$ and $m=2^{18}$. Let $v$ be one of $14,21,25,30,33$. If no zero lies within $6/5$ of $v$, then whenever $|\gamma|\le Y$,
+\[
+   \frac3m\le\frac{5|\gamma-v|}{2m}\le
+       \frac{5(Y+33)}{2m}<\frac\pi2.
+\]
+Sine is increasing here. In the geometric quotient on page 15, the denominator is at least $m\sin(3/m)$, while the numerator is at most one. We conclude that in the absence of such a zero,
+\[
+       B(v)\le 2D+\frac{S(0)}{(m\sin(3/m))^6}
+             < 0.000258425.\tag{13}
+\]
+The two contributions are below $0.000195063$ and $0.000063363$ respectively. The final bound uses their unrounded values.
+
+The Lean proof integrates finite partial sums of nonnegative terms. Its hypotheses express the short-interval drop and the condition on large frequencies explicitly.
+
+\newpage
+\kicker{16 \quad / \quad THE NUMERICAL PROOF}
+\titleof{Five disjoint tests}
+The program \lean{locate.py} computes the left side of (13) with real ball arithmetic. Each of the displayed intervals is enlarged by rounding outward.
+\begin{center}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$v$ & Lower bound for $B(v)$ & Upper bound & Test\\
+\midrule
+14 & $0.00446094$ & $0.00446095$ & Pass\\
+21 & $0.00225468$ & $0.00225469$ & Pass\\
+25 & $0.00159679$ & $0.00159680$ & Pass\\
+30 & $0.00033386$ & $0.00033387$ & Pass\\
+33 & $0.00089769$ & $0.00089770$ & Pass\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each is strictly above $0.000258425$. The five open intervals of radius $6/5$ are disjoint. Thus each contains at least one zero.
+
+\step{Get the weights right.}{In units of $L/m$, put $s=r(m-1)$. The number of ordered outcomes with lag $k\ge0$ is the coefficient of $z^{s-k}$ in
+\[
+             (1+z+\cdots+z^{m-1})^{2r}.
+\]
+Indeed replace each negative digit $-j$ by $m-1-j$. This translates the lag by $s$. Symmetry gives the same coefficient at $s-k$ and $s+k$. The program expands $(1-z^m)^{2r}(1-z)^{-2r}$ and checks that the counts for all signed lags sum to $m^{2r}$.}
+
+\step{Evaluate the samples.}{The sieve finds $234\,855$ primes and $235\,220$ prime powers up to $\lfloor\exp(15)\rfloor$. For each increasing lag, determine the unique integer part of $\exp(t)$ and update two running sums, $\sum\Lambda(n)/n$ and $\sum\Lambda(n)$. This gives the weighted sum on page 10. The central lag uses the exact expression for $J(0)$.}
+
+A decision needs a unique integer part or a strict inequality proved by the enclosing balls. An inconclusive upper bound leaves the cell in play. The two precision settings give the same final bounds.
+
+\newpage
+\kicker{17 \quad / \quad WHERE EACH ZERO LIES}
+\titleof{Look from both sides}
+The upper search starts with 175 cells of width $1/5$ covering $[0,35]$. In each cell, try (12) at its center and offsets $\pm1/5,\pm2/5$. Discard the cell as soon as the upper bound is below one. Bisect any remaining cell, up to 14 times, keeping the original test centers.
+
+With $r=3$, $L=5$, $m=2048$, this excludes 248 subintervals and leaves 114 small ones. They group into five bands, one inside each of the intervals already shown to contain a zero. Testing the whole of each band at its midpoint gives the following upper bounds.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Center of existence test & Band width below & Count below\\
+\midrule
+14 & $0.000098$ & $1.000099$\\
+21 & $0.000159$ & $1.000133$\\
+25 & $0.000269$ & $1.000281$\\
+30 & $0.000416$ & $1.000442$\\
+33 & $0.000452$ & $1.000485$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence there is exactly one zero in each band and no other positive ordinate below 35.
+
+\step{Refine.}{Use $r=6$, $L=5/2$ and $m=2^{17}$. The largest possible lag is still below 15. Test from the midpoint of each band shifted by $-1/4$ and $+1/4$. The response is nearly flat at the center of a peak. Its sides are steeper, which makes the value more sensitive to a small change in position. The higher power also suppresses distant frequencies.}
+
+
+\begin{center}
+\begin{tikzpicture}[x=5.1cm,y=1.65cm]
+\draw[ink!48,->] (-1.09,0)--(1.14,0);
+\draw[ink!24] (0,0)--(0,1.095);
+\draw[accent,line width=1.2pt] plot coordinates {(-1.000,0.036660) (-0.980,0.042108) (-0.960,0.048199) (-0.940,0.054981) (-0.920,0.062507) (-0.900,0.070826) (-0.880,0.079989) (-0.860,0.090046) (-0.840,0.101042) (-0.820,0.113022) (-0.800,0.126029) (-0.780,0.140098) (-0.760,0.155262) (-0.740,0.171548) (-0.720,0.188976) (-0.700,0.207558) (-0.680,0.227299) (-0.660,0.248195) (-0.640,0.270233) (-0.620,0.293388) (-0.600,0.317626) (-0.580,0.342903) (-0.560,0.369161) (-0.540,0.396332) (-0.520,0.424336) (-0.500,0.453082) (-0.480,0.482467) (-0.460,0.512377) (-0.440,0.542688) (-0.420,0.573266) (-0.400,0.603968) (-0.380,0.634643) (-0.360,0.665132) (-0.340,0.695273) (-0.320,0.724898) (-0.300,0.753836) (-0.280,0.781916) (-0.260,0.808966) (-0.240,0.834817) (-0.220,0.859303) (-0.200,0.882266) (-0.180,0.903552) (-0.160,0.923018) (-0.140,0.940529) (-0.120,0.955965) (-0.100,0.969217) (-0.080,0.980192) (-0.060,0.988811) (-0.040,0.995012) (-0.020,0.998751) (0.000,1.000000) (0.020,0.998751) (0.040,0.995012) (0.060,0.988811) (0.080,0.980192) (0.100,0.969217) (0.120,0.955965) (0.140,0.940529) (0.160,0.923018) (0.180,0.903552) (0.200,0.882266) (0.220,0.859303) (0.240,0.834817) (0.260,0.808966) (0.280,0.781916) (0.300,0.753836) (0.320,0.724898) (0.340,0.695273) (0.360,0.665132) (0.380,0.634643) (0.400,0.603968) (0.420,0.573266) (0.440,0.542688) (0.460,0.512377) (0.480,0.482467) (0.500,0.453082) (0.520,0.424336) (0.540,0.396332) (0.560,0.369161) (0.580,0.342903) (0.600,0.317626) (0.620,0.293388) (0.640,0.270233) (0.660,0.248195) (0.680,0.227299) (0.700,0.207558) (0.720,0.188976) (0.740,0.171548) (0.760,0.155262) (0.780,0.140098) (0.800,0.126029) (0.820,0.113022) (0.840,0.101042) (0.860,0.090046) (0.880,0.079989) (0.900,0.070826) (0.920,0.062507) (0.940,0.054981) (0.960,0.048199) (0.980,0.042108) (1.000,0.036660)};
+\foreach \x/\lab in {-.25/{-\tfrac14},.25/{\tfrac14}}{
+\draw[spot,dashed] (\x,0)--(\x,.822);
+\fill[spot] (\x,.822) circle (2pt);
+\node[below,ink] at (\x,0) {$\lab$};}
+\node[below,ink] at (0,0) {$0$};
+\node[below,ink] at (1,0) {$v-\gamma$};
+\end{tikzpicture}
+
+{\footnotesize\sffamily\color{ink} Limiting response $\Sinc(5(v-\gamma)/4)^{12}$ for a single zero. The two sides have opposite slopes.}
+\end{center}
+Eighteen further bisections exclude another 102 intervals and give the enclosures on page 2. At both stages the code verifies that the excluded and retained intervals tile the full region being tested. The endpoints are rational. Closed cells sharing a boundary leave no gaps.
+
+\step{Limits.}{The five coarse centers are choices for the test. The logic would work for any centers satisfying the inequalities. The proof supplies no general bound on the computation needed to resolve two very close zeros.}
+
+\newpage
+\kicker{18 \quad / \quad A SECOND COMPUTATION}
+\titleof{Rebuild the numbers with integers}
+
+Can we check the numerical part without relying on a special function library? The file \lean{integers.py} uses Python integers and fractions. The only job of the supplied table is to say which values to measure and which bounds to check. All three sets of lag times use multiples of $5/2^{18}$. The final lag index is $786\,429$.
+
+\step{Enclosures.}{Store an interval $[a/U,b/U]$ as two integers with $U=2^{192}$. Round the lower endpoint down and the upper up. A Taylor series for $\exp(5/2^{19})$ gives the ratio of successive values of $\sqrt{x}$. At each step both bounds on $x$ have the same integer part. The program identifies prime powers by stripping out the largest prime divisor.}
+
+\step{Logs.}{Take out a power of two and an entry of the form $j/1024$ with $1024\le j<2048$. The remaining factor $v$ lies in $[1,1+1/1024)$. Use
+\[
+  \log v=2\sum_{k\ge0}\frac{w^{2k+1}}{2k+1},\qquad
+  w=\frac{v-1}{v+1}.
+\]
+Ten terms suffice for $w\le1/2048$, and 70 build the table and $\log2$ with $w\le1/3$. In either case the tail is below $1/U$ by a geometric bound. For $g(u)=u\log u$, use
+\[
+    J(t)=1+t+\frac{g(x-1)-g(x+1)}2\qquad(t>0).
+\]}
+
+\step{Constants.}{Compute $\pi$ by Machin's identity $16\arctan(1/5)-4\arctan(1/239)$ and alternating series. For $\gamma_E$ use
+\[
+ H_n-\log n-\frac1{2n}+\sum_{j=1}^{12}\frac{B_{2j}}{2j\,n^{2j}},
+ \qquad n=256.
+\]
+Here $B_{2j}$ are Bernoulli numbers. The absolute error is at most the size of the last correction. This follows by applying Euler--Maclaurin to $1/u$ and bounding the periodic Bernoulli polynomial of order 24 by $|B_{24}|$ in the remainder.}
+
+\newpage
+\kicker{19 \quad / \quad CHECK THE CERTIFICATE}
+\titleof{Control the accumulated error}
+
+For a given measurement let $\theta$ be the angle per step, $c=\cos\theta$ and $N$ the final index. The Taylor series at $|\theta|<1/10$ supplies $\widehat c$ within $1/U$. Compute
+\[
+ a_0=1,\quad a_1=\widehat c,\qquad
+ a_{k+1}=\frac{\lfloor 2U\widehat c\,a_k\rfloor}{U}-a_{k-1}.
+\]
+Check $|a_k|\le2$ at each used step. Thus the residual in the recurrence with the \emph{true} $c$ is at most $5/U$. A unit error propagates after $j$ more steps as $\sin((j+1)\theta)/\sin\theta$, with the limiting interpretation when the denominator vanishes. Its magnitude is at most $j+1$ by the geometric sum. Consequently
+\[
+ \max_{k\le N}|a_k-\cos(k\theta)|\le 6(N+1)^2/U.
+\]
+Use the lower endpoint of each enclosure of $S$, checked to have magnitude at most one. For the product with the cosine, add the enclosure width to this error. The weights come from repeated sliding sums and add to one. The final absolute error is below $10^{-33}$ for every one of the 195 distinct measurements. The tighter intervals lie inside all 360 reported balls, including repeated uses.
+
+\step{What follows from the balls?}{The separate file \lean{audit.py} ignores all reported count bounds. It uses 12 terms of the alternating series as a lower bound for $\Sinc$ on the tested arguments. It checks every upper count and every interval cover with fractions.}
+
+For the existence tests, use $S(0)<1/20$ and $m\sin(3/m)>2.99$. Since $1-e^{-u}\le\min(u,1)$ for $u\ge0$, splitting the series at $n=2^{15}$ gives
+\[
+    J(0)-J(h)\le hH_n/2+1/(4n),\qquad H_n<12.
+\]
+These weaker bounds put the right side of (13) below $0.0003$. All five lower enclosures clear this threshold. Thus the full finite calculation can be checked with standard Python.
+
+\newpage
+\kicker{20 \quad / \quad WHAT WAS CHECKED}
+\titleof{Eight Lean conclusions}
+
+The companion package states eight targets using only Mathlib in \lean{Questions.lean}. Read the definitions above them to see every assumption. The proofs are in \lean{Proof.lean} and its imports.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\key{Entry in Proof} & \key{Conclusion}\\
+\midrule
+\lean{recovery} & The $\pi$ approximation input implies (2).\\
+\lean{equivalence} & Recovery for all the series is equivalent to (4)\\
+ & for every $\kappa>1/d$.\\
+\lean{rate} & The exact one-wave equivalence on page 7.\\
+\lean{obstruction} & An exponent in (7) cannot exceed $d$.\\
+\lean{lattice} & The lower example for all convex weights.\\
+\lean{copies} & Eventual correct rounding for a specified wave.\\
+\lean{count} & The two-sided upper count on page 15.\\
+\lean{find} & A large enough value forces a nearby tone.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two use a nonnegative summable expansion. The existence test additionally requires a bound on the short-interval drop and a relation between the time scales. It proves the tail estimate by integration.
+
+Lean 4.34.1 built all 25 modules. The Lean checker replayed them on their imports. Nanoda checked 42,306 declarations exported from the eight results. Only propositional extensionality, classical choice and quotient soundness were allowed.
+
+\step{Separate check.}{The file \lean{bridge/Frequencies.lean} imports OpenAI's actual $\pi$ theorem. Its four results, including the recovery and rounding statements for the $\pi$ spacings, compiled locally with only the same three axioms reported. This external development is outside the Nanoda count above.}
+
+\step{Separate analysis.}{The prime explicit formula, its application to zero sets, the numerical substitutions, the two runs with FLINT at 128 and 176 bits, and the interval cover are outside the Lean targets. Pages 19--20 describe a second numerical implementation. Both calculations assume correct software and hardware.}
+
+\newpage
+\kicker{21 \quad / \quad SOURCES AND REPRODUCTION}
+\titleof{Follow the steps in the original files}
+
+\key{OpenAI.} The \oa{docs/382.md}{scope note} for arithmetic tensor geometry, periods and transcendence gives the paper family and lists its formal endpoints. For the input on page 5 see the \oa{ComparatorChallenges/PiPolynomialApproximation.lean}{statement} and \oa{OAI/NumberTheory/Transcendence/CurvePeriods/PiApproximation.lean\#L35}{proof of simultaneous approximation}. The problem file leaves the task to be solved. The second link contains the proof.
+
+\key{Levent Alpöge and Claude.} See the \src{https://alpo.ge/remark.pdf}{author's note}, the community edition's \go{Statements.lean}{exact statements} and \go{Main.lean}{endpoints}. The Dirichlet theorem supplies the critical-line input used for $q$ on page 12. For a different announcement covering Dedekind zeta functions see OpenAI's \oa{docs/384.md}{scope note}.
+
+\key{Zero multiplicity.} Alpöge and Furman's \src{https://arxiv.org/abs/2608.13637v2}{paper} and the \src{https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/Solution.lean}{Anthropic repository} concern asymptotic proportions. Here the index $\tau$ is held fixed.
+
+\key{Classical tools.} The NIST DLMF covers \src{https://dlmf.nist.gov/25.2}{zeta}, \src{https://dlmf.nist.gov/25.4}{functional equations}, \src{https://dlmf.nist.gov/25.10}{zeros} and \src{https://dlmf.nist.gov/25.15}{Dirichlet functions}. See also Suzuki, \src{https://arxiv.org/abs/2411.07436v3}{On variants of Chebyshev's conjecture}, equations (35) and (42), and Montgomery and Vaughan, \emph{Multiplicative Number Theory I}, Chapters 4, 10 and 11. Earlier rigorous large-scale verification is described by Platt and Trudgian in \src{https://arxiv.org/abs/2004.09765}{The Riemann hypothesis is true up to $3\cdot10^{12}$}.
+
+\key{Reproduce.} In the accompanying package, \lean{lake build} checks the standalone project. The scripts use \src{https://python-flint.readthedocs.io/}{python-flint} 0.9.0. Run \lean{python experiments.py} for page 13 and \lean{python locate.py} for the finite certificate. Add \lean{--bits 176 --no-write} for a higher precision check. To verify the supplied certificate with standard Python, run \lean{python integers.py} then \lean{python audit.py}.
+
+\step{Takeaway.}{In the limit, a quantitative bound on simultaneous approximation prevents false agreement across sampling schedules. For a finite conclusion we need explicit control of what can imitate the target. Positive weights make that control possible.}
+\end{document}

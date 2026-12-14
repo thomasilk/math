@@ -1,0 +1,63 @@
+ℹ [2885/2885] Replayed Proof
+info: Proof.lean:135:0: 'Proof.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:136:0: 'Proof.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:137:0: 'Proof.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:138:0: 'Proof.modularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:139:0: 'Proof.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:140:0: 'Proof.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:141:0: 'Proof.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:142:0: 'Proof.cheng' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:143:0: 'Proof.towers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:144:0: 'Proof.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:145:0: 'Proof.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:146:0: 'Proof.exponentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:147:0: 'Proof.recipe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:148:0: 'Proof.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:149:0: 'Proof.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:150:0: 'Proof.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:151:0: 'Proof.histories' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:152:0: 'Proof.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:153:0: 'Proof.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:154:0: 'Proof.prefixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:155:0: 'Proof.relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2885 jobs).
+e7410ac64743a44bb1b9d91313f873a269587979b9bf80bb3e70261e803c9e49  clients.ndjson.zst (uncompressed)
+20719a7cfe5f267dfc5856f0c91e33168684784f7f94d06031997bb006ee3b54  discrepancy.ndjson.zst (uncompressed)
+    Finished `release` profile [optimized] target(s) in 0.04s
+Original export: 1164148 names, 10871 levels, 36313773 expressions, 173164 declaration records
+Using theorem OAI.NumberTheory.Transcendence.Schanuel.exists_derivation_discrepancy_eq (name 1164145)
+Identical shared declaration records: 33365
+After client import: 1166918 names, 10876 levels, 36399797 expressions, 173622 declaration records
+Proof.common.applied  type 36333389  proof 36399799
+Proof.modularity.applied  type 36334569  proof 36399801
+Proof.compatible.applied  type 36335035  proof 36399803
+Proof.shared.applied  type 36347102  proof 36399805
+Proof.relative.applied  type 36359729  proof 36399807
+Proof.cheng.applied  type 36359864  proof 36399809
+Proof.towers.applied  type 36363875  proof 36399811
+Proof.both.applied  type 36379667  proof 36399813
+Proof.separation.applied  type 36382158  proof 36399815
+Proof.exponentials.applied  type 36382305  proof 36399817
+Proof.recipe.applied  type 36388003  proof 36399819
+Proof.absolute.applied  type 36388045  proof 36399821
+Proof.optimal.applied  type 36388970  proof 36399823
+Proof.compare.applied  type 36389491  proof 36399825
+Proof.histories.applied  type 36391936  proof 36399827
+Proof.forest.applied  type 36396429  proof 36399829
+Proof.delay.applied  type 36398071  proof 36399831
+Proof.prefixes.applied  type 36398428  proof 36399833
+Proof.relations.applied  type 36398540  proof 36399835
+Final export: 1166937 names, 10876 levels, 36399836 expressions, 173641 declaration records
+6ce6eab4c1927e03ad95fb2159ccee1311535e5468f5188895f2b94e2010c2b3  rebuilt.ndjson.zst (uncompressed)
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 179740 declarations with no errors
+
+real	13m18.109s
+user	11m51.171s
+sys	0m22.674s
+exit code 0

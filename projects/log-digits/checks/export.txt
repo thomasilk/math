@@ -1,0 +1,40 @@
+Targets
+Proof.readable
+Proof.image
+Proof.approximation
+Proof.greedy_exists
+Proof.sharp
+Proof.right_prefix
+Proof.periodic
+Proof.collision
+Proof.aperiodic
+Proof.recurrence
+Proof.two
+Proof.tail_test
+Proof.path
+Proof.cutoff
+Proof.profiles
+Proof.realizations
+Proof.prediction
+Proof.returns
+Proof.earliest
+Proof.universal
+Proof.classify
+Proof.indistinguishable
+Proof.fixedCount
+Proof.totalCount
+Proof.algebraicInput
+
+First build
+
+real	0m11.865s
+user	0m11.561s
+sys	0m1.697s
+fe1c1019637749600a31e64fc426f1f5fad590d98d648eacbb51c1d8e0b392ff  -
+
+Fresh Lake build
+
+real	0m18.986s
+user	0m14.588s
+sys	0m3.399s
+fe1c1019637749600a31e64fc426f1f5fad590d98d648eacbb51c1d8e0b392ff  -

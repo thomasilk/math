@@ -1,0 +1,47 @@
+Original export: 1164148 names, 10871 levels, 36313773 expressions, 173164 declaration records
+Using theorem OAI.NumberTheory.Transcendence.Schanuel.exists_derivation_discrepancy_eq (name 1164145)
+Identical shared declaration records: 31751
+After client import: 1172201 names, 10871 levels, 36639222 expressions, 174678 declaration records
+MathLab.ExpCycle.Client.test.applied  type 36377140  proof 36639224
+MathLab.ExpCycle.Client.relations.applied  type 36381498  proof 36639226
+MathLab.ExpCycle.Client.normalized_values.applied  type 36388958  proof 36639228
+MathLab.ExpCycle.Client.same_degree.applied  type 36389310  proof 36639230
+MathLab.ExpCycle.Client.W.applied  type 36397597  proof 36639232
+MathLab.ExpCycle.Client.cycles.applied  type 36397819  proof 36639234
+MathLab.ExpCycle.Client.real_example.applied  type 36410925  proof 36639236
+MathLab.ClosedTuples.Client.logs.applied  type 36432327  proof 36639238
+MathLab.ClosedTuples.Client.exponentials.applied  type 36434427  proof 36639240
+MathLab.ClosedTuples.Client.log_relations.applied  type 36438731  proof 36639242
+MathLab.ClosedTuples.Client.exp_relations.applied  type 36448189  proof 36639244
+MathLab.ClosedTuples.Client.recovery.applied  type 36450997  proof 36639246
+MathLab.ClosedTuples.Client.lines.applied  type 36458675  proof 36639248
+MathLab.ClosedTuples.Client.forest.applied  type 36463119  proof 36639250
+MathLab.ClosedTuples.Client.together.applied  type 36475151  proof 36639252
+MathLab.ClosedTuples.Client.heights.applied  type 36475828  proof 36639254
+MathLab.LogCode.Client.infinite_family.applied  type 36487405  proof 36639256
+MathLab.LogCode.Client.repeats.applied  type 36493308  proof 36639258
+MathLab.LogCode.Client.nonrepeating.applied  type 36493391  proof 36639260
+MathLab.LogCode.Client.two_orbit.applied  type 36510566  proof 36639262
+MathLab.LogCode.Client.many_orbits.applied  type 36518158  proof 36639264
+MathLab.LogCode.Client.paths.applied  type 36518233  proof 36639266
+MathLab.LogCode.Client.visits.applied  type 36518256  proof 36639268
+MathLab.LogCode.Client.cutoff.applied  type 36518362  proof 36639270
+MathLab.LogCode.Client.no_recurrence.applied  type 36524422  proof 36639272
+MathLab.Outer.Client.equations.applied  type 36524621  proof 36639274
+MathLab.Outer.Client.family.applied  type 36552051  proof 36639276
+MathLab.Outer.Client.three.applied  type 36562602  proof 36639277
+MathLab.Outer.Client.array.applied  type 36564395  proof 36639279
+MathLab.Outer.Client.seed.applied  type 36564451  proof 36639281
+MathLab.Blocks.Client.classify.applied  type 36615664  proof 36639283
+MathLab.Blocks.Client.coefficients.applied  type 36616650  proof 36639285
+MathLab.Blocks.Client.monomials.applied  type 36622677  proof 36639287
+MathLab.Blocks.Client.unique.applied  type 36623431  proof 36639289
+MathLab.Blocks.Client.real.applied  type 36630546  proof 36639291
+MathLab.Blocks.Client.series.applied  type 36637868  proof 36639293
+MathLab.Blocks.Client.seed.applied  type 36638306  proof 36639295
+Final export: 1172238 names, 10871 levels, 36639296 expressions, 174715 declaration records
+
+real	1m33.194s
+user	1m0.495s
+sys	0m6.548s
+ce894e977c532d910e92ac100377a35cff4c6c796f243fadf87591b74ff992fd  -

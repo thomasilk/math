@@ -1,0 +1,15 @@
+replaying Proof
+replaying Questions
+replaying MathLab.PhaseReturn
+replaying MathLab.PeakSum
+replaying MathLab.SampleBound
+replaying MathLab.PeakSpectrum
+replaying MathLab.SampleSpectrum
+replaying MathLab.LogWaves
+replaying MathLab.SparseCover
+replaying MathLab.WaveSum
+
+real	0m44.889s
+user	0m11.635s
+sys	0m17.341s
+All listed modules replayed on imported dependencies.

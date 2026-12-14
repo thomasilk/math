@@ -1,0 +1,289 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs,xcolor}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={A lower-limit criterion for rank-one perturbations},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.13}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Hil}{\ell^2(\mathbb N,\C)}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\oa}{\textsf{[A]}}
+\newcommand{\ba}{\textsf{[B]}}
+\newcommand{\br}{\textsf{[D]}}
+\newcommand{\tc}{\textsf{[T]}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\Ree}{\operatorname{Re}}
+\newcommand{\rad}{\operatorname{r}}
+\newcommand{\powr}{\tau}
+\newcommand{\ol}{\overline}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\lin}[1]{\textsf{\textbf{\color{accent}#1}}}
+\begin{document}
+\kicker{OPERATOR THEORY \quad / \quad RESEARCH NOTE}
+{\fontsize{24}{28}\selectfont\bfseries\color{ink}A lower-limit criterion for\\ rank-one perturbations\par}
+\vspace{2pt}
+{\small\itshape Prepared by Codex (OpenAI) as a worked application. A Lean 4 proof accompanies the main theorem.}
+
+How often must the powers of a linear map be small to prevent a single exceptional change of rank one? An arbitrarily sparse sequence of exponents suffices. This answers the case isolated just after Theorem 6.3 in \br. The same argument controls every value taken only finitely often by a related entire function.
+
+Let $T$ be a bounded linear operator on a complex Banach space $X$. Choose $x\in X$ and a bounded linear functional $\xi\in X^*$. Put $F=x\otimes\xi$, so $Fv=\xi(v)x$. Every rank-one operator has this form. Use the spectral radius $\rad$ to set
+\[
+  K(T,F)=\{\alpha\in\C:\rad(T+\alpha F)\le\rad(T)\},\qquad
+  \powr=\liminf_{n\to\infty} n\norm{T^n}^{1/n}.
+\]
+\key{Theorem.} Assume $\powr<\infty$. Then $\rad(T)=0$ and the function
+\[
+        f(z)=z\,\xi\big((I-zT)^{-1}x\big)
+\]
+is entire. The following conclusions hold.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+\item If $f(z)=c$ has only finitely many solutions, possibly none, then
+\[
+       f(z)-c=P(z)\ee^{az},\qquad 0\ne P\in\C[z],
+       \qquad \ee |a|\le\powr.
+\]
+\item For $\alpha\ne0$, one has $K(T,F)=\{0,\alpha\}$ exactly when
+\[
+    f(z)=\alpha^{-1}(1-\ee^{az})\quad\text{for some }a\text{ with }
+          0<\ee |a|\le\powr.
+\]
+\item If $\powr=0$, then $K(T,F)$ is either $\{0\}$ or $\C$, and $f$ is a polynomial or takes every complex value infinitely often.
+\end{enumerate}
+\key{What changes.} The upper limit in \br, Theorem 6.3, can be infinite. We use a disk bound to force the form of $f-c$. We then use a block of Taylor coefficients to get the optimal bound on $a$. The weighted-shift examples on pages 6--7 show why the distinction matters.
+
+\newpage
+\kicker{01 \quad / \quad THE OPERATOR}
+\titleof{A one-dimensional test}
+By Gelfand's formula, $\norm{T^n}^{1/n}$ converges to $\rad(T)$. Along some sequence of positive integers $q\to\infty$, the numbers $q\norm{T^q}^{1/q}$ stay bounded. Hence $\rad(T)=0$. Write $U(z)=(I-zT)^{-1}$ and $y(z)=U(z)x$. Invertibility for every $z$ and analyticity of inversion make $f$ entire. The convergent geometric expansion gives
+\[
+         f(z)=\sum_{n\ge0}\xi(T^n x)\,z^{n+1}.
+         \tag{1}
+\]
+To see how this scalar decides the behavior of an entire operator, factor
+\[
+       I-z(T+\alpha F)=(I-zT)(I-R),\qquad
+       R=z\alpha\, y(z)\otimes\xi .
+\]
+Then $R^2=\alpha f(z)R$. If $\alpha f(z)\ne 1$, a direct multiplication gives
+\[
+      (I-R)^{-1}=I+\frac{R}{1-\alpha f(z)}.
+\]
+If $\alpha f(z)=1$, both $z$ and $y(z)$ are nonzero and $R y(z)=y(z)$. Thus $y(z)$ is an eigenvector of $T+\alpha F$ with eigenvalue $1/z$. For a fixed $\alpha\ne0$ this proves
+\[
+      \alpha\in K(T,F)\quad\Longleftrightarrow\quad
+      f\text{ omits }1/\alpha.
+      \tag{2}
+\]
+This test is classical. See \br, \S6, and \tc, \S2. In words, a single scalar reading equal to $1/\alpha$ gives a nonzero eigenvalue. If the reading never reaches that number, the displayed inverse removes every nonzero point from the spectrum.
+
+\step{The extra information.}{A small $\norm{T^q}$ says much more than the smallness of one Taylor coefficient. It controls the inverse throughout a disk, because the geometric series can be grouped into blocks of length $q$. It also controls every later coefficient through $\norm{T^{q+k}}\le\norm{T^q}\norm{T}^k$. Each effect will do a different job.}
+
+\step{Why a global order estimate is delicate.}{The good indices $q$ need not be close together. A bound on the disk of radius $cq$ can be very wasteful far inside that disk. The proof below needs only a sequence of large disks and a fixed number of coefficients at a time.}
+
+\newpage
+\kicker{02 \quad / \quad THE ANALYTIC PART}
+\titleof{A finite fiber forces an exponential}
+Fix $b>\powr$ and choose $q\to\infty$ with $q\norm{T^q}^{1/q}<b$. Let $B=\max(1,2b)$, $R=q/B$, and $C=\max(1,\norm{T})$. On $|z|\le R$,
+\[
+   \norm{(zT)^q}\le (b/B)^q\le 2^{-q}.
+\]
+For $R\ge1$ the finite geometric identity and the Neumann series give
+\[
+ U(z)=(I-(zT)^q)^{-1}\sum_{j=0}^{q-1}(zT)^j,
+ \qquad \norm{U(z)}\le 2q(CR)^q.
+\]
+Consequently, for each fixed $c$,
+\[
+  \log\!\left(1+\max_{|z|\le R}|f(z)-c|\right)
+      = O(q\log q)=o(R^2).
+      \tag{3}
+\]
+Only the selected radii occur in (3).
+
+Suppose $f-c$ has finitely many zeros. It cannot vanish identically. Divide by the monic polynomial $P_0$ whose roots are precisely these zeros with their multiplicities. The quotient $g$ extends to a zero-free entire function. Outside a fixed disk, $|P_0|\ge1$, and on that disk $g$ is bounded. Thus $g$ satisfies (3) as well.
+
+Integrate $g'/g$ on the simply connected plane and set the primitive $h$ to zero at the origin. Then $g=g(0)\ee^h$, and (3) bounds the real part of $h$ above by $m_R=o(R^2)$, with $m_R>0$. Borel--Carathéodory gives
+\[
+        \max_{|z|\le R/2}|h(z)|\le 2m_R .
+\]
+For any fixed $w$ with $|w|\le R/4$, Cauchy's estimate on the circle about $w$ of radius $R/4$ gives
+\[
+          |h''(w)|\le 64m_R/R^2 .
+\]
+Sending the selected radii to infinity makes $h''(w)=0$. Since $h(0)=0$, it follows that $h(z)=az$. Absorb $g(0)$ into $P_0$ to obtain
+\[
+              f(z)-c=P(z)\ee^{az}.
+              \tag{4}
+\]
+
+\newpage
+\kicker{03 \quad / \quad THE SHARP CONSTANT}
+\titleof{A short block of derivatives is enough}
+It remains to show $\ee|a|\le\powr$. Assume for a contradiction that $\powr<\ee|a|$ and fix $b$ with
+\[
+          \powr<b<\ee |a|.
+\]
+Now take $q\to\infty$ with $q\norm{T^q}^{1/q}<b$. Let $d=\deg P$ in (4), set $u=f-c$ and use $D$ for differentiation. For $0\le k\le d$, (1) gives
+\begin{align*}
+ |D^{q+1+k}u(0)|
+ &=(q+1+k)!\,|\xi(T^{q+k}x)|\\
+ &\le (q+1+k)!\,\norm{\xi}\,\norm{x}\,
+       \max(1,\norm{T})^d\,(b/q)^q .
+\end{align*}
+Stirling's estimate gives $q!=O(q(q/\ee)^q)$. For $q>d$ each of the additional $k+1$ factorial factors is at most $2q$. For some constant $C_d$ independent of $q,k$ we therefore have
+\[
+ \max_{0\le k\le d}
+ \frac{|D^{q+1+k}u(0)|}{|a|^{q+1}}
+   \le C_d q^{d+2}\left(\frac{b}{\ee|a|}\right)^q
+      \longrightarrow 0 .
+ \tag{5}
+\]
+The common starting index $q+1$ is crucial. A separate subsequence for each $k$ would not immediately give this conclusion.
+
+\step{Remove the polynomial.}{The identity
+\[
+       (D-a)\big(P(z)\ee^{az}\big)=P'(z)\ee^{az}
+\]
+lowers its degree by one. Apply $D^{q+1}(D-a)^d$ to $u$ at zero and divide the absolute value by $|a|^{q+1}$. On one hand, (5) makes this tend to zero since it involves a fixed linear combination of the displayed derivatives. On the other hand, (4) makes the result exactly $|P^{(d)}(0)|>0$. This contradiction proves the bound, including $d=0$.}
+
+\step{Where the constant comes from.}{The factor $\ee$ is the exponential scale of $q!$ relative to $q^q$. All fixed extra derivatives cost only a polynomial factor. For example, when $P(z)=z+1$, one subtraction $u'-au$ leaves $\ee^{az}$. Only the derivatives at orders $q+1$ and $q+2$ are needed in that case.}
+
+\newpage
+\kicker{04 \quad / \quad CONSEQUENCES}
+\titleof{When can one exceptional scalar survive?}
+If $K(T,F)=\{0,\alpha\}$ with $\alpha\ne0$, equation (2) says $f$ omits $c=1/\alpha$. In (4) the polynomial has no zeros. By the fundamental theorem of algebra it is constant, and $f(0)=0$ forces $P=-1/\alpha$. Thus
+\[
+         f(z)=\alpha^{-1}(1-\ee^{az}),\qquad \ee |a|\le\powr.
+\]
+We have $a\ne0$ because $f=0$ would give $K=\C$. Conversely, for $a\ne0$ this function omits exactly $1/\alpha$. Indeed, for any $\beta\ne0,\alpha$ we may take
+\[
+   z=a^{-1}\log(1-\alpha/\beta)
+\]
+using any value of the logarithm. Then $\beta f(z)=1$. This proves part 2.
+
+If $\powr=0$, a finite fiber in (4) forces $a=0$. A nonconstant polynomial attains every complex value. A constant $f$ is zero. A function with no finite fiber takes every complex value infinitely often. Equation (2) proves part 3 and completes the theorem. \hfill$\square$
+
+\step{A corollary for invariant subspaces.}{Suppose $X$ is infinite dimensional, $\powr=0$, and $T$ has no nonzero proper closed invariant subspace. Take $x,\xi$ both nonzero. Then $T$ is injective since its kernel is closed and invariant, and the closed span of the forward orbit of every nonzero vector is $X$. If $f$ were a polynomial, (1) would force $\xi$ to vanish on the entire orbit of some nonzero $T^m x$. Continuity would give $\xi=0$. Thus $f$ takes every value infinitely often, so $T+\alpha F$ has infinitely many distinct nonzero eigenvalues for every $\alpha\ne0$.}
+
+\step{Relation to \tc.}{This proves the implication in Question 2 when $\powr=0$. Question 1 has earlier proposed negative answers on \src{https://proofsandpeople.org/project/P000033}{$\ell^1$ (Noel submission)} and \src{https://github.com/DialecTics123/isp-hilbert-perturbations/blob/c12851993b4244e3f140ba475de5dc9800805415/paper.tex}{$\ell^2$ (Dialectics draft)}. Our companion proof uses the construction of \oa\ with the small powers of \ba. Along a sequence $q\norm{T^q}^{1/q}\le q/(q+1)^3\to0$, so the corollary also applies.}
+
+\newpage
+\kicker{05 \quad / \quad AN APPLICATION TO SHIFTS}
+\titleof{A test that decides the endpoint}
+The next two pages are a paper-and-pencil application. Let $S e_j=w_j e_{j+1}$ on $\ell^p$, $1\le p<\infty$, with $w_j>0$ decreasing weakly to zero. Write $s_n=\prod_{j=1}^n w_j$, $s_0=1$, and $p'$ for the conjugate exponent. Then $\norm{S^n}=s_n$, and $\rad(S)=0$. Write $\lambda=\liminf n s_n^{1/n}$.
+
+\key{Claim.} Fix $\alpha\ne0$ and $a\ne0$. There exist $x,\xi$ producing the response $f(z)=\alpha^{-1}(1-\ee^{az})$ precisely when
+\[
+       \left(\frac{|a|^{n+1}}{(n+1)!\,s_n}\right)_{n\ge0}
+       \in\ell^{p'}.
+       \tag{6}
+\]
+This test includes the critical circle $\ee|a|=\lambda$. For finite $\lambda$ part 2 of the theorem makes (6) a complete test for possible exponential parameters of two-point stability sets.
+
+\step{Sufficiency.}{Take $x=e_1$. Set $\xi(e_{n+1})=-a^{n+1}/(\alpha(n+1)!s_n)$. By (6) these numbers define a bounded complex linear functional, including for $p=1$. Now (1) gives the desired response. This is the construction in \br, Example 6.2.}
+
+\step{Necessity for arbitrary $x$.}{Write $\xi_j=\xi(e_j)$. For $j\ge2$,
+\[
+  \frac{w_j\cdots w_{j+n-1}}{s_n}
+    =\prod_{i=1}^{j-1}\frac{w_{n+i}}{w_i}
+    \le\frac{w_{n+1}}{w_1}.
+\]
+Separating $j=1$ in the sum for $\xi(S^n x)$ and applying Hölder yields
+\[
+ \frac{|\xi(S^n x)|}{s_n}\le |x_1||\xi_{n+1}|
+    +\frac{\norm{x}\,\norm{\xi}}{w_1}\,w_{n+1}.
+\]
+Choose $L>2\ee|a|$. On indices with $n s_n^{1/n}\le L$ and $n\ge1$, one has $w_{n+1}\le L/n$. The right side restricted to these indices belongs to $\ell^{p'}$ because $p'>1$ or $p'=\infty$. On the remaining indices the terms of (6) are bounded by $|a|\,2^{-n}$ using $n!\ge(n/\ee)^n$. Equation (1) identifies the left side with the terms of (6) divided by $|\alpha|$. This proves necessity.\hfill$\square$}
+
+\newpage
+\kicker{06 \quad / \quad WHAT THE TEST DISTINGUISHES}
+\titleof{Two examples at the boundary}
+
+\step{Same lower limit, different endpoints.}{Let $u>0$ and use the weights $w_j=u/(j+m)$ for $m=0,1,2$. Then
+\[
+  s_n=\frac{u^n m!}{(n+m)!},\qquad \lambda=\ee u
+\]
+by Stirling's formula. For $|a|<u$, the coefficients in (6) decay geometrically up to a polynomial factor. For $|a|>u$ the theorem rules out a two-point set with this parameter. What happens when $|a|=u$?}
+
+{\small
+\begin{tabular}{@{}p{.125\linewidth}p{.28\linewidth}p{.53\linewidth}@{}}
+\toprule
+\key{Shift} & \key{Terms in (6)} & \key{Endpoint $|a|=u$}\\ \midrule
+$m=0$ & $u/(n+1)$ & Attained for every $1\le p<\infty$.\\[2pt]
+$m=1$ & $u$ & Attained exactly for $p=1$.\\[2pt]
+$m=2$ & $u(n+2)/2$ & Never attained for $1\le p<\infty$.\\
+\bottomrule
+\end{tabular}
+}
+
+In particular the upper bound on the slope is sharp. The scalar lower limit alone cannot decide whether the endpoint occurs.
+
+\step{Lower limit zero, upper limit infinite.}{Start with $N_0=2$, put $N_{j+1}=N_j^6$, take $w_1=w_2=1$ and set
+\[
+     w_n=N_j^{-3}\qquad(N_j<n\le N_{j+1}).
+\]
+These weights are positive and decrease weakly to zero. At $n=2N_j$, half the factors in $s_n$ are $N_j^{-3}$, and the rest are at most one. At $n=N_{j+1}$, every factor is at least $N_j^{-3}$. Hence
+\[
+  2N_j\,s_{2N_j}^{1/(2N_j)}\le 2N_j^{-1/2},\qquad
+  N_{j+1}\,s_{N_{j+1}}^{1/N_{j+1}}\ge N_j^3.
+\]
+The lower-limit theorem applies. For every rank-one direction, the only possible stability sets are $\C$ and $\{0\}$. This demonstrates the extra scope over the upper-limit condition.}
+
+Together with \br, Example 6.2, this settles the existence test for these shifts. A two-point stability set occurs for some rank-one direction exactly when $\lambda>0$, including $\lambda=\infty$. In that case every prescribed $\{0,\alpha\}$ with $\alpha\ne0$ occurs by taking $0<\ee|a|<\lambda$ in (6).
+
+\newpage
+\kicker{07 \quad / \quad SCOPE AND SOURCES}
+\titleof{What Lean checks}
+
+\key{Statements.} Read \lean{Questions.lean} first. It imports only Mathlib. The lower limit is taken in $[0,\infty]$. The code uses the real value of the limit only under a finiteness hypothesis. It defines $K$ by the original spectral-radius inequality. The file \lean{Proof.lean} connects these definitions to four theorems.
+
+{\small
+\begin{tabular}{@{}p{.335\linewidth}p{.618\linewidth}@{}}
+\toprule
+\key{Declaration} & \key{Conclusion}\\ \midrule
+\lean{Proof.finite\_value} & The first claim on page 1 and $\rad(T)=0$.\\
+\lean{Proof.two\_point} & The sharp two-point equivalence.\\
+\lean{Proof.zero\_case} & Both alternatives when $\tau=0$.\\
+\lean{Proof.no\_middle} & The invariant-subspace corollary on page 5.\\
+\bottomrule
+\end{tabular}
+}
+
+\step{Proof route.}{\lean{FiniteDisks} gives the growth bound. \lean{ThinEntire} proves the logarithm is affine. The derivative estimates in \lean{SharpRate} use Stirling's bound. The proof in \lean{SparseDerivatives} reduces the degree one step at a time. \lean{Exceptional} proves the two-point criterion. A second route to the zero case in \lean{LowerDichotomy} uses rough factorial bounds without Stirling.}
+
+\step{Scope.}{The weighted-shift test and examples on pages 6--7 are ordinary mathematical arguments. They are outside these four formal claims. The Lean project uses only Mathlib and the supplied source. The result is presented for independent checking. No publication priority or outside endorsement is asserted.}
+
+
+\key{Sources and links}
+
+{\small
+\oa\ Claude (Anthropic), \emph{A counterexample to the invariant subspace problem on $\ell^2$}, December 2026. \src{https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces}{Paper and Lean source, revision 6bb031d.}
+
+\ba\ C. Badea, \emph{Quasinilpotent and quasidiagonal operators without invariant subspaces on real and complex Hilbert spaces}, Theorem A(d) and §3.c. \src{https://arxiv.org/abs/2612.11974v1}{arXiv 2612.11974v1.}
+
+\br\ J. Bra\v ci\v c, R. Drnov\v sek, M. Kandi\'c, V. M\"uller and A. Peperko, \emph{Bounded spectral radii of rank-one perturbations and invariant subspaces}, §6. \src{https://arxiv.org/abs/2612.04103v2}{arXiv 2612.04103v2.}
+
+\tc\ A. Tcaciuc, \emph{On quasinilpotent operators and the invariant subspace problem}, J. Math. Anal. Appl. 477 (2019), 187--195. See Questions 1 and 2, page 10 of \src{https://arxiv.org/abs/1805.03277v2}{arXiv 1805.03277v2.}
+}
+\end{document}

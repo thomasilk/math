@@ -1,0 +1,6 @@
+Negative control on the export identified by ce5ba3521249c88f0d573a5e2888d5dc986e6fd468eac77faad52c6c6c2dc1d2. At expression 1497264 in the statement Questions.Sharp only, change arg 1766 (one) to 32760 (two).
+
+thread 'thread_0' (376775) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+nanoda exit code 101

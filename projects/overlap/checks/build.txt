@@ -1,0 +1,94 @@
+✔ [2308/2313] Built MathLab.TwinData (4.0s)
+✔ [2309/2314] Built MathLab.CycleDerivative (4.7s)
+✔ [2311/2323] Built MathLab.CycleTraces (2.5s)
+✔ [2318/2325] Built Questions (3.8s)
+✔ [2340/2359] Built MathLab.CycleInterpolation (2.9s)
+✔ [2341/2380] Built MathLab.CycleSlopes (3.5s)
+✔ [2348/2381] Built MathLab.CycleConstants (3.5s)
+✔ [2349/2382] Built MathLab.CycleEigen (4.2s)
+✔ [2351/2383] Built MathLab.CycleElementary (3.8s)
+✔ [2353/2383] Built MathLab.CycleSeparation (2.7s)
+✔ [2354/2383] Built MathLab.FieldLinear (3.2s)
+✔ [2355/2383] Built MathLab.CyclePartial (5.2s)
+✔ [2357/2383] Built MathLab.CycleLines (4.1s)
+✔ [2358/2384] Built MathLab.FieldGround (4.0s)
+✔ [2360/2384] Built MathLab.CycleEdges (2.6s)
+✔ [2361/2384] Built MathLab.FieldPartial (4.9s)
+✔ [2362/2385] Built MathLab.FieldTraces (3.1s)
+✔ [2363/2385] Built MathLab.FieldEnvelope (7.1s)
+✔ [2365/2387] Built MathLab.CycleVariation (3.9s)
+✔ [2366/2387] Built MathLab.FieldLogs (4.1s)
+✔ [2368/2388] Built MathLab.CycleIsolation (3.4s)
+✔ [2370/2388] Built MathLab.FieldForward (2.9s)
+✔ [2372/2389] Built MathLab.CycleDirections (3.5s)
+✔ [2373/2392] Built MathLab.FieldRelations (4.5s)
+✔ [2375/2392] Built MathLab.CycleDiagrams (4.6s)
+✔ [2377/2394] Built MathLab.FieldDuality (3.2s)
+✔ [2379/2395] Built MathLab.CycleClassification (3.2s)
+✔ [2382/2396] Built MathLab.FieldRigid (3.1s)
+✔ [2385/2396] Built MathLab.FieldMixed (6.2s)
+✔ [2387/2437] Built MathLab.CyclePolynomial (7.8s)
+✔ [2847/2874] Built MathLab.FieldStages (5.3s)
+✔ [2848/2874] Built MathLab.FieldStack (7.4s)
+✔ [2849/2874] Built OAI.NumberTheory.Transcendence.Shared.FieldDerivation (10s)
+✔ [2850/2874] Built MathLab.FieldLift (4.7s)
+✔ [2851/2874] Built MathLab.DepthLevels (6.6s)
+✔ [2853/2885] Built MathLab.FieldHeights (7.4s)
+✔ [2854/2885] Built MathLab.DepthUnion (5.9s)
+✔ [2855/2885] Built MathLab.CodeScale (3.5s)
+✔ [2856/2885] Built MathLab.TwinRates (4.5s)
+✔ [2857/2885] Built MathLab.TwinHeights (2.6s)
+✔ [2858/2885] Built MathLab.TwinLogs (2.9s)
+✔ [2859/2885] Built MathLab.TwinReverse (3.7s)
+✔ [2860/2885] Built MathLab.TwinSeparation (2.9s)
+✔ [2861/2885] Built MathLab.TwinTogether (2.6s)
+✔ [2862/2885] Built MathLab.TwinSplit (2.5s)
+✔ [2863/2885] Built MathLab.TwinMeet (2.7s)
+✔ [2864/2885] Built MathLab.TwinMove (4.0s)
+✔ [2865/2885] Built MathLab.TwinRelation (3.4s)
+✔ [2866/2885] Built MathLab.TwinRecover (3.5s)
+✔ [2867/2885] Built MathLab.TwinSpectral (3.8s)
+✔ [2868/2885] Built MathLab.TwinDisjoint (4.8s)
+✔ [2869/2885] Built MathLab.TwinJoin (2.0s)
+✔ [2870/2885] Built MathLab.TwinAmalgam (4.7s)
+✔ [2871/2885] Built MathLab.TwinSums (3.1s)
+✔ [2872/2885] Built MathLab.TwinRecipe (2.8s)
+✔ [2873/2885] Built MathLab.TwinBranch (3.3s)
+✔ [2874/2885] Built MathLab.TwinLedger (3.2s)
+✔ [2875/2885] Built MathLab.TwinFresh (3.3s)
+✔ [2876/2885] Built MathLab.TwinIdentity (3.5s)
+✔ [2877/2885] Built MathLab.TwinWeights (4.2s)
+✔ [2878/2885] Built MathLab.TwinAnswers (4.4s)
+✔ [2879/2885] Built MathLab.TwinSelect (3.7s)
+✔ [2880/2885] Built MathLab.TwinBranchTest (4.4s)
+✔ [2881/2885] Built MathLab.TwinMerge (3.3s)
+✔ [2882/2885] Built MathLab.TwinPair (3.0s)
+✔ [2883/2885] Built MathLab.TwinQuotient (3.6s)
+✔ [2884/2885] Built MathLab.TwinDelay (5.5s)
+ℹ [2885/2885] Built Proof (6.3s)
+info: Proof.lean:135:0: 'Proof.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:136:0: 'Proof.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:137:0: 'Proof.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:138:0: 'Proof.modularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:139:0: 'Proof.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:140:0: 'Proof.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:141:0: 'Proof.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:142:0: 'Proof.cheng' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:143:0: 'Proof.towers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:144:0: 'Proof.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:145:0: 'Proof.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:146:0: 'Proof.exponentials' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:147:0: 'Proof.recipe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:148:0: 'Proof.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:149:0: 'Proof.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:150:0: 'Proof.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:151:0: 'Proof.histories' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:152:0: 'Proof.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:153:0: 'Proof.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:154:0: 'Proof.prefixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:155:0: 'Proof.relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2885 jobs).
+
+real	2m46.488s
+user	2m46.409s
+sys	0m36.891s

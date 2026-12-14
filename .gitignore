@@ -1,0 +1,17 @@
+# Local Lean, export and experiment builds
+.lake/
+work/
+target/
+__pycache__/
+*.pyc
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.ndjson
+*.aux
+*.out
+*.synctex.gz
+.DS_Store
+*.log
+!**/checks/*.log

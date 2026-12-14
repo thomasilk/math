@@ -1,0 +1,756 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={What can an exponential cycle hide?},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{6.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\overline{\Q}}
+\newcommand{\Lio}{\mathcal L}
+\newcommand{\V}{\mathcal V}
+\newcommand{\U}{\mathcal U}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Disc}{\mathsf{D}}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\td}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rate}[2]{R_{#1}(#2)}
+\newcommand{\oaibase}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oa}[2]{\src{\oaibase/#1}{#2}}
+\newcommand{\pg}[3]{\newpage\kicker{#1 \quad / \quad #2}\titleof{#3}}
+\newcommand{\smallfoot}[1]{\par\vfill{\small\color{accent}#1\par}}
+\begin{document}
+
+\kicker{A WORKED PROBLEM \quad / \quad TRANSCENDENCE}
+\titleof{What can an exponential cycle hide?}
+
+Two numbers tell us how to find each other. Each tells us to square it, add a small integer and take a logarithm. Could there also be a polynomial equation between them?
+
+\begin{center}
+\begin{tikzpicture}[scale=1.04,every node/.style={font=\small}]
+\node[draw=ink,line width=.9pt,fill=pale,circle,minimum size=13mm,font=\Large] (x) at (-3,0) {$x$};
+\node[draw=ink,line width=.9pt,fill=pale,circle,minimum size=13mm,font=\Large] (y) at (3,0) {$y$};
+\draw[->,>=stealth,thick,accent] (x.30) to[bend left=27] node[above=3pt] {$\e^x=y^2+2$} (y.150);
+\draw[->,>=stealth,thick,spot] (y.210) to[bend left=27] node[below=3pt] {$\e^y=x^2+3$} (x.330);
+\node[below=7mm] at (x.south) {$1.5967168\ldots$};
+\node[below=7mm] at (y.south) {$1.7137087\ldots$};
+\end{tikzpicture}
+\end{center}
+
+\key{There is exactly one real solution.} We will prove this by elementary calculus. The next answer requires a much deeper input.
+
+\key{No nonzero polynomial in these two numbers vanishes} if its coefficients are built from rationals using field operations, algebraic equations, exponentials and logarithms. We deduce this from a specific theorem in OpenAI's December 2026 work on Schanuel's conjecture.
+
+\key{A more general answer.} Consider finite arrangements of nonzero numbers in which each exponential is tied algebraically to the next number, in both directions. Across all such cycles the only polynomial relations come from pairs that are rational multiples. The conclusion even describes the full ideal of relations. The precise hypotheses are on page 6.
+
+\key{How to read.} Pages 2--9 introduce the problem and its consequences. Pages 10--23 give a proof. The remaining pages develop a usable test by degrees, alternatives and checks. The Lean package separates the conditional deductions from the large input. This is a worked application, with no claim of priority.
+
+\pg{01}{REAL VARIABLES}{Find the pair before studying it}
+Put $f(t)=\log(t^2+3)$. We can eliminate the second unknown by writing $y=f(x)$. The one equation left is
+\[
+  g(t)=\e^t-f(t)^2-2=0.
+\]
+At $t=1$ the exponential is below $3$, and $\log 4>1$. Thus $g(1)<0$. At $t=2$ the exponential is above $7$, and $0<\log7<2$. Thus $g(2)>0$. Continuity gives a solution $1<x<2$. It has $0<y<2$. In fact $x<y$, since $x\ge y$ would imply both $\e^x\ge\e^y$ and $y^2+2<x^2+3$.
+
+\step{Why just one?}{Every real solution has $x,y>0$, as both right sides are above $1$. As $x$ increases among possible solutions, so does $y=f(x)$. Now add the equations and regroup.}
+\[
+  (\e^x-x^2)+(\e^y-y^2)=5 .
+\]
+Each summand increases strictly with its own argument. Indeed, the derivative of $\e^t-t^2$ is $\e^t-2t$. For $t>0$ the tangent line inequality gives
+\[
+  \e^t=\e\,\e^{t-1}\ge\e\,t>2t .
+\]
+For $t\le0$ positivity is immediate. Two different solutions would give two different totals on the left. Both would have to equal $5$.
+
+\step{How to approximate the pair.}{Bisect $[1,2]$, retaining the half on which $g$ changes sign. Take $f$ of the answer for $y$. The companion program uses rational bounds for the exponential and logarithm so it can also certify the displayed decimals.}
+\smallfoot{\lean{CycleExample.lean} proves existence, uniqueness and the strict inequalities using only Mathlib.}
+
+\pg{01}{COEFFICIENTS}{Which numbers can we use?}
+
+A polynomial equation means a finite sum of terms like $c\,x^3 y^7$, set equal to zero. At least one coefficient must be nonzero after like terms have been collected. Choosing the coefficients freely would make the question empty. For a known number $a$ we could always use $X-a$.
+
+Start with $\Q$ and repeat any of these operations a finite number of times.
+
+\step{Arithmetic.}{Add, subtract, multiply or divide, avoiding division by zero.}
+\step{Algebraic equations.}{Choose any root of a nonzero polynomial with coefficients already available. All complex choices are allowed.}
+\step{Exponentials and logarithms.}{From $a$ form $\e^a$. From a nonzero $b$ take any $a$ with $\e^a=b$. Different choices of logarithm are welcome.}
+
+The resulting field $\Lio$ is often called the field of Liouvillian numbers. It contains $\sqrt2,\ii,\e,\pi,\log2,\e^\pi$ and all algebraic numbers. For $\pi$, choose $\ii\pi$ among the logarithms of $-1$, then divide by $\ii$.
+
+\key{A quick consequence.} If the pair on page 1 is algebraically independent over $\Lio$, then
+\[
+  x^3-\pi y^2+(\log 2)\,xy+\e^{\pi}\ne0.
+\]
+This particular inequality can also be decided by approximation. A proof of independence decides infinitely many such inequalities at once, with any degrees, and with no numerical separation bound.
+
+\key{Exact definition.} In Lean we intersect all algebraically closed subfields of $\C$ containing $\Q$ and closed under $\exp$ and all logarithms. This is the same field. Every permitted expression lies in every such field. Conversely, finite expressions are closed under each operation because each uses only finitely many inputs.
+
+
+\pg{01}{THE FIRST LEAP}{Four numbers, two degrees of freedom}
+
+Here is the whole idea in the easiest case. We will first allow rational coefficients only. The key input is \key{Schanuel's bound}. If $z_1,\ldots,z_n$ are linearly independent over $\Q$, then among
+\[
+  z_1,\ldots,z_n,\quad \e^{z_1},\ldots,\e^{z_n}
+\]
+at least $n$ are algebraically independent over $\Q$. OpenAI's paper states the bound in terms of transcendence degree, the maximum size of an algebraically independent family in a field.
+
+\step{First exclude rational multiples.}{Suppose $x=(m/n)y$ with positive integers $m,n$. If $y$ were algebraic, so would be $x$ and $\e^y=x^2+3$. This is impossible by the one-number case of the bound, also known classically for a nonzero algebraic input by Lindemann's theorem. Hence $y$ is transcendental.}
+
+Now $\e^{nx}=\e^{my}$ gives
+\[
+ (y^2+2)^n=\big((m/n)^2 y^2+3\big)^m .
+\]
+Two rational polynomials equal at a transcendental number must be identical. Their degrees are $2n$ and $2m$. Thus $n=m$, forcing $x=y$ in contradiction to page 2.
+
+\step{Use the bound.}{The pair $x,y$ is rationally independent, so two among $x,y,\e^x,\e^y$ must be algebraically independent. Yet all four are polynomials in $x,y$. The field they generate is exactly $\Q(x,y)$. This field therefore has transcendence degree two. In other words, $x,y$ themselves are algebraically independent.}
+
+The clever part was making the two exponentials give no extra freedom. We will also see why a relation with coefficients involving $\pi$ or $\e^\pi$ cannot slip through.
+
+\pg{01}{A LIMIT OF THE SHORT ARGUMENT}{Three different lines can be dependent}
+
+For a list of three numbers it is easy to have no rational multiples but still have a linear relation. For instance, take two rationally independent numbers $a,b$ and include $a+b$.
+
+\begin{center}
+\begin{tikzpicture}[scale=.84,>=stealth]
+\draw[gray!45,step=1] (0,0) grid (5,3);
+\draw[->,line width=1.2pt,accent] (0,0)--(4,0) node[below]{$a$};
+\draw[->,line width=1.2pt,accent] (0,0)--(0,2) node[left]{$b$};
+\draw[->,line width=1.2pt,spot] (0,0)--(4,2) node[right]{$a+b$};
+\draw[dashed,ink] (0,2)--(4,2)--(4,0);
+\node[anchor=west,text width=5.1cm,align=left,font=\small] at (7,1.4) {Three different rational lines.\\[3pt]Only two independent directions.};
+\end{tikzpicture}
+\end{center}
+
+A finite check of all ratios usually leaves this loophole. Even checking all linear relations would leave open algebraic identities such as $c=ab$. Our aim is to explain why an entire class of exponential systems avoids both problems.
+
+\step{A crucial restriction.}{Each exponential is tied to \emph{one} next number by a genuine two-way algebraic relation. A formula involving several next numbers, such as $\e^x=y+z$, lies outside the test. The next number can itself be related to a third one, and so on.}
+
+\step{Why loops matter.}{The proof needs to undo the step of passing from numbers to their exponentials. With a loop we can follow it forward around to the starting point. When multiple loops meet, we have to prove that after identifying rational multiples there is still a reversible step.}
+
+On pages 10--16 we will learn how to move any one number in a purely algebraic calculation while keeping all the others still. This will rule out a relation like $c=a+b$ immediately.
+
+\pg{02}{THE STATEMENT}{A test by rational lines}
+
+Write $x\longrightarrow y$ for two nonzero complex numbers with
+\[
+ \e^x\text{ algebraic over }\Q(y),\qquad
+ y\text{ algebraic over }\Q(\e^x).
+\]
+Here \emph{algebraic over} means that the number solves some nonzero polynomial with coefficients in the indicated field. Clearing denominators gives the equivalent polynomial-ring definition used in Lean.
+
+A \key{diagram} is a finite set of numbers in which every point has an incoming and an outgoing arrow. Let $\U$ be the union of all diagrams. The arrows may vary with the point. In particular, any cycle of edges contributes its members. One need never enumerate $\U$.
+
+\step{Theorem.}{Assume the discrepancy theorem on page 10. Let $z_i$ be any family of members of $\U$. The following conditions are equivalent.}
+\begin{enumerate}
+\item They are algebraically independent over $\Lio$.
+\item For $i\ne j$ there is no $q\in\Q$ such that $z_i=qz_j$.
+\end{enumerate}
+More precisely, \emph{all} polynomial identities over $\Lio$ among these numbers are generated by the linear equations
+\[
+  X_i-qX_j=0 \qquad (z_i=qz_j,\ q\in\Q).
+\]
+This says that every vanishing polynomial is a finite sum of polynomial multiples of the displayed left sides.
+
+\key{Size.} Arbitrarily many diagrams are allowed. A single polynomial has only finitely many variables, and the union of finitely many diagrams is a diagram. In Lean the index types are small types, sufficient for every subset of $\C$.
+\smallfoot{\lean{Questions.Classification}, \lean{Questions.AllRelations} \quad $\cdot$ \quad \lean{CycleRelations.lean}}
+
+
+\pg{02}{CONSEQUENCES}{Three ways to use the test}
+
+\step{One equation per number.}{If $P,Q$ are nonconstant polynomials with algebraic coefficients, $P(\e^x)=Q(y)$ implies $x\to y$ provided $x,y$ are nonzero. Once $y$ is known, the first equation leaves finitely many choices of $\e^x$. Conversely, knowing $\e^x$ leaves finitely many choices of $y$. Algebraic coefficients only enlarge the field algebraically.}
+
+In particular every nonzero solution of $\e^x=P(x)$ is in $\U$. For any \emph{one common positive degree}, all the distinct solutions across all polynomials of that degree are algebraically independent over $\Lio$. The proof by degrees is on pages 24--25.
+
+\step{Repeating exponentials.}{Every point returning to itself after finitely many iterations of $\exp$ belongs to a cycle with $\e^x=y$. The distinct points of all these cycles are algebraically independent over $\Lio$. The same holds simultaneously if we multiply the exponential by a nonzero algebraic factor at each step. The factor may change from step to step. Page 17 gives a particularly short route.}
+
+\step{Lambert's inverse.}{A value $w$ of the multivalued function $W$ at $a$ means $w\e^w=a$. If $a$ is nonzero and algebraic, then $z=-w$ satisfies}
+\[
+  \e^z=-z/a .
+\]
+This is a one-step cycle with a polynomial of degree one. Simultaneous sign changes preserve independence, so all distinct values on all branches at all nonzero algebraic inputs are algebraically independent over $\Lio$.
+
+The qualification about nonzero inputs is essential. The value $W(0)=0$ is algebraic. Also, a list containing the same value twice always gives a relation.
+
+\pg{02}{WORKED USE}{What happens if degrees differ?}
+
+Take the positive real solution $\omega$ to $\omega\e^\omega=1$. The function $t\e^t$ increases continuously from $0$ to $\e$ on $[0,1]$, so $\omega$ exists and is unique there. Now put $s=-\omega$. Then
+\[
+  \e^s=-s,\qquad \e^{2s}=s^2=(2s)^2/4 .
+\]
+The two distinct numbers $s$ and $2s$ solve equations of degrees one and two. They are as dependent as possible. A claim covering all distinct unscaled roots in all degrees would already fail here.
+
+\step{Repair.}{For a polynomial step $\e^x=P(y)$ with $x,y\in\U$ and $d=\deg P>0$, record the number $x/d$. Take distinct records, discarding repeats. The resulting collection is algebraically independent over $\Lio$. This works across different degrees and different diagrams simultaneously.}
+
+Here is how the rule treats the numbers we have seen.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Exponential identity & Recorded number\\
+\midrule
+$s$ & $\e^s=-s$ & $s$\\
+$2s$ & $\e^{2s}=(2s)^2/4$ & $s$\\
+$x$ from page 1 & $\e^x=y^2+2$ & $x/2$\\
+$y$ from page 1 & $\e^y=x^2+3$ & $y/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two records are positive and distinct. The first is negative. We can conclude that $x,y,\omega$ are jointly algebraically independent over $\Lio$, since multiplying individual coordinates by nonzero rational constants preserves independence.
+
+\smallfoot{This example combines the two-cycle and Lambert conclusions. The general normalization theorem is checked in \lean{CycleNormalize.lean}.}
+
+\pg{02}{BOUNDARIES}{How could the test fail?}
+
+\step{Change the class of coefficients in an edge.}{Keep the field of allowed coefficients for the final polynomial test fixed at $\Lio$. If the edge also permits arbitrary coefficients from $\Lio$, then $x=1$ satisfies $\e^x=\e x$. This gives a one-point loop at a rational number. The algebraicity requirement on the edge has real content.}
+
+\step{Leave out a returning edge.}{A single arrow can have both ends in $\Lio$. Take $x=1$ and $y=\e$. Then $\e^x=y$, and $x,y$ are on different rational lines. The two-point set has no arrow back, and the test does not apply.}
+
+\step{Allow unrelated constants to count as a link.}{An equation in just one coordinate can force a constant and say nothing about the other end. This is why the definition explicitly requires algebraicity in both directions. For a polynomial involving both variables, one should also check that specialization does not turn the equation into the zero polynomial. The form $P(\e^x)=Q(y)$ with $P,Q$ nonconstant passes automatically.}
+
+\step{Expect a numerical algorithm.}{Testing every ratio for rationality can itself be hard. Here we prove a mathematical equivalence. On page 25 the degree constraint lets us reduce some questions to equality of actual numbers. Strict inequalities, sign differences or certified numerical enclosures can prove distinctness.}
+
+\step{Ask for a size estimate.}{An exact nonvanishing theorem says nothing quantitative about how close a polynomial can get to zero. A sufficiently good rational approximation to $x$ can make $x-q$ arbitrarily small. A lower bound in terms of degree, size of coefficients and description of the numbers would require additional arguments.}
+
+
+\pg{03}{THE DEEP INPUT}{A derivative that can break the chain rule}
+
+A \key{field derivation} $\delta$ on $\C$ is an additive operation satisfying $\delta(uv)=u\delta v+v\delta u$. It kills rational numbers. We impose no continuity condition. For example, on $\Q(t)$ for transcendental $t$, assigning $\delta t=1$ gives ordinary formal differentiation of rational expressions in $t$.
+
+For a complex input $x$ put
+\[
+  \rate{\delta}{x}=\frac{\delta(\e^x)}{\e^x},\qquad
+  w_\delta(x)=\delta x-\rate{\delta}{x}.
+\]
+Both functions are additive by $\e^{x+y}=\e^x\e^y$ and the product rule. The usual analytic chain rule would make $w_\delta$ zero.
+
+\step{Discrepancy theorem $(\Disc)$.}{For \emph{every} additive $f:\C\to\C$ there exists a field derivation $\delta$ for which $w_\delta(x)=f(x)$ for every $x\in\C$.}
+
+This is the form of differential independence proved in OpenAI's paper. A field derivation preserves every polynomial identity when we differentiate it. The theorem lets us vary how it treats exponentials. Combining these two facts will leave a hypothetical algebraic identity nowhere to hide.
+
+\step{Why it implies Schanuel's bound.}{Take $n$ rationally independent inputs. Their values under an additive map can be prescribed arbitrarily by extending them to a rational basis. On the other hand, the derivatives of all $2n$ numbers are determined by those of a transcendence basis of the field they generate. This uses the differentiation rule for algebraic roots on the next page. Hence the $n$ free discrepancies require at least $n$ elements in that basis.}
+
+\smallfoot{\oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean\#L67}{OpenAI's Lean theorem} \quad $\cdot$ \quad \lean{exists\_derivation\_discrepancy\_eq}}
+
+\pg{03}{ONE EDGE}{Make an arrow into a slope}
+
+Suppose $x\to y$. If $\delta y=0$, then $\delta(\e^x)=0$. Indeed $\delta$ vanishes on $\Q(y)$, so it kills the coefficients of the minimal polynomial $p$ of $\e^x$ over $\Q(y)$. Differentiating $p(\e^x)=0$ gives
+\[
+ p'(\e^x)\,\delta(\e^x)=0 .
+\]
+The root is simple in characteristic zero, so the first factor is nonzero. The reverse implication holds by the other half of the edge condition. We have proved
+\[
+ \delta y=0\quad\Longleftrightarrow\quad\rate{\delta}{x}=0.
+\]
+
+\step{Proportionality.}{Two complex linear functionals on the space of derivations with the same kernel are proportional by a nonzero constant. Thus there is a number $a\ne0$, depending on the edge, with}
+\[
+  \rate{\delta}{x}=a\,\delta y \qquad\text{for every }\delta .
+\]
+To see this directly, pick $E$ with $Ey\ne0$ and take $a=R_E(x)/(Ey)$. The derivation $(Ey)\delta-(\delta y)E$ kills $y$, so it also kills $\e^x$. This gives the formula. If no such $E$ exists, both functionals are zero and we may initially choose $a=1$. The next page rules this case out in a diagram.
+
+\step{Examples.}{For $\e^x=c\,y$ with algebraic $c\ne0$, the slope is $1/y$. For $\e^x=y^2+2$ it is $2y/(y^2+2)$. In each case it is the logarithmic derivative of the expression on the right, taken with respect to the next point.}
+\smallfoot{\lean{CycleDerivative.lean}, \lean{CycleSlopes.lean}, \lean{CycleEdges.lean}}
+
+\pg{03}{ALL EDGES AT ONCE}{A finite-dimensional squeeze}
+
+List a finite diagram as $z_1,\ldots,z_n$. Choose one outgoing edge from each point. Write $s(i)$ for the index of its target and $a_i$ for its slope. The map $s$ need not yet be a permutation.
+
+All possible lists of derivatives form a vector space
+\[
+  V=\{(\delta z_1,\ldots,\delta z_n):\delta\text{ a field derivation}\}
+  \subseteq \C^n .
+\]
+Define two linear operators by
+\[
+ (Bv)_i=a_i v_{s(i)},\qquad A=I-B .
+\]
+For $v=\delta z$, the vectors $Bv$ and $Av$ are respectively $R_\delta(z)$ and $w_\delta(z)$, applied entry by entry.
+
+Write $H$ for all traces $(f(z_i))_i$ of additive maps. Since a derivation is additive, $V\subseteq H$. By $(\Disc)$, $H\subseteq A(V)$. Therefore
+\[
+   V\subseteq H\subseteq A(V),\qquad \dim A(V)\le\dim V .
+\]
+Finite dimension forces \key{all three spaces to coincide}. In particular $B(V)\subseteq V$. Three observations will pay for nearly everything that follows.
+\begin{enumerate}
+\item Choose $f$ to be the identity. Some derivation $E$ satisfies $Ez_i=z_i$ for every $i$. In particular every point moves.
+\item If $z_i,z_j$ lie on different rational lines, choose an additive map sending $z_i$ to $1$ and $z_j$ to $0$. A derivation realizes this assignment on the tuple.
+\item If $v\in V$, then $(\delta v_i)_i\in V$ for any $\delta$. Indeed a composition of two derivations is additive, even though it may fail the product rule.
+\end{enumerate}
+\smallfoot{\lean{CycleVariation.lean} \quad $\cdot$ \quad \lean{flexible\_of\_edges}}
+
+\pg{03}{ONE REPRESENTATIVE PER LINE}{Why the arrows become reversible}
+
+Suppose there are edges $x\to y$ and $u\to v$ in a diagram, with $x=q u$ for a nonzero rational $q$. Additivity implies rational linearity, so for every derivation $\delta$,
+\[
+  \rate{\delta}{x}=q\rate{\delta}{u}.
+\]
+Page 11 now implies $\delta y=0$ exactly when $\delta v=0$. If $y$ and $v$ belonged to different rational lines, observation 2 would break this equivalence. Therefore \key{a source line determines a unique target line}.
+
+\begin{center}
+\begin{tikzpicture}[scale=.85,>=stealth]
+\foreach \x/\lab in {0/{x},4/{y},8/{z}}{
+\draw[rounded corners=11pt,fill=pale,draw=accent] (\x-1.05,-.8) rectangle (\x+1.05,.8);
+\node at (\x,.32) {$\lab$};}
+\node at (0,-.35) {$2x$};\node at (4,-.35) {$-3y$};\node at (8,-.35) {$5z$};
+\draw[->,ink,thick] (1.2,0)--(2.8,0);
+\draw[->,ink,thick] (5.2,0)--(6.8,0);
+\draw[->,spot,thick] (8,-1) to[bend left=22] (0,-1);
+\end{tikzpicture}
+\end{center}
+
+Every target line has an incoming arrow. On a finite set a surjection to itself is a permutation. Consequently the lines split into cycles.
+
+Choose a representative on each line. Include any points we want to study that already lie on different lines. A representative has an outgoing arrow, and we can replace the target by our chosen representative of its line. This works because $\Q(y)=\Q(qy)$ if $q\ne0$ is rational.
+
+Apply page 12 again to this smaller list. From here on $s$ is a permutation and the $z_i$ are on distinct rational lines. As $a_i\ne0$, the weighted permutation $B$ is invertible. It takes $V$ into $V$, so its restriction to $V$ is also invertible.
+\smallfoot{\lean{CycleDirections.lean}, \lean{CycleDiagrams.lean}}
+
+
+\pg{03}{THE PIVOT}{A slope moves with its target}
+
+Return to $x\to y$ with slope $a$. We will show that
+\[
+  \boxed{\quad\delta a=0\quad\Longleftrightarrow\quad\delta y=0.\quad}
+\]
+The two implications have quite different proofs.
+
+\step{If the target stays still, so does its slope.}{The commutator $[\delta,E]=\delta E-E\delta$ of two derivations is again a derivation. The cross terms cancel when the product rule is applied twice. Using the slope formula for this commutator gives}
+\[
+  \rate{[\delta,E]}{x}=a\big(\delta(Ey)-E(\delta y)\big).
+\]
+On the other hand, the same left side is
+\[
+  \delta\big(R_E(x)\big)-E\big(R_\delta(x)\big)
+  =\delta(a\,Ey)-E(a\,\delta y).
+\]
+Differentiate the fractions in the first equality. The common term $-\delta(\e^x) E(\e^x)/\e^{2x}$ cancels on subtraction. Comparing the second derivatives leaves
+\[
+   (\delta a)(Ey)=(Ea)(\delta y).
+\]
+Take $E$ from page 12 with $Ey=y\ne0$. Thus $\delta y=0$ forces $\delta a=0$.
+
+\step{If the target moves.}{Suppose instead $\delta y\ne0$ but $\delta a=0$. Divide the derivation by $\delta y$ to get a new derivation $D$ with $Dy=1$. Put $u=\e^x$. We now have the three equations}
+\[
+  Dy=1,\qquad Du=au,\qquad Da=0 .
+\]
+This says that an algebraic function of $y$ behaves under differentiation like a nonconstant exponential. The next page shows exactly why this is impossible.
+\smallfoot{\lean{CycleEdges.lean} \quad $\cdot$ \quad \lean{Tangent.bracket}, \lean{Tangent.moves}}
+
+\pg{03}{A SMALL PIECE OF LINEAR ALGEBRA}{Polynomials and exponentials separate}
+
+Let $K$ be the field of constants of $D$, consisting of all numbers killed by $D$. Regard $D$ as a $K$-linear operator on $\C$. We have $a\in K$, $a\ne0$ and $u\ne0$. Suppose $u$ were algebraic over $\Q(y)$. Clearing denominators would give
+\[
+    \sum_{j=0}^m p_j(y)u^j=0,\qquad p_j\in\Q[Y],
+\]
+with some coefficient value $p_j(y)\ne0$.
+
+For a polynomial $p$ and a fixed $j$, the product rule gives
+\[
+  (D-ja)\big(p(y)u^j\big)=p'(y)u^j .
+\]
+After more than $\deg p$ applications, the term is zero. In linear algebra language it belongs to the generalized eigenspace with eigenvalue $ja$.
+
+\step{Why different terms cannot cancel.}{Pick a nonzero term with index $j$. For every other index $k$, apply $(D-ka)^N$ with $N$ larger than all the degrees. The operators commute. Each unwanted term is annihilated. On the chosen term a single application replaces its polynomial by}
+\[
+    p'(Y)+(j-k)a\,p(Y).
+\]
+This keeps the degree and multiplies the leading coefficient by the nonzero factor $(j-k)a$. Such a polynomial cannot vanish at $y$, since $Dy=1$ implies that $y$ is transcendental over $K$ by page 11. We have isolated a nonzero term in a sum equal to zero, a contradiction.
+
+Thus $u$ cannot be algebraic over $\Q(y)$. But that was part of the edge condition. This proves the equivalence on page 14.
+\smallfoot{Lean uses the direct-sum theorem for generalized eigenspaces in \lean{CycleEigen.lean}. The argument above explains that particular use without an eigenvalue theorem.}
+
+\pg{03}{REMOVE ONE COORDINATE}{The cancellation that isolates a point}
+
+We now have a finite list $z$ with different rational lines, a permutation $s$ and the derivative space $V$. Start with any $v\in V$ whose coordinate $i$ is nonzero. We want to set coordinate $j\ne i$ to zero while keeping $i$ nonzero and preserving all the zeros we already have.
+
+Since $B$ is invertible on $V$, write $v=Bw$ with $w\in V$. Choose a derivation $\delta$ that moves $z_{s(i)}$ and fixes $z_{s(j)}$. Page 12 permits this because their lines are different. The vector
+\[
+  u=\delta v-B(\delta w)
+\]
+lies in $V$. Here differentiation is entrywise. Calculate in a single coordinate $k$.
+\[
+ \begin{aligned}
+ u_k&=\delta(a_k w_{s(k)})-a_k\delta(w_{s(k)})\\
+ &= (\delta a_k)w_{s(k)} .
+ \end{aligned}
+\]
+Only the differentiated slope remains. Page 14 tells us which slopes move.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Coordinate & Reason & Result\\
+\midrule
+Keep $i$ & $\delta a_i\ne0$ and $w_{s(i)}\ne0$ & $u_i\ne0$ \\
+Remove $j$ & $\delta a_j=0$ & $u_j=0$ \\
+Old zero $k$ & $a_k\ne0$, so $w_{s(k)}=0$ & $u_k=0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Start with $v=z\in V$, which has no zero entries. Repeat, removing every coordinate except $i$. Rescale the survivor to $1$. As $i$ was arbitrary, we have every coordinate vector, and therefore $V=\C^n$.
+\smallfoot{\lean{CycleIsolation.lean} \quad $\cdot$ \quad \lean{Flexible.remove}, \lean{Flexible.everywhere}}
+
+\pg{03}{A SHORTCUT FOR SIMPLE CYCLES}{One interpolation polynomial suffices}
+
+For a cycle of distinct points with $\e^{z_i}=c_i z_{s(i)}$, $c_i$ algebraic and $s$ a permutation, there is a shorter proof of $V=\C^n$. In fact it even works before rational multiples have been ruled out.
+
+Take $E$ with $Ez_i=z_i$ for every $i$. Then $R_E(z_i)=1$ because $E$ kills $c_i$. As $R_E$ is additive, there exists a derivation $T$ with $Tz_i=1$ for every $i$. Now $R_T(z_i)=1/z_{s(i)}$, so the vector of reciprocals lies in $V$.
+
+Applying $T$ entrywise preserves $V$, and
+\[
+ T\!\left(\frac1{z_{s(i)}^k}\right)=-\frac{k}{z_{s(i)}^{k+1}}
+       \qquad(k\ge1).
+\]
+We have the constant vector $1$ and all powers of $u_i=1/z_{s(i)}$. Therefore $(p(u_i))_i\in V$ for every polynomial $p\in\C[X]$. The $u_i$ are distinct. To isolate coordinate $j$, use
+\[
+  p_j(X)=\prod_{i\ne j}\frac{X-u_i}{u_j-u_i}.
+\]
+
+\step{What if different cycles meet?}{On the finite union, choose one outgoing edge at every point. Page 12 still works. For any two possible successors $y,w$ of $x$, the preceding $T$ gives $1/y=R_T(x)=1/w$. Thus the successor is unique. Every point has a predecessor, so the resulting map is a permutation.}
+
+This is an independent route to the derivative-space conclusion for the exponential and Lambert examples. Both routes use the same coefficient argument from here on.
+\smallfoot{\lean{CycleTraces.lean}, \lean{CycleInterpolation.lean}, \lean{CycleNetwork.lean}}
+
+
+\pg{04}{THE COEFFICIENT PROBLEM}{Keep the known numbers fixed}
+
+For a polynomial $P$ with rational coefficients, differentiating a relation $P(z)=0$ now gives
+\[
+  \sum_i \frac{\partial P}{\partial X_i}(z)\,\delta z_i=0.
+\]
+We can prescribe the vector $\delta z$ freely. Every partial derivative must therefore vanish at $z$. Repeating this process would turn a nonzero polynomial relation into a nonzero constant relation, which is absurd.
+
+\key{There is a catch for more complicated coefficients.} A field derivation that we chose to move $z_1$ might move $\pi$ too. For instance, differentiating $z_1^2-\pi z_2$ introduces the extra term $-(\delta\pi)z_2$. We need to keep finitely many prescribed coefficients still \emph{while} choosing all derivatives of the tuple.
+
+Record two consequences of the earlier argument. We have $V=\C^n$ and $R_\delta(z)=B(\delta z)$, where $B$ is invertible. Also $A=I-B$ is invertible because $A(V)=V$. Thus we can recover a derivation's values on the tuple just from its discrepancies.
+\[
+    w_\delta(z)=Av \quad\Longrightarrow\quad \delta z=v.
+\]
+
+\step{The plan.}{Build a set $K$ containing the coefficients. Keep enough information in $K$ that a derivation respecting the exponential rule on the relevant pairs in $K$ must kill every member of $K$. We will preserve the freedom to move $z$ while enlarging $K$. The discrepancy theorem lets us do these two jobs with different derivations.}
+\smallfoot{\lean{CycleConstants.lean} \quad $\cdot$ \quad \lean{Coordinates.injective}, \lean{Coordinates.recover}}
+
+\pg{04}{TWO INVARIANTS}{Remember how a coefficient was built}
+
+A set $K\subseteq\C$ is \key{good} for the tuple $z$ if both of the following hold.
+
+\step{Rigidity.}{Whenever a derivation $\delta$ has $w_\delta(t)=0$ for every $t$ with $t,\e^t\in K$, it kills all of $K$.}
+\step{Freedom.}{For any vector $v\in\C^n$ there is a derivation $D$ killing $K$ with $Dz=v$.}
+
+The empty set is good by page 16. A good set need not be a field. We just retain every number used in building an expression. In particular we keep \emph{both} ends of every exponential or logarithmic step.
+
+Suppose any derivation killing $K$ must kill $b$ as well. Then $K\cup\{b\}$ is good. To check rigidity, a derivation satisfying the zero-discrepancy condition on the larger set satisfies it on $K$, hence kills $K$ and then $b$. Freedom follows by using the old derivation without change.
+
+This rule allows us to adjoin rational numbers, the arithmetic combinations of known numbers, and roots of polynomials with coefficients in $K$. For the last assertion pass to the field generated by $K$, which is still killed. Take the root's minimal polynomial over that field and use the argument on page 11. The original polynomial may have repeated roots.
+
+\step{Example.}{From $\varnothing$ we can adjoin $-1$ and $\ii$. To add $\pi$, adjoin a logarithm $\ii\pi$ of $-1$ and divide by $\ii$. The logarithm step needs a new argument.}
+
+We now have to preserve both invariants through the two operations that field derivations do not automatically respect.
+\smallfoot{\lean{Good.insert}, \lean{available\_algebraic} \quad $\cdot$ \quad \lean{CycleElementary.lean}}
+
+\pg{04}{THE TWO HARD OPERATIONS}{Add an exponential or a logarithm}
+
+Fix a good set $K$ and the vector $v$ we want to realize on $z$.
+
+\step{Add $\e^t$ when $t\in K$.}{Choose a derivation $D$ killing $K$ with $Dz=Av$. It exists by freedom. Use $(\Disc)$ with the additive map $f=D$ to obtain $\delta$ with $w_\delta=D$. On every pair in $K$ its discrepancy is zero. Rigidity kills $K$. Now}
+\[
+ 0=Dt=w_\delta(t)=0-\frac{\delta(\e^t)}{\e^t}.
+\]
+Thus $\delta$ kills the new exponential. Since $w_\delta(z)=Av$, it gives the desired $\delta z=v$.
+
+\step{Add $t$ when $\e^t\in K$.}{Here it is the \emph{output} of the exponential which is known. Choose $D$ killing $K$ with $Dz=B^{-1}Av$. Use $(\Disc)$ with $f=R_D$, which is additive. On each pair from $K$, $R_D$ vanishes because $D$ kills the output. Again $\delta$ kills $K$ by rigidity. This time}
+\[
+ 0=\frac{D(\e^t)}{\e^t}=w_\delta(t)=\delta t-0 .
+\]
+Thus $\delta$ kills the chosen logarithm. And $w_\delta(z)=B(Dz)=Av$ again. This explains why we needed to invert $B$.
+
+\step{Rigidity survives.}{A derivation obeying the zero-discrepancy condition on either enlarged set first kills $K$. On the newly included pair its discrepancy is zero, so killing either end forces it to kill the other. This also handles a logarithm of $1$, including a nonzero multiple of $2\pi\ii$.}
+\smallfoot{\lean{Coordinates.append\_exp}, \lean{Coordinates.append\_log}}
+
+\pg{04}{CLOSE THE ARGUMENT}{A relation of smallest degree}
+
+Suppose there were a nonzero polynomial $P$ over $\Lio$ with $P(z)=0$. Among all such polynomials choose one of smallest total degree. This choice makes sense even when the allowed coefficients form an enormous field.
+
+There are only finitely many coefficients of $P$. Follow their construction histories one at a time, keeping all intermediate results. Pages 19--20 give a single good set $K$ containing them all. For every $i$, choose $\delta_i$ killing $K$ with
+\[
+ \delta_i z_j=
+ \begin{cases}1&j=i,\\0&j\ne i.\end{cases}
+\]
+Differentiating $P(z)=0$ along $\delta_i$ gives
+\[
+    0=\delta_i(P(z))=(\partial P/\partial X_i)(z).
+\]
+Since each nonzero partial derivative has smaller total degree, every partial derivative must be the zero polynomial. In characteristic zero this implies that $P$ is constant. A nonzero constant cannot vanish.
+
+\step{What the proof has accomplished.}{For one representative of every line in any finite diagram we have algebraic independence over $\Lio$. Any family meeting each line at most once is independent. Indeed any purported relation only uses finitely many entries. Include them in a finite union of diagrams and retain them as representatives in the construction on page 13.}
+
+The converse takes just one line. If $z_i=qz_j$ with $i\ne j$ and $q\in\Q$, then $X_i-qX_j$ is a nonzero polynomial that vanishes. This finishes the equivalence.
+\smallfoot{\lean{CyclePartial.lean} handles minimality. \lean{CycleClassification.lean} passes from finite diagrams to arbitrary families.}
+
+
+\pg{04}{KEEP THE REPEATS}{Every identity comes from a pair}
+
+It remains to show what happens to \emph{all} identities when some entries are on the same line. Let $I$ be the ideal generated by all the equations $X_i-qX_j$ corresponding to $z_i=qz_j$. An ideal generated by these polynomials consists of finite sums of their polynomial multiples. Every member of $I$ vanishes at $z$.
+
+Select a representative $r(\ell)$ among the indices on each rational line $\ell$ that appears. Write $\ell(i)$ for the line of $z_i$ and choose $q_i$ with $z_i=q_i z_{r(\ell(i))}$. In a polynomial $P$ substitute
+\[
+  X_i\longmapsto q_i\,Y_{\ell(i)} .
+\]
+Call the resulting polynomial $P^\ast$. Evaluating $P^\ast$ on the representatives gives exactly $P(z)$. By independence of the representatives, if $P(z)=0$ then $P^\ast$ is identically zero.
+
+Modulo $I$ we can make each substitution $X_i\mapsto q_i X_{r(\ell(i))}$ without changing the residue of $P$. The result is $P^\ast$ with the $Y$ variables renamed, hence zero. Therefore $P$ belongs to $I$, which proves the stronger claim.
+
+\step{Example.}{Suppose the entries are $a,2a,b,3b$ where $a,b\in\U$ lie on distinct rational lines and all four entries are included. The polynomial $X_2X_4-6X_1X_3$ vanishes. We can exhibit its origin directly.}
+\[
+  X_2X_4-6X_1X_3=(X_2-2X_1)X_4+2X_1(X_4-3X_3).
+\]
+The theorem says every identity admits this kind of explanation, even when many variables and high powers occur.
+\smallfoot{\lean{CycleRelations.lean} \quad $\cdot$ \quad \lean{all\_relations}}
+
+\pg{04}{WHY THE REAL EXAMPLE WORKS}{The two slopes side by side}
+
+For the original two-cycle we can write out the mechanism explicitly. In the order $(x,y)$ we have
+\[
+ a=\frac{2y}{y^2+2},\qquad b=\frac{2x}{x^2+3},\qquad
+ B=\begin{pmatrix}0&a\\b&0\end{pmatrix},\qquad
+ A=\begin{pmatrix}1&-a\\-b&1\end{pmatrix}.
+\]
+Both slopes are positive and less than one. The first claim uses $x,y>0$. For the second, just complete the square in each denominator. The two determinants $-ab$ and $1-ab$ are nonzero.
+
+Page 4 already gave rational independence. The additive-map theorem now lets us prescribe both discrepancies freely. The resulting derivatives $(\delta x,\delta y)$ solve
+\[
+ \begin{pmatrix}1&-a\\-b&1\end{pmatrix}
+ \begin{pmatrix}\delta x\\\delta y\end{pmatrix}=
+ \begin{pmatrix}f(x)\\f(y)\end{pmatrix}.
+\]
+To get $(1,0)$ choose $f(x)=1,\ f(y)=-b$. The right side can also be chosen to keep any allowed coefficients fixed, by the procedure on page 20.
+
+\step{Where the general proof was needed.}{For two numbers it suffices to rule out rational multiples. For a hundred numbers it would usually be necessary to rule out relations among many entries at once. The cancellation on page 16 explains why pairwise tests suffice for this special class.}
+
+If you want one procedure to remember, use this one. Turn each exponential equation into a linear equation for possible derivatives. Then determine which assignments can be made without moving known coefficients. Every independent assignment is an obstruction to a hidden polynomial relation.
+
+
+\pg{05}{A PRACTICAL TEST}{Degrees recover the rational ratio}
+
+Suppose that $u,v$ belong to the union of diagrams, $x,y\ne0$, and
+\[
+  \e^x=P(u),\qquad \e^y=Q(v),
+\]
+where $P,Q\in\A[T]$ have positive degrees $d,e$. Assume $x$ is a rational multiple of $y$. We will prove
+\[
+  \boxed{\quad e\,x=d\,y .\quad}
+\]
+Here $e$ in italic denotes the integer degree of $Q$.
+
+The target argument on page 13 applies to $u,v$ in a single finite union of diagrams. It requires the targets to be in the set. The sources need only give the stated edges. Thus $v=c\,u$ for a nonzero rational $c$. Replace $Q(T)$ by $Q(cT)$, keeping its degree, to write both right sides in terms of $u$.
+
+We may clear denominators and separate signs, writing
+\[
+     n x+m y=k y,\qquad n,m,k\in\mathbb N,\quad n>0 .
+\]
+This covers negative rational multiples too. Exponentiating gives
+\[
+   P(u)^n Q(cu)^m=Q(cu)^k
+\]
+using the original $Q$. By page 21 the number $u$ is transcendental over $\Lio$, hence over $\A$. The equality must hold in the polynomial ring in $u$. Comparing degrees yields
+\[
+   n d+m e=k e .
+\]
+Combining the two linear equations gives the boxed formula. In particular negative rational multiples cannot occur here.
+
+\smallfoot{\lean{CycleDegrees.lean} \quad $\cdot$ \quad \lean{clear\_relation}, \lean{recover\_degree}, \lean{degree\_test}}
+
+\pg{05}{A CANONICAL SCALE}{Combine infinitely many equations}
+
+Let $\mathcal N$ consist of $a\in\U$ for which some $u\in\U$ and nonconstant $P\in\A[T]$ satisfy
+\[
+     \e^{d a}=P(u),\qquad d=\deg P .
+\]
+If also $\e^{e b}=Q(v)$ with $b,v\in\U$ and $e=\deg Q>0$, any rational proportionality of $a,b$ gives one of $da,eb$. Page 24 yields $e(da)=d(eb)$, hence $a=b$. So \key{all distinct members of $\mathcal N$ are algebraically independent over $\Lio$}.
+
+\step{Why a recorded value belongs.}{Start with $\e^x=P(y)$ with $x,y\in\U$ and put $a=x/d$. Then $(\e^a)^d=P(y)$ gives an arrow $a\to y$. An incoming edge $w\to x$ can also be used as $w\to a$, since $x$ and $a$ generate the same field over $\Q$. Add $a$ to the finite union of the diagrams containing $x$ and $y$. Every point still has both arrows. Thus $a\in\U$ and $a\in\mathcal N$.}
+
+\step{Fixed degree.}{If all degrees are the same positive integer $d$, distinct $x$ give distinct $x/d$. Multiply back by $d$. This proves simultaneous independence of the nonzero roots of $\e^x=P(x)$ across all polynomials $P$ of degree $d$. It also covers points in more general cycles with a common degree.}
+
+\step{A stronger use.}{For a mixed list with different degrees, group equal recorded values. Each group consists precisely of the entries on one rational line. Substitution as on page 22 then gives every polynomial identity among the unscaled entries.}
+\smallfoot{\lean{CyclePolynomial.lean}, \lean{CycleNormalize.lean}, \lean{CycleApplications.lean}}
+
+\pg{05}{A SECOND WAY TO SEE IT}{An elementary check on polynomial edges}
+
+There is an alternative argument for \emph{rational functions} of the next number. It explains the role of a two-way dependence from a different angle. Assume Schanuel's bound and list a diagram with $\e^{z_i}=P_i(y_i)$ for nonconstant rational functions $P_i\in\A(T)$ and $y_i$ among the $z_j$. Assume every point has an incoming edge of this form.
+
+Let $b_1,\ldots,b_r$ be a rational basis chosen from the points. Every $z_i$ is a rational linear form in $b$. Every $\e^{b_j}$ is algebraic over $\Q(b)$. Schanuel's bound makes $b_1,\ldots,b_r$ algebraically independent. Thus we may treat the linear forms as polynomials in $r$ formal variables over $\A$.
+
+If the sources of two edges are rational multiples, their exponentials satisfy a multiplicative relation with nonzero integer powers. The targets must be rational multiples too. Otherwise the two independent linear forms extend to a change of coordinates, and a nonconstant rational function of the first variable cannot equal one of the second. Hence the source lines again permute the target lines.
+
+Choose one source from each line. If there is a rational linear dependence among them, clear denominators and exponentiate it. The resulting identity is
+\[
+   \prod_i P_i(Y_i)^{n_i}=1
+\]
+with distinct nonproportional linear forms $Y_i$. Factor each rational function over $\A$. Every nonconstant one has a factor $Y_i-c$ with nonzero exponent. Such a factor cannot occur for a different $j$ because the linear parts would have to be proportional. Unique factorization forces every $n_i=0$.
+
+This argument proves independence over $\A$ in this special case. For the larger coefficient field we can use the next page. These alternative arguments are on paper.
+
+
+\pg{05}{AN ALTERNATIVE ARGUMENT}{Count each new operation once}
+
+Here is a second proof of the coefficient step using Schanuel's bound. Suppose a finite tuple $z$ of length $n$ and its exponential tuple are each algebraically independent over $\A$ and algebraic over each other. These hypotheses hold for a list of independent representatives from a diagram, by the permutation of its lines.
+
+Keep an auxiliary list $t$ of length $m$ and the algebraic closure $K$ of $\Q(t,\e^t)$ in $\C$. Maintain $\td_\Q K=m$ and independence of $z$ over $K$. This also gives independence of $\e^z$ over $K$. Keep the combined list $t,z$ rationally independent. Initially $t$ is empty and $K=\A$.
+
+A new operation asks for the missing end of $(u,\e^u)$, with the other end already in $K$.
+
+\step{Case 1.}{If $u$ is independent of the rational span of $t,z$, Schanuel's bound for $t,z,u$ forces transcendence degree at least $m+n+1$. Before adjoining the missing end it was $m+n$. Thus the missing end is transcendental over $K(z)$, so appending $u$ to the list $t$ and taking the new algebraic closure preserves both counts and all the invariants.}
+
+\step{Case 2.}{Suppose $u$ is a rational linear combination of $t,z$. If $u\in K$, independence of $z$ kills its coefficients in the combination. If $\e^u\in K$, clear denominators and exponentiate. A product of integer powers of the $\e^{z_i}$ lies in $K$. Independence of $\e^z$ forces every exponent to vanish. In either case $u$ is a rational combination of $t$ alone. Both ends are already in $K$, since algebraic roots are permitted.}
+
+After finitely many steps $K$ contains every coefficient of interest and $z$ remains independent. This proof works in ordinary field theory. The Lean proof follows pages 18--21.
+
+\pg{06}{PRACTICE}{Where would you try this next?}
+
+\step{Problem 1.}{Let $a,b$ be two distinct nonzero complex solutions of equations $\e^a=a^5-3$ and $\e^b=b^5+7b-4$. Could $a^3+\pi b=\e$? Does it matter if one input is nonreal?}
+
+\step{Problem 2.}{Let $s$ be a negative real solution of $\e^s=-s$. Find the full ideal of identities among $s,2s,-s$. Then check what remains true of $s$ alone if one allows coefficients in $\Lio$.}
+
+\step{Problem 3.}{Suppose three nonzero distinct complex numbers satisfy}
+\[
+  \e^a=b^2+2,\qquad \e^b=c^3+1,\qquad \e^c=a^5+7.
+\]
+Which ratios are candidates for a dependence? Can they actually occur?
+
+\step{Problem 4.}{Let $x,y$ be the pair on page 1. Show that $x+y$ and $xy$ are algebraically independent over $\Lio$. Then argue that $x^2+y^2$ and $x^3+y^3$ have the same property.}
+
+\step{Problem 5.}{Why can the coefficient argument deal with $\exp(\exp(\pi))$ yet say nothing immediately about a period defined by an arbitrary integral?}
+
+\step{Problem 6.}{Can you make $\delta$ continuous in the discrepancy theorem? Try the additive map $f(z)=z$.}
+
+\key{A habit worth keeping.} Before applying the theorem, try to falsify one of its assumptions. An unclosed path, an unconstrained endpoint and a coefficient introduced at the wrong stage are three different reasons the test can fail.
+
+\pg{06}{PRACTICE}{Solutions}
+
+\step{1.}{Both lie in the same degree-five family. They are independent over $\Lio$. The proposed nonzero polynomial cannot vanish. Complex and real inputs are treated alike.}
+
+\step{2.}{The ideal is generated by $X_2-2X_1$ and $X_3+X_1$. Indeed $s$ alone is transcendental over $\Lio$ by its one-step cycle, and reducing by these two generators leaves a polynomial in $X_1$. This argument works even without putting all three scaled values in the same diagram.}
+
+\step{3.}{The candidates are $a/b=2/3$, $b/c=3/5$ and $c/a=5/2$. If any occurs, taking successor lines around the cycle forces all three. Write $a=2t,\ b=3t,\ c=5t$. Then $(9t^2+2)^3=(125t^3+1)^2$. This is a genuine polynomial equation, since at $t=0$ the two sides are $8$ and $1$. It contradicts transcendence of $a=2t$. Thus the three numbers are independent.}
+
+\step{4.}{With $s=x+y$ and $p=xy$, the original numbers solve $T^2-sT+p=0$. Hence $s,p$ retain transcendence degree two. For $u=x^2+y^2$ and $v=x^3+y^3$, we have $p=(s^2-u)/2$ and $s^3-3us+2v=0$. Again the old quantities are algebraic over the new ones.}
+
+\step{5.}{The first constant has a finite construction using allowed operations. An arbitrary integral comes with no such description or separate proof of rigidity. One would need more information about it.}
+
+\step{6.}{A continuous field derivation on $\C$ kills $\Q$ and $\ii$, hence the dense set $\Q+\ii\Q$ and therefore all of $\C$. Its discrepancy is zero. It cannot realize the identity map.}
+
+
+\pg{07}{BACK TO THE SOURCE}{Why expect arbitrary discrepancies?}
+
+This page and the next give a map of OpenAI's input. They explain two of its central arguments. The full arithmetic estimates require the accompanying period paper.
+
+Write $\theta=2\pi\ii$. Imagine that the vectors of possible discrepancies fail to span the required dimension for some rationally independent list. Adjoin $\theta$ to the rational span. The deficit cannot disappear, since adding a new input can add at most one dimension of discrepancy. Choose a shortest counterexample of the form $\theta,z_1,\ldots,z_s$.
+
+The attainable vectors form a proper complex subspace $V_0$. Its first coordinate is $\delta\theta$, since $\e^\theta=1$. The crucial observation is
+\[
+  V_0\cap\big(\{0\}\times\Z^s\big)=\{0\}.
+\]
+Suppose a nonzero $(0,m)$ were present. Keep the first coordinate and take $s-1$ independent integer combinations on the remaining coordinates annihilating $m$. This projects along the line spanned by $(0,m)$. The shorter list is rationally independent, so its attainable vectors fill the quotient by minimality. Since the entire missing line was already present, $V_0$ would have been full.
+
+\step{Where to find a forbidden integer.}{A nonzero meromorphic function $Y$ with a zero or pole at a point has a local expression $Y=t^k u(t)$, with $u$ nonvanishing. Then}
+\[
+  \frac{\diff Y}{Y}=k\frac{\diff t}{t}+\frac{\diff u}{u}.
+\]
+The coefficient $k$ is an integer. An exact meromorphic differential $\diff Z$ has zero residue by differentiating its Laurent series. Thus residues distinguish the two terms in a discrepancy. The difficult part is getting that integer vector into the \emph{original} tangent space.
+\smallfoot{\oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L479}{Proof outline and residue argument} \quad $\cdot$ \quad OpenAI, December 2026}
+
+\pg{07}{BACK TO THE SOURCE}{The cost of a missing direction}
+
+Let the inputs and endpoints vary subject to all their algebraic relations. Near the original point one can choose compatible logarithms. A local map records a scaling $t/\theta$ and a translation $(z-\log y)/\theta$. Its differential records the possible discrepancies divided by $\theta$. Nearby branches have associated arithmetic groups. To take residues far from the original point, the proof needs a small piece of one such group inside the local image of the ambient variety.
+
+Here is the size comparison forcing that inclusion. Suppose a group has dimension $h$ and this inclusion fails. Polynomial functions of degree at most $d$ on the group have dimension comparable to $d^h$. But on the smaller intersection, the independent Taylor data below order $j$ number only $O(j^{h-1})$. The paper proves a uniform version of this estimate.
+
+Set $j=Ld$. The fraction of polynomial directions detected before that order is at most
+\[
+   \frac{O((Ld)^{h-1})}{\text{constant}\cdot d^h}
+   =O_L(1/d).
+\]
+Choose a basis ordered by vanishing. Nearly all of it then vanishes to the cutoff. The mean truncated order is at least $Ld-O_L(1)$. The arithmetic estimates give an upper bound $Cd$ with $C$ independent of $L$. Choose $L>C$, then large $d$, then a sufficiently late branch. The bounds conflict.
+
+With the subgroup in hand, the proof transfers a moving endpoint to the original point and uses a projective model and residues to produce the forbidden vector. The case with only algebraic endpoints uses arithmetic on roots of the endpoints separately.
+
+\key{A reusable pattern.} Count possible signals. Count the observations a proposed obstruction would leave. If too many signals would have to vanish for too long, look for a quantitative bound on that vanishing.
+\smallfoot{\oa{preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/paper.pdf}{Monodromy and algebraic relations among periods} \quad $\cdot$ \quad OpenAI}
+
+\pg{07}{HISTORY AND SCOPE}{Which part was known?}
+
+\step{An individual number.}{In 1983 F.-C. Lin deduced from Schanuel's conjecture a result for a nonzero $\alpha$ satisfying an irreducible equation $F(\alpha,\e^\alpha)=0$ over $\A$ involving both variables. Such an $\alpha$ lies outside $\Lio$. This is the single-point precedent for page 6. The version used here is reported as Theorem 1 of Timothy Chow's \src{https://arxiv.org/abs/math/9805045}{\emph{What is a closed-form number?}}.}
+
+To see the connection, specializing an irreducible two-variable polynomial over $\A$ at an algebraic value of one coordinate cannot make it identically zero in the other coordinate. That would give a linear factor in the first variable alone. At a transcendental value it cannot vanish identically either. Hence the two-way algebraicity holds. Conversely, in the nonzero one-point case the coordinates cannot be algebraic, and clearing denominators and factoring yields such an equation.
+
+\step{Two kinds of closure.}{Chow distinguishes the field closed under exponentials and logarithms from the larger field in which arbitrary algebraic roots may also be taken. We use the latter throughout. \src{https://arxiv.org/abs/0804.3550v2}{Cheng and coauthors} study a different pair of fields built by repeatedly adjoining exponentials alone or logarithms alone, with algebraic closures. Their linear disjointness theorem is another application of Schanuel's conjecture.}
+
+\step{Differential methods.}{OpenAI's introduction relates differential independence to \src{https://arxiv.org/abs/0810.4285v2}{Jonathan Kirby's work} on exponential algebraicity. It also discusses Ax's theorem for differential fields. Treating a derivation as the ordinary analytic derivative throughout would lose the very freedom needed here.}
+
+The joint cycle classification and the derivation argument are worked deductions for this study. I have not established their priority in the literature.
+
+
+\pg{07}{PROOF CHECKS}{What the computer verified}
+
+\step{Read the specification.}{Open \lean{Questions.lean}. It imports only Mathlib and lists every quantifier. In the definition of \lean{L}, the equivalence $x\in F\iff\e^x\in F$ gives both exponential closure and closure under every logarithm. In \lean{edge} both endpoints are explicitly nonzero.}
+
+\step{Read the conclusions.}{The main results in \lean{Proof.lean} match those specifications. The hypotheses are visible in the propositions. In particular \lean{Proof.real\_pair} has no discrepancy assumption. The other seven use the explicit premise.}
+
+\step{Local verification.}{All 27 source files built with Lean 4.34.1 and Mathlib at \lean{d13f23b7}. Lean's checker replayed all 27 on imported dependencies. The independent Rust checker Nanoda accepted 31,311 declarations exported from the eight results and three supporting theorems. Only propositional extensionality, classical choice and quotient soundness were permitted. The export covers the deductions \emph{with} the premise.}
+
+\step{Where the premise enters.}{The separate \lean{bridge/ExpCycles.lean} applies OpenAI's theorem on derivation discrepancies. It built locally and all eight axiom checks passed. To fit this machine's memory I edited nine supporting files in a copy of the development. The endpoint is unchanged. The archive includes every patch. See the \src{https://math.mit.edu/~drew/schanuel/}{independent MIT checks} for the published sources.}
+
+\step{Numerics.}{Run \lean{python3 pair.py}. Candidate endpoints are proposed in decimal arithmetic. The program proves strict comparisons using exact rational exponential series and a geometric tail bound. They trap $x$ and $y$ in intervals of width at most $3\cdot10^{-45}$ by default. This is separate from the formal proof.}
+
+\pg{07}{READING AND REUSE}{Sources and a route into the code}
+
+\step{The main source.}{OpenAI, \oa{preprints/Schanuels-conjecture-December-11-2026/paper.pdf}{\emph{Schanuel's conjecture}}. The title page is dated 9 December 2026. The repository labels the edition 11 December. Start with \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L379}{differential independence}, then read the \oa{preprints/Schanuels-conjecture-December-11-2026/build/main.tex\#L479}{outline}. The manuscript refers to the companion \oa{preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/paper.pdf}{period estimates} for the arithmetic work.}
+
+\step{The formal source.}{OpenAI, \oa{lean/docs/382.md}{family 382}. The \oa{lean/ComparatorChallenges/SchanuelDiscrepancies.json}{challenge configuration} points to the \oa{lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean}{solution}. The proof of the additive-map formulation is short once linear independence of the discrepancy forms is available. The project is pinned at \lean{0a7d702ba75d}.}
+
+\step{Earlier work.}{F.-C. Lin, \emph{Schanuel's conjecture implies Ritt's conjecture}, Chinese J. Math. 11 (1983), 41--50, cited via T. Chow, \src{https://arxiv.org/abs/math/9805045}{\emph{What is a closed-form number?}}, Section 3. See also \src{https://doi.org/10.1112/blms/bdq044}{Kirby (2010)} and \src{https://doi.org/10.1016/j.jnt.2008.10.018}{Cheng et al. (2009)} for the distinct questions discussed on page 32.}
+
+\key{How to reuse the package.}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ll@{}}
+\toprule
+What you know & Where to start\\
+\midrule
+A polynomial equation for each arrow & \lean{Edge.of\_polynomials} \\
+All roots have one degree & \lean{roots\_independent}\\
+Many degrees occur & \lean{normalize}, \lean{normalized\_independent}\\
+Some inputs are proportional & \lean{all\_relations}\\
+You want a fully worked case & \lean{CycleExample.lean}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallfoot{This study note and its companion computations are separate from the cited papers. The hypotheses and proof boundaries are part of the results.}
+\end{document}
+

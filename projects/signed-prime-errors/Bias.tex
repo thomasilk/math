@@ -1,0 +1,375 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm]{geometry}
+\definecolor{ink}{HTML}{123A3D}
+\definecolor{accent}{HTML}{006957}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E1F1E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={When a prime error changes sign},
+pdfauthor={OpenAI Codex, study note}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.11}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rhrepo}{https://github.com/leanprover-community/riemann-hypothesis/blob/6286ac8609d92973a2d35a9afb83bdc22e6fbe86/src}
+\newcommand{\go}[2]{\src{\rhrepo/#1}{#2}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\ph}{\varphi(q)}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\z}{\mathcal Z_q}
+\newcommand{\mon}{\mathcal M}
+\newcommand{\QQ}{\mathcal Q}
+\begin{document}
+\kicker{A WORKED APPLICATION OF DIRICHLET GRH}
+\titleof{When a prime error changes sign}
+{\large\itshape Two readings that keep coming back}
+
+Start with the powers of two. At each step count certain prime powers up to that point. Give small primes more weight, then subtract the smooth prediction. How long can the error keep the same sign?
+
+For the sum used below, there is a finite limit on the length of any such run. We will prove more. After multiplying the error by the square root of the scale, the result must keep going above $0.234$ and below $-9.12$. Each kind of visit occurs with bounded gaps in the \emph{exponent}. The proof gives no practical numerical bound on those gaps.
+
+\begin{center}
+\begin{tikzpicture}[x=1.35cm,y=1cm]
+\draw[draw=ink!40] (0,0)--(9,0);
+\foreach \x in {0,...,9}{\fill[ink!70] (\x,0) circle(1.7pt);}
+\foreach \x/\lab in {0/{1},1/{2},2/{4},3/{8},4/{16},5/{32},6/{64},7/{128},8/{256},9/{512}}{
+\node[below=4pt,font=\small] at (\x,0) {$\lab$};}
+\draw[accent,thick,->] (0,.25)--(3,.25);
+\draw[accent,thick,->] (3,.25)--(6,.25);
+\draw[accent,thick,->] (6,.25)--(9,.25);
+\node[above,accent] at (4.5,.4){Three steps always multiply the scale by eight};
+\end{tikzpicture}
+\end{center}
+
+\step{The mathematical input.}{We use the conclusion that the nontrivial zeros in two finite families of Dirichlet $L$-functions lie on the critical line. This is a special case of the Alpöge--Claude result. It makes a corrected version of the error a sum of waves of constant amplitude. The coefficients have both signs.}
+
+\step{What the computation does.}{A certified interval for one constant lets us evaluate that sum of waves at two early points without finding any zeros. A compactness argument brings each of those two values back, however far out we go. The same calculation gives a result for a continuum of bases, up to a billion.}
+
+\step{Scope.}{This is a derived application. The paper gives the analytic proof, Python and FLINT check the numerical inequalities, and Lean proves the recurrence and interval arguments with their inputs made explicit. Page 12 separates those checks. No claim of priority is intended.}
+
+\newpage
+\kicker{01 \quad / \quad THE COUNT}
+\titleof{What is a reading?}
+
+Set $q=18480$, $d=9239$, $\varphi(q)=3840$ and $\alpha=1/3840$. The prime $d$ is the smallest positive number congruent to $q/2-1$ modulo $q$. Write $\lambda(m)=0$ unless $m$ is a power $p^j$, $j\ge1$, of a prime and $m$ leaves remainder one on division by $q$. For these powers set
+\[
+  \lambda(m)=\log p\,(1-\chi_d(m)).
+\]
+Here $\chi_d$ is the quadratic character modulo $d$. It equals $0$ at multiples of $d$, $1$ at nonzero squares modulo $d$, and $-1$ at the remaining residues. In particular the weights are nonnegative.
+
+For $x\ge1$ put
+\[
+ S(x)=\sum_{m\le x}\lambda(m)(1/m-1/x), \qquad
+ c=\lim_{x\to\infty}\big(S(x)-\alpha\log x\big).
+\]
+The limit exists by the prime number theorem for fixed progressions. A reading is $F(x)=\sqrt{x}\,R(x)$, where $R(x)=S(x)-\alpha\log x-c$.
+
+\key{Theorem.} Assume Dirichlet GRH for the characters $\psi$ modulo $q$ and their products $\psi\chi_d$. For each real $1<b\le10^9$ the two events
+\[
+             F(b^n)<-9.12,\qquad F(b^n)>0.003
+\]
+each occur with bounded gaps in $n$. For $b=2$ the second threshold can be increased to $0.234$. Thus an eventual upper bound $R(x)\le A x^{-1/2-\epsilon}$ is impossible for this pair for any fixed $A$ and $\epsilon>0$, even on powers of two.
+
+\step{Bounded gaps.}{For each event there is an integer $L$ such that every block $\{N,N+1,\ldots,N+L\}$ contains an occurrence. Taking the larger $L$ works for both events. The bound can depend on $b$. It gives positive lower density among exponents by counting disjoint blocks of length $L+1$.}
+
+\step{How this relates to the proof.}{Banks, §9.2, discusses sharpness of the one-sided estimate and the possible role of central zeros. Here we give a direct test of sharpness for a particular admissible pair. The sign argument does not require checking central nonvanishing.}
+
+\newpage
+\kicker{02 \quad / \quad TWO EARLY VALUES}
+\titleof{Remove a small, predictable drift}
+
+The quantity that comes back is
+\[
+ P(x)=F(x)-\frac{\log d+c-\alpha\log x}{\sqrt x}.\tag{1}
+\]
+The correction disappears at infinity. Near one it matters enormously. For example $F(1)=-c$ is small and positive, while $P(1)$ is below $-9$.
+
+\begin{center}
+\begin{tikzpicture}[x=2.48cm,y=20cm,font=\small]
+\foreach \y in {0,0.05,0.10,0.15,0.20,0.25}{
+  \draw[ink!15] (0,\y)--(5,\y);
+  \node[left,ink] at (0,\y) {\y};
+}
+\foreach \x/\t in {0/4,1/5,2/6,3/7,4/8,5/9}{
+ \draw[ink!30] (\x,0)--(\x,-.004);
+ \node[below=2pt] at (\x,0) {$10^{\t}$};
+}
+\draw[spot,dashed] (0,.003)--(5,.003);
+\input{curve.tex}
+\fill[spot] (1.71957,.23427844) circle(2pt);
+\node[anchor=south west,spot] at (1.80,.225){$2^{19}$};
+\node[anchor=north west,ink] at (.03,.248){$P(x)$};
+\node[anchor=south east,spot] at (3.15,.048){threshold $0.003$};
+\draw[spot,->] (3.04,.046)--(3.43,.004);
+\end{tikzpicture}
+\end{center}
+{\small\itshape The horizontal axis is logarithmic. The curve shows 501 illustrative values. The proof checks every point of the interval using concavity.}
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Scale & Corrected value, rounded & Information needed\\
+\midrule
+$1$ & $-9.123745$ & $c$ and $\log d$\\
+$2^{17}$ & $0.211270$ & $c$ and logarithms\\
+$2^{19}$ & $0.234278$ & one weighted prime\\
+$10^8$ & $0.080332$ & the sum to $10^8$\\
+$10^9$ & $0.041472$ & the sum to $10^9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $2^{19}=524288$ the only positive weight comes from the prime $258721=14q+1$. Its contribution is $2\log(258721)(1/258721-1/524288)$. The next positive weight is at $794641$. The negative witness at one needs no prime sum at all.
+
+Why can a few early values govern infinitely many much later ones? The answer comes from the functional equation and a recurrence property of waves.
+
+\newpage
+\kicker{03 \quad / \quad THE FUNCTIONAL EQUATION}
+\titleof{Two products with matching factors}
+
+Here and through page 7 one may take any $q$ divisible by $8$ and any prime $d$ prime to $q$ with $d\equiv7\bmod8$ such that $\chi_d(p)=1$ for every $p\mid q$. Use $\alpha=1/\varphi(q)$. The chosen pair satisfies these assumptions.
+
+For $\Rea s>1$ character orthogonality and the Euler products give
+\[
+ D(s)=\sum_{m\ge1}\lambda(m)m^{-s}=\alpha\sum_{\psi\bmod q}
+ \left(\frac{L'}{L}(s,\psi\chi_d)-\frac{L'}{L}(s,\psi)\right).
+\]
+Replacing each character by its primitive inducer leaves this difference unchanged. The omitted factors over $q$ agree because $\chi_d(p)=1$ there. The character $\psi\chi_d$ is viewed modulo $qd$, so the conductor of its primitive inducer is $d$ times that for $\psi$.
+
+For primitive $\nu$ of conductor $f$ and parity $e\in\{0,1\}$ write
+\[
+  \Lambda^*(s,\nu)=(f/\pi)^{(s+e)/2}\Gamma((s+e)/2)L(s,\nu).
+\]
+Let $U=s(s-1)\prod_\psi\Lambda^*(s,\psi^*)$ and
+$V=\prod_\psi\Lambda^*(s,\psi^*\chi_d)$, where $\psi^*$ is the primitive inducer. Both functions are entire of order one, nonzero at $0,1$, and their zeros are precisely the nontrivial zeros with multiplicity. There is one principal character on the $U$ side. The factor $s(s-1)$ cancels its two poles.
+
+Half the characters in each product are even and half odd. Indeed $-1$ has order two in the group of units. Thus all gamma derivatives cancel. If
+\[
+ Z(s)=\alpha\big(U'/U-V'/V\big)(s),
+\]
+then
+\[
+ Z(s)=\alpha\left(\frac1s+\frac1{s-1}\right)-\tfrac12\log d-D(s).
+\]
+The two products are closed under conjugating characters. Their functional equations imply $Z(1-s)=-Z(s)$.
+
+\newpage
+\kicker{04 \quad / \quad THE EXACT FORMULA}
+\titleof{Where the correction comes from}
+
+Put $G(s)=D(s)-\alpha s/(s-1)$. Then
+\[
+ G(s)=\alpha/s-\alpha-\tfrac12\log d-Z(s),\qquad c=G(1).
+\]
+For the last identity, $\int_1^\infty S(x)x^{-s}dx=D(s)/(s(s-1))$ for $\Rea s>1$ by integrating each weight. Subtract the transform $\alpha/(s-1)^2$ of $\alpha\log x$. Multiplying by $s-1$ and letting $s$ decrease to 1 gives the defining limit $c$ by splitting the integral at a large fixed point. Hence
+\[
+  \int_1^\infty R(x)x^{-s}\,dx=\frac{G(s)-sG(1)}{s(s-1)}.
+\]
+
+List the zeros of $U$ with sign $\epsilon_\rho=1$ and those of $V$ with sign $-1$, allowing repetitions. Hadamard factorization gives
+\[
+ G(s)=\frac{\alpha}{s}+B-\alpha\sum_\rho\epsilon_\rho
+       \left(\frac1{s-\rho}+\frac1\rho\right).
+\]
+Since $Z(0)=-Z(1)$, the constant term is $B=-\alpha-\log d-c$. Inserting this series into the last transform and taking partial fractions gives
+\[
+ -\frac{\alpha}{s^2}+\frac{\log d+c}{s}
+ +\alpha\sum_\rho\frac{\epsilon_\rho}{\rho(1-\rho)(s-\rho)} .
+\]
+Under our zero-location hypothesis put $\rho=1/2+i\gamma$. The inverse is exactly (1) with
+\[
+ \boxed{\quad P(x)=\alpha\sum_\rho
+          \frac{\epsilon_\rho\,e^{i\gamma\log x}}{1/4+\gamma^2} .\quad} \tag{2}
+\]
+The sum is real by conjugation and uniformly absolutely convergent since the products have order one. For a direct justification, transform (1) with (2) term by term. The difference from $R$ has vanishing moments after $x=1/t$ and $s=2,3,\ldots$. Polynomial density and continuity force equality. This also explains the large negative sign at one when the second family has more total weight.
+
+\newpage
+\kicker{05 \quad / \quad RECURRENCE}
+\titleof{Every early value returns in bounded gaps}
+
+Fix $b>1$. Let $z_j=e^{i\gamma_j\log b}$ and $a_j$ be the corresponding real signed coefficients in (2). Write $W_n=\sum_j a_jz_j^n=P(b^n)$. The following argument applies to \emph{any} countable family of unit complex numbers with $\sum_j|a_j|<\infty$.
+
+\key{Lemma.} If $F_n-W_n\to0$, then for each integer $k\ge0$ and each open neighborhood of $W_k$, the indices for which $F_n$ lies in that neighborhood have bounded gaps.
+
+\step{Proof.}{Suppose that for every $r\ge0$ there is a bad block $[N_r,N_r+r]$ with no visit. Let $u_r=N_r+r$ be the right endpoint. By compactness, take increasing indices $f(i)$ along which the vectors $(z_j^{u_{f(i)}})_j$ converge in every coordinate. This follows by the usual diagonal subsequence argument on circles.}
+
+We now subtract a \emph{much earlier} endpoint from a later one. Set
+\[
+   r_i=f\big(i+u_{f(i)}\big),\qquad n_i=u_{r_i}-u_{f(i)}+k.
+\]
+We have $r_i\ge i+u_{f(i)}$, so $n_i\ge N_{r_i}+i$. Eventually $u_{f(i)}\ge k$, so $n_i\le u_{r_i}$. Thus $n_i$ tends to infinity inside bad blocks. Yet
+\[
+  z_j^{n_i}=z_j^k\frac{z_j^{u_{r_i}}}{z_j^{u_{f(i)}}}\longrightarrow z_j^k
+\]
+for each $j$. The numerator and denominator approach the same unit number. The summable coefficients allow passage to the sum by first making the tail small. Therefore $F_{n_i}\to W_k$, a contradiction. \hfill$\square$
+
+\step{Apply the lemma.}{Take $F_n=F(b^n)$. The correction in (1) vanishes at infinity. With $b=2$, the two values at $k=0,19$ from page 3 force the two visits on page 2. There is no assumption of independence among zero ordinates.}
+
+\newpage
+\kicker{06 \quad / \quad A GENERAL TEST}
+\titleof{Exactly when a faster upper bound fails}
+
+For any pair satisfying the assumptions of page 4 and its zero-location hypothesis, define the finite expression
+\[
+  C(x)=\frac{xS(x)-\log d-\alpha(x-1)\log x}{x+1}.
+\]
+It tends to $c$. The identity
+\[
+      P(x)=\left(\sqrt{x}+\frac1{\sqrt{x}}\right)(C(x)-c)
+\]
+makes the following alternatives exhaustive.
+
+\begin{itemize}
+\item If $C(x_0)>c$ at even one $x_0\ge1$, the normalized error $F$ returns above a positive threshold at arbitrarily large arguments. No upper bound $R(x)\le A x^{-1/2-\epsilon}$ can hold eventually.
+\item If $C(x)\le c$ for all $x\ge1$, then $P(x)\le0$ everywhere. Equation (1) gives $R(x)\le(\log d+c-\alpha\log x)/x$, which is strictly negative for all sufficiently large $x$.
+\end{itemize}
+
+For the first implication, use the lemma with $b=x_0$ and $k=1$ if $x_0>1$. For $x_0=1$ take any $b>1$ and $k=0$. For a fixed base one has the precise identity
+\[
+ \limsup_{n\to\infty} F(b^n)=\sup_{k\ge0}P(b^k)
+\]
+and its lower-limit analogue. One inequality follows from the vanishing correction. The other follows by returning to each $k$.
+
+\step{Why this helps.}{The coefficients in (2) have different signs. Adding their absolute values gives an upper estimate but generally loses the exact peak. A finite overshoot of $C$ avoids any need to separate the two zero sets. It still needs a bound on the limiting constant $c$.}
+
+\step{What remains open in this argument.}{For a general pair the dichotomy gives no finite stopping rule to certify the absence of an overshoot. For a fixed geometric base the sampled peak may differ from the continuous one, because different frequencies can agree at every sampled point.}
+
+\newpage
+\kicker{07 \quad / \quad ALL BASES UP TO A BILLION}
+\titleof{Check a whole interval at once}
+
+Set $l=10^4$, $u=10^9$ and $\delta=0.003$. We verify
+\[
+              P(x)>\delta\qquad(l\le x\le u). \tag{3}
+\]
+Every base $1<b\le u$ has a power in $[l,u]$. If $b\ge l$ take $b$. Otherwise take the first power reaching $l$. It is smaller than $bl<l^2\le u$. Together with $P(1)<-9.12$, the lemma now gives the theorem.
+
+For the check, multiply by $\sqrt x$. By (1),
+\[
+ \sqrt x\,P(x)=\sum_{m\le x}\lambda(m)(x/m-1)
+   -c(x+1)-\log d-\alpha(x-1)\log x.
+\]
+Use as knots the 6,650 prime powers with positive weight between $l$ and $u$. On each of the 6,651 closed intervals $[v,w]$ between neighboring endpoints we have
+\[
+ \sqrt x\,P(x)=A x-B-\alpha(x-1)\log x=:H(x),
+\]
+where $A=\sum_{m\le v}\lambda(m)/m-c$ and $B=\sum_{m\le v}\lambda(m)+\log d+c$. A new term at $w$ contributes zero there. In fact missing a positive term only lowers this expression, so the lower certificate can use a subset of the knots.
+
+Now $H''(x)=-\alpha(1/x+1/x^2)<0$. Therefore checking
+\[
+ H(v)>\delta\sqrt w,\qquad H(w)>\delta\sqrt w
+\]
+proves $H(x)>\delta\sqrt x$ throughout. The smallest certified endpoint ratio after division by $\sqrt w$ exceeds $0.00378468$. It occurs at the left endpoint of $[504115921,504319201]$.
+
+\step{Integer checks.}{The script sieves $1+kq$ by small primes. For every contribution it independently verifies the prime base, the exact prime power and the weight using a table of squares modulo $d$. The first active term occurs above $l$. The remaining input is $c$, computed next.}
+
+\newpage
+\kicker{08 \quad / \quad EVALUATING THE CONSTANT}
+\titleof{Periodicity replaces a very long sum}
+
+A numerical value of $S(x)-\alpha\log x$ at a large $x$ need not be close enough to $c$. Instead use $c=G(1)$ from page 5. We give enough details to reproduce the interval calculation in \lean{constants.py}.
+
+Let $\zeta(s,v)$ denote the Hurwitz zeta function with parameter $v>0$. For every unit $a$ represented in $[1,q]$ put
+\[
+  U_a(s)=\zeta(s,a/q),\qquad
+  V_a(s)=\sum_{k=0}^{d-1}\chi_d(a+qk)
+                   \zeta\left(s,\frac{k+a/q}{d}\right).
+\]
+Here the subscripts distinguish these partial sums from the completed products on page 4. Grouping by residue gives
+\[
+  U_\psi(s)=\sum_a\psi(a)U_a(s)=q^s L(s,\psi),\qquad
+  V_\psi(s)=\sum_a\psi(a)V_a(s)=(qd)^s L(s,\psi\chi_d).
+\]
+
+In the Hurwitz sums at $s=1$ remove $1/(s-1)$ before evaluating values and derivatives. It cancels in $V_a$ and for all nonprincipal $U_\psi$. For the principal $\psi_0$, replace $U_{\psi_0}$ by $(s-1)U_{\psi_0}$. Its value is $\varphi(q)$ and its derivative is the sum of the finite parts of $U_a$. With this convention
+\[
+ c=-\log d-\alpha+
+   \alpha\sum_{\psi\bmod q}
+    \left(\frac{V_\psi'(1)}{V_\psi(1)}
+                -\frac{U_\psi'(1)}{U_\psi(1)}\right). \tag{4}
+\]
+The term $-\alpha$ accounts for the numerator $s$ in $\alpha s/(s-1)$.
+
+The group of units has cyclic coordinates of orders $2,4,2,4,6,10$. The script uses generators $-1,5$ modulo 16, then $2,2,3,2$ modulo $3,5,7,11$. Discrete Fourier transforms in these coordinates give every character sum. Reversing the Fourier sign only permutes the characters.
+
+\newpage
+\kicker{09 \quad / \quad FAST EVALUATION}
+\titleof{Reuse the same short Taylor series}
+
+There are $3840\cdot9239$ terms in the twisted table. The calculation uses far fewer special-function calls by expanding the shifts $t=a/q$, $0<t<1$. Choose $2\le L\le d$. When $k<L$, take out the first term $(d/(k+t))^s$ explicitly. Put
+\[
+      r_k=k/d+\mathbf1_{k<L}.
+\]
+In the remaining Hurwitz function use powers $t^j$, $0\le j<N$. The coefficients are
+\[
+ A_j(k;s)=\frac{(-1)^j(s)_j}{j!\,d^j}\,\zeta(s+j,r_k),
+\]
+where $(s)_j=s(s+1)\cdots(s+j-1)$ and $(s)_0=1$. At $s=1$, remove the pole for $j=0$ as on page 9. The derivative in $s$ uses the product rule and $\partial_s(s)_j=(s)_j\sum_{i<j}(s+i)^{-1}$.
+
+This expansion follows by expanding $(1+t/n)^{-s}$ in each remaining summand $(d/(n+t))^s$. The constant coefficient uses analytic continuation. The series after subtracting the constant converges normally for $\Rea s>0$ locally near $1$ and $1/2$, as its first power of $t$ supplies one extra power of $1/n$.
+
+For each $j$ the inner sums for all $a$ are
+\[
+ \sum_{k=0}^{d-1}\chi_d(a+qk)A_j(k;s)
+        =\sum_{k=0}^{d-1}h(r+k) A_j(k;s),
+\quad h(i)=\chi_d(qi),
+\]
+where $r\equiv aq^{-1}\pmod d$. This is a cyclic convolution of $h$ with the reversed coefficient table. Multiply their polynomials and reduce modulo $X^d-1$. Horner evaluation in $t$ now builds all entries. The script repeats this calculation for the derivatives.
+
+\step{Cross-check.}{For $a=1,13,9239,18479$ the audit also sums the literal $d$ terms, without this expansion, and checks overlap of the balls. All four indices are units modulo $q$.}
+
+\newpage
+\kicker{10 \quad / \quad NUMERICAL ERROR}
+\titleof{Bound the part that was left out}
+
+At $s=1$ or $1/2$, $(s)_j/j!\le1$. After summing the absolute errors over $k$, the remaining indices $n$ run once through the integers from $L$ on. For $N\ge3$ the value error for each $V_a$ is at most
+\[
+ \sum_{j\ge N} d^s\sum_{n\ge L}n^{-s-j}
+ \le E:=\left(\frac{d}{L}\right)^s
+      \left(1+\frac{L}{N+s-1}\right)\frac{L^{-N}}{1-1/L}.
+\]
+Use the first term plus the integral from $L$ and a geometric sum. For the derivative at $s=1$ the additional factor inside the sum is at most $j+\log d+\log n$. The mean of $j$ with these geometric weights is $N+1/(L-1)$. For the logarithm, the same integral comparison gives
+\[
+ \sum_{n\ge L}\frac{\log n}{n^{1+j}}
+ \le L^{-j}\left(\frac{\log L}{L}+\frac{\log L}{j}+\frac1{j^2}\right).
+\]
+Thus the derivative error is at most
+$E(N+1/(L-1)+\log(dL)+1)$ with $s=1$. These bounds are added as radii before the character transforms. Ball arithmetic propagates the errors through (4), including the divisions.
+
+\step{Results.}{The 128-bit run with $L=8,N=27$ gives}
+\[
+  -0.003721789078745665<c<-0.003721789078745664 .
+\]
+A second run with $L=16,N=26$ at 176 bits agrees to the common precision. The checks at $s=1/2$ are optional. The minimum absolute central values of the actual $L$-functions, including their imprimitive factors, exceed $0.00182$ and $0.00084$, respectively, for the untwisted and twisted lists of 3,840 characters each.
+
+\step{Limits of these checks.}{The two runs share code and the FLINT library. The inequality for $c$ is a computer-assisted numerical result. The ordinary analytic derivation and the Lean recurrence theorem do not turn FLINT into a formally verified oracle.}
+
+\newpage
+\kicker{11 \quad / \quad EVIDENCE AND SOURCES}
+\titleof{What was checked where}
+
+\key{Analytic input.} The hypothesis on page 2 follows from the \go{Main.lean}{community Lean theorems} for Dirichlet $L$-functions. The \go{Statements.lean}{short statement file} and the \go{New/Reduction/Zeros/PrimeError.lean\#L63}{definition of the residual} are good starting points. See W.\ D.\ Banks, \src{https://arxiv.org/abs/2612.09198v1}{§§1, 3 and 9.2}, for the one-sided estimate, transform and sharpness issue. O.\ Holtz, \src{https://arxiv.org/abs/2612.03144v1}{§1 and Lemma 2.1}, studies a fourth-power average for this progression. Our geometric sampling result concerns recurrence after assuming the zero theorem.
+
+\step{Classical background.}{The \src{https://dlmf.nist.gov/25.15}{DLMF on Dirichlet functions} gives the functional equation and the finite Hurwitz representation. See also the \src{https://dlmf.nist.gov/25.11}{Hurwitz zeta identities} and H.\ L.\ Montgomery and R.\ C.\ Vaughan, \emph{Multiplicative Number Theory I}, Chapters 10--11, for Dirichlet series, zero estimates and prime counts. The signed expansion here uses the cancellation of the two sets of local factors on page 4.}
+
+\step{Lean files.}{Read \lean{Questions.lean} first. \lean{Proof.blocks} proves the bounded-gap lemma. \lean{Proof.certify} proves the interval test. \lean{Proof.signs} and \lean{Proof.binary} give the numerical thresholds conditional on the wave and finite inequalities. The local build used Lean 4.34.1. All ten modules replayed on their imports. Nanoda independently checked 28,599 exported declarations from those four endpoints, allowing propositional extensionality, classical choice and quotient soundness.}
+
+\step{Other files.}{The companion package includes the Python code, the two runs, the plot data, the editable typesetting source, the Lean project and the verification logs. Run \lean{python certificate.py --audit --central} for the first check. See \src{https://python-flint.readthedocs.io/}{python-flint} for the real and complex ball implementation.}
+
+\step{Boundary.}{The explicit formula, Dirichlet input and numerical checks are outside the four Lean endpoints. They are separate parts of the argument. In particular, proving the recurrence lemma alone would give no information about prime counts without (1) and (2).}
+\end{document}

@@ -1,0 +1,10 @@
+lag index 150000
+lag index 300000
+lag index 450000
+lag index 600000
+lag index 750000
+final lag index 786429 last integer cutoff 3268830 prime powers 235206
+excluded possible distinct frequencies 180 balls checked 253 absolute error below 10^-33
+existence distinct frequencies 5 balls checked 5 absolute error below 10^-33
+finer-exclusions distinct frequencies 10 balls checked 102 absolute error below 10^-33
+all B(v) balls independently recomputed with integers and fractions

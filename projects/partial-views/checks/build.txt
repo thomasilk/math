@@ -1,0 +1,107 @@
+✔ [1958/2178] Built Questions (2.0s)
+✔ [2251/2262] Built MathLab.InfoBase (2.8s)
+✔ [2252/2262] Built MathLab.InfoCross (2.7s)
+✔ [2253/2262] Built MathLab.InfoJoint (3.4s)
+✔ [2254/2262] Built MathLab.InfoCompact (3.8s)
+✔ [2255/2262] Built MathLab.InfoCondition (2.7s)
+✔ [2256/2267] Built MathLab.InfoUniform (3.0s)
+✔ [2257/2267] Built MathLab.InfoMinimax (6.0s)
+✔ [2258/2269] Built MathLab.InfoLatin (3.9s)
+✔ [2259/2272] Built MathLab.InfoSquare (3.4s)
+✔ [2260/2274] Built MathLab.InfoScore (2.0s)
+✔ [2261/2274] Built MathLab.InfoRound (2.4s)
+✔ [2262/2274] Built MathLab.InfoPricesDual (2.2s)
+✔ [2263/2274] Built MathLab.InfoOptimal (1.9s)
+✔ [2264/2278] Built MathLab.InfoShift (2.2s)
+✔ [2265/2278] Built MathLab.InfoMix (2.1s)
+✔ [2266/2278] Built MathLab.InfoQuantile (4.2s)
+✔ [2267/2281] Built MathLab.InfoPrices (2.4s)
+✔ [2268/2281] Built MathLab.InfoLayers (2.2s)
+✔ [2269/2281] Built MathLab.InfoBlocks (2.4s)
+✔ [2270/2281] Built MathLab.InfoTriangular (2.9s)
+✔ [2271/2281] Built MathLab.InfoGroup (2.7s)
+✔ [2272/2281] Built MathLab.InfoCorner (3.7s)
+✔ [2273/2281] Built MathLab.InfoWord (5.9s)
+✔ [2274/2284] Built MathLab.InfoNormal (4.3s)
+✔ [2275/2284] Built MathLab.InfoMenu (3.6s)
+✔ [2276/2287] Built MathLab.InfoThin (4.1s)
+✔ [2277/2287] Built MathLab.InfoCapacity (3.5s)
+✔ [2278/2288] Built MathLab.InfoStrict (3.7s)
+✔ [2279/2289] Built MathLab.InfoGibbs (2.0s)
+✔ [2280/2289] Built MathLab.InfoProfile (3.0s)
+✔ [2281/2289] Built MathLab.InfoScale (3.3s)
+✔ [2282/2289] Built MathLab.InfoTransfer (2.7s)
+✔ [2283/2289] Built MathLab.InfoFunctional (2.4s)
+✔ [2284/2289] Built MathLab.InfoSix (2.7s)
+✔ [2285/2289] Built MathLab.InfoSpread (2.6s)
+✔ [2286/2292] Built MathLab.InfoEquality (2.3s)
+✔ [2287/2292] Built MathLab.InfoOneLetter (2.2s)
+✔ [2288/2292] Built MathLab.InfoPlane (3.0s)
+✔ [2289/2292] Built MathLab.InfoSharp (2.0s)
+✔ [2290/2292] Built MathLab.InfoSlices (3.9s)
+✔ [2292/2301] Built MathLab.InfoThirtyTwo (3.6s)
+✔ [2293/2301] Built MathLab.InfoTracks (3.5s)
+✔ [2294/2301] Built MathLab.InfoRectangles (4.0s)
+✔ [2295/2301] Built MathLab.InfoPivot (3.6s)
+✔ [2296/2301] Built MathLab.InfoPayments (4.2s)
+✔ [2297/2301] Built MathLab.InfoAllocate (2.9s)
+✔ [2298/2301] Built MathLab.InfoFill (2.7s)
+✔ [2299/2301] Built MathLab.InfoFast (2.6s)
+✔ [2300/2301] Built MathLab.InfoPairTests (1.6s)
+ℹ [2301/2301] Built Proof (2.1s)
+info: Proof.lean:41:0: 'Proof.measurementBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:42:0: 'Proof.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:43:0: 'MathLab.FiniteInfo.Compatible.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:44:0: 'MathLab.FiniteInfo.Compatible.test_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:45:0: 'MathLab.FiniteInfo.Compatible.functional_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:46:0: 'MathLab.FiniteInfo.Compatible.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:47:0: 'MathLab.FiniteInfo.Compatible.block_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:48:0: 'MathLab.FiniteInfo.Compatible.eq_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:49:0: 'MathLab.FiniteInfo.Compatible.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:50:0: 'MathLab.FiniteInfo.Compatible.refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:51:0: 'MathLab.FiniteInfo.Compatible.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:52:0: 'MathLab.FiniteInfo.Thin.equal_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:53:0: 'MathLab.FiniteInfo.Compatible.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:54:0: 'MathLab.FiniteInfo.Compatible.unique_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:55:0: 'MathLab.FiniteInfo.Compatible.ties_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:56:0: 'MathLab.FiniteInfo.Groups.normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:57:0: 'MathLab.FiniteInfo.Groups.antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:58:0: 'MathLab.FiniteInfo.Groups.test_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:59:0: 'MathLab.FiniteInfo.Groups.best_coset' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:60:0: 'MathLab.FiniteInfo.triangular_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:61:0: 'MathLab.FiniteInfo.triangular_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:62:0: 'MathLab.FiniteInfo.parallel_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:63:0: 'MathLab.FiniteInfo.Compatible.rate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:64:0: 'MathLab.FiniteInfo.Compatible.dominate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:65:0: 'MathLab.FiniteInfo.Compatible.nest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:66:0: 'MathLab.FiniteInfo.Compatible.one_letter' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:67:0: 'MathLab.FiniteInfo.Bits.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:68:0: 'MathLab.FiniteInfo.Corner.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:69:0: 'MathLab.FiniteInfo.Corner.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:70:0: 'MathLab.FiniteInfo.Six.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:71:0: 'MathLab.FiniteInfo.Six.symmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:72:0: 'MathLab.FiniteInfo.Six.six' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:73:0: 'MathLab.FiniteInfo.Transfer.aggregate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:74:0: 'MathLab.FiniteInfo.Transfer.mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:75:0: 'MathLab.FiniteInfo.Transfer.calibrate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:76:0: 'MathLab.FiniteInfo.Transfer.calibrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:77:0: 'MathLab.FiniteInfo.Transfer.pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:78:0: 'MathLab.FiniteInfo.Transfer.stretch' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:80:0: 'MathLab.FiniteInfo.Pairs.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:81:0: 'MathLab.FiniteInfo.Pairs.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:82:0: 'MathLab.FiniteInfo.Pairs.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:84:0: 'MathLab.FiniteInfo.Pairs.plan_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:85:0: 'MathLab.FiniteInfo.Pairs.plan_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:86:0: 'MathLab.FiniteInfo.Pairs.exact_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:88:0: 'MathLab.FiniteInfo.Pairs.cut_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:89:0: 'MathLab.FiniteInfo.Pairs.candidate_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:90:0: 'MathLab.FiniteInfo.Pairs.candidate_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:91:0: 'MathLab.FiniteInfo.Pairs.fast' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:92:0: 'MathLab.FiniteInfo.Pairs.greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:93:0: 'MathLab.FiniteInfo.Pairs.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:94:0: 'MathLab.FiniteInfo.Pairs.unequal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2301 jobs).
+
+real	2m43.047s
+user	1m50.542s
+sys	0m25.492s

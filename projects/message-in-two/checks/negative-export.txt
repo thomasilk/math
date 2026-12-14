@@ -1,0 +1,6 @@
+Negative control on the export identified by 870d1731be575fd52c1ff2048143c17085fde1a95f3bdf7353483565b45df2de. At expression 1222558 only, change arg 1222557 (371) to 1222552 (374). The resulting expression is shared by Questions.Prices and part of the proof elaboration. See negative-lean.txt for a separate change to only the statement in source.
+
+thread 'thread_0' (339721) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+nanoda exit code 101

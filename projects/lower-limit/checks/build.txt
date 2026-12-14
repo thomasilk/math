@@ -1,0 +1,23 @@
+ℹ [8925/8945] Replayed MathLab.Orbit
+info: MathLab/Orbit.lean:88:0: 'MathLab.NoMiddle.cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:89:0: 'MathLab.NoMiddle.commuting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/Orbit.lean:90:0: 'MathLab.NoMiddle.no_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8937/8945] Replayed MathLab.LowerDichotomy
+info: MathLab/LowerDichotomy.lean:74:0: 'MathLab.lowerRate.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MathLab/LowerDichotomy.lean:75:0: 'MathLab.lowerRate.rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8938/8945] Replayed MathLab.Stability
+info: MathLab/Stability.lean:136:0: 'MathLab.lowerRate.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8943/8945] Replayed MathLab.FiniteValue
+info: MathLab/FiniteValue.lean:66:0: 'MathLab.lowerRate.finite_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8944/8945] Replayed MathLab.Exceptional
+info: MathLab/Exceptional.lean:114:0: 'MathLab.lowerRate.two_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8945/8945] Built Proof (9.4s)
+info: Proof.lean:42:0: 'Proof.finite_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:43:0: 'Proof.two_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:44:0: 'Proof.zero_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:45:0: 'Proof.no_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8945 jobs).
+
+real	0m18.624s
+user	0m10.297s
+sys	0m4.426s
