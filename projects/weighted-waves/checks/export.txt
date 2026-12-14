@@ -1,0 +1,30 @@
+Targets
+Proof.slice
+Proof.equation
+Proof.spacing
+Proof.approximation
+Proof.every_pattern
+Proof.three_powers
+Proof.infinite_family
+Proof.two_powers
+Proof.twisted_roots
+Proof.positive_roots
+Proof.unique_power
+Proof.upper
+Proof.affinely_independent
+Proof.exact_criterion
+Proof.maximum
+
+First build
+
+real	0m27.511s
+user	0m27.212s
+sys	0m3.729s
+5d13ac0217598ea99262be0080c0387104255746d429d64b65efd4a2e671c8b1  -
+
+Fresh Lake build
+
+real	0m28.460s
+user	0m29.819s
+sys	0m4.018s
+5d13ac0217598ea99262be0080c0387104255746d429d64b65efd4a2e671c8b1  -

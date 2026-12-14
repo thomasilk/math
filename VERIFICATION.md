@@ -6,7 +6,7 @@
 
 ## Read or rerun a check
 
-The [statement index](verification/statements/) links each theorem to its source. Its types come from running Lean on the built projects. The [fresh build transcripts](verification/rebuild/) cover every project, starting each time with an empty local build directory and reusing a pinned external dependency cache. For the three projects with a published input, the additional runs also verified the combined proof using the recorded digest of that input. The table links to the first checks where available and the fresh build for the standalone exponential-relations check.
+The [statement index](verification/statements/) links each theorem to its source. Its types come from running Lean on the built projects. The [fresh build transcripts](verification/rebuild/) cover every project, starting each time with an empty local build directory and reusing a pinned external dependency cache. For the four projects with a published input, the additional runs also verified the combined proof using the recorded digest of that input. The table links to the first checks where available and the fresh build for the standalone exponential-relations check.
 
 ## What the counts mean
 
@@ -24,6 +24,7 @@ A target is a named declaration selected for checking. It may be a supporting le
 | [sparse-samples](projects/sparse-samples/) | [5](projects/sparse-samples/Proof.lean) | [10](projects/sparse-samples/checks/replay.txt) | [19,094](projects/sparse-samples/checks/nanoda.txt) |  |
 | [frequency-recovery](projects/frequency-recovery/) | [8](projects/frequency-recovery/Proof.lean) | [25](projects/frequency-recovery/checks/replay.txt) | [42,306](projects/frequency-recovery/checks/nanoda.txt) |  |
 | [signed-prime-errors](projects/signed-prime-errors/) | [4](projects/signed-prime-errors/Proof.lean) | [10](projects/signed-prime-errors/checks/replay.txt) | [28,599](projects/signed-prime-errors/checks/nanoda.txt) |  |
+| [weighted-waves](projects/weighted-waves/) | [15](projects/weighted-waves/Proof.lean) | [41](projects/weighted-waves/checks/replay.txt) | [52,265](projects/weighted-waves/checks/standalone.txt) | [181,020](projects/weighted-waves/checks/combined.txt) |
 | [overlap](projects/overlap/) | [21](projects/overlap/Proof.lean) | [68](projects/overlap/checks/replay.txt) | [35,378](projects/overlap/checks/standalone.txt) | [179,740](projects/overlap/checks/combined.txt) |
 | [log-digits](projects/log-digits/) | [25](projects/log-digits/Proof.lean) | [102](projects/log-digits/checks/replay.txt) | [31,810](projects/log-digits/checks/standalone.txt) | [180,436](projects/log-digits/checks/combined.txt) |
 | [exponential-relations](projects/exponential-relations/) | [37](projects/exponential-relations/Clients.lean) | [153](projects/exponential-relations/checks/replay.txt) | [34,914](verification/rebuild/exponential-relations.txt) | [180,845](projects/exponential-relations/checks/combined.txt) |
@@ -63,7 +64,7 @@ This repeats step 2 and passes the exported proof to Nanoda. Every `nanoda.json`
 
 ## Supplying the discrepancy theorem
 
-[Overlap](projects/overlap/), [log digits](projects/log-digits/) and [exponential relations](projects/exponential-relations/) use [OpenAI’s derivation discrepancy theorem](CREDITS.md#exponentials-and-logarithms). Some of their Lean results start with that theorem as a hypothesis. Ordinary `kernel` mode checks those implications. The additional check applies each of them to an actual proof of the required input. Of the targets listed above, 19, 19 and 37 respectively use this application step.
+[Waves](projects/weighted-waves/), [overlap](projects/overlap/), [log digits](projects/log-digits/) and [exponential relations](projects/exponential-relations/) use [OpenAI’s derivation discrepancy theorem](CREDITS.md#exponentials-and-logarithms). Some of their Lean results start with that theorem as a hypothesis. Ordinary `kernel` mode checks those implications. The additional check applies each of them to an actual proof of the required input. Of the targets listed above, 7, 19, 19 and 37 respectively use this application step.
 
 For a quick check, set `NANODA` as above and install Bash 4+, curl, zstd and GNU sha256sum. The script downloads the original solution export hosted by [Andrew Sutherland](https://math.mit.edu/~drew/schanuel/), checks its uncompressed SHA-256, adds the bundled extension after checking its digest and sends the combined stream to Nanoda. The download is about 265 MB compressed. This mode does not build the local source.
 
@@ -77,11 +78,11 @@ To regenerate the extension as well, use both tools, a current Rust toolchain, a
 python3 verify.py linked overlap --cache
 ```
 
-The [overlap comparison](projects/overlap/checks/comparison.txt), [log digit comparison](projects/log-digits/checks/comparison.txt) and [exponential relations comparison](projects/exponential-relations/checks/comparison.txt) record which local proof was applied and the resulting conclusion. These rely on the cited proof, its digest, the comparison programs and the independent checker. The OpenAI proof is supplied externally.
+The [wave comparison](projects/weighted-waves/checks/comparison.txt), [overlap comparison](projects/overlap/checks/comparison.txt), [log digit comparison](projects/log-digits/checks/comparison.txt) and [exponential relations comparison](projects/exponential-relations/checks/comparison.txt) record which local proof was applied and the resulting conclusion. These rely on the cited proof, its digest, the comparison programs and the independent checker. The OpenAI proof is supplied externally.
 
 ## What could still go wrong?
 
 - A formal statement can differ from the prose, omit a condition or ask a weaker question. Read the statements, especially the domains, quantifiers and definitions of independence, error and rank.
 - Arithmetic checks, pictures and supplementary paper arguments have separate evidence. A successful build says nothing about an extra claim in a caption.
 - A proof can already exist elsewhere. The [source map](CREDITS.md) records precedents and reused material. The checks do not assign priority.
-- Tool bugs are possible. Negative controls deliberately change a result to test that the checkers notice. See the [Lean](projects/damaged-readings/checks/negative-lean.txt) and [export](projects/damaged-readings/checks/negative-export.txt) rejections in the recovery example. For a second test, [change the limiting constant](projects/sharp-translates/negative.sh) from 77/4 to 75/4. Both [Lean](projects/sharp-translates/checks/negative-lean.txt) and [Nanoda](projects/sharp-translates/checks/negative-export.txt) reject it. These are expected failures on altered copies.
+- Tool bugs are possible. Negative controls deliberately change a result to test that the checkers notice. See the [Lean](projects/damaged-readings/checks/negative-lean.txt) and [export](projects/damaged-readings/checks/negative-export.txt) rejections in the recovery example. For a second test, [change the limiting constant](projects/sharp-translates/negative.sh) from 77/4 to 75/4. Both [Lean](projects/sharp-translates/checks/negative-lean.txt) and [Nanoda](projects/sharp-translates/checks/negative-export.txt) reject it. In a third test, [change the last conclusion](projects/weighted-waves/negative.py) of the combined wave proof, keeping the proof term. [Nanoda rejects the change](projects/weighted-waves/checks/negative.txt). These are expected failures on altered copies.

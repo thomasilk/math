@@ -1,0 +1,15 @@
+Proof.slice
+Proof.equation
+Proof.spacing
+Proof.approximation
+Proof.every_pattern
+Proof.three_powers
+Proof.infinite_family
+Proof.two_powers
+Proof.twisted_roots
+Proof.positive_roots
+Proof.unique_power
+Proof.upper
+Proof.affinely_independent
+Proof.exact_criterion
+Proof.maximum

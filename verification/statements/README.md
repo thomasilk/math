@@ -18,6 +18,7 @@ For instance, compare [the counterexample and the statement it refutes](rank-one
 | [sparse-samples](sparse-samples.md) | 5 | [Sources](../../projects/sparse-samples/) |
 | [frequency-recovery](frequency-recovery.md) | 8 | [Sources](../../projects/frequency-recovery/) |
 | [signed-prime-errors](signed-prime-errors.md) | 4 | [Sources](../../projects/signed-prime-errors/) |
+| [weighted-waves](weighted-waves.md) | 15 | [Sources](../../projects/weighted-waves/) |
 | [overlap](overlap.md) | 21 | [Sources](../../projects/overlap/) |
 | [log-digits](log-digits.md) | 25 | [Sources](../../projects/log-digits/) |
 | [exponential-relations](exponential-relations.md) | 37 | [Sources](../../projects/exponential-relations/) |

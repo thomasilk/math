@@ -1,0 +1,17 @@
+Original export: 1164148 names, 10871 levels, 36313773 expressions, 173164 declaration records
+Using theorem OAI.NumberTheory.Transcendence.Schanuel.exists_derivation_discrepancy_eq (name 1164145)
+Identical shared declaration records: 48498
+After client import: 1177314 names, 10884 levels, 36712329 expressions, 174885 declaration records
+Proof.twisted_roots.applied  type 36699073  proof 36712331
+Proof.positive_roots.applied  type 36702712  proof 36712333
+Proof.unique_power.applied  type 36703458  proof 36712335
+Proof.upper.applied  type 36710720  proof 36712336
+Proof.affinely_independent.applied  type 36711778  proof 36712338
+Proof.exact_criterion.applied  type 36712012  proof 36712340
+Proof.maximum.applied  type 36712166  proof 36712342
+Final export: 1177321 names, 10884 levels, 36712343 expressions, 174892 declaration records
+
+real	1m28.255s
+user	1m18.950s
+sys	0m11.948s
+c9765a65fa3884b3286dc4dea9e6e0c23fb39b4629252630a5d2029b81c103f5  -

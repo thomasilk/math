@@ -87,7 +87,19 @@ All four results below specify a class of signals. The analytic passage from par
 
 ## Algebraic independence
 
-An algebraic relation is a polynomial equation in the numbers being studied. To rule one out, it can help to vary one number while keeping all the others fixed in the algebraic sense of a derivation. The three projects here use [OpenAI’s discrepancy theorem](CREDITS.md#exponentials-and-logarithms). The local Lean files state exactly where it enters. The [additional proof checks](VERIFICATION.md) supply the original theorem to those deductions.
+An algebraic relation is a polynomial equation in the numbers being studied. To rule one out, it can help to vary one number while keeping all the others fixed in the algebraic sense of a derivation. The four projects here use [OpenAI’s discrepancy theorem](CREDITS.md#exponentials-and-logarithms). The local Lean files state exactly where it enters. The [additional proof checks](VERIFICATION.md) supply the original theorem to those deductions.
+
+### [Waves on a ball](projects/weighted-waves/)
+
+Write a whole number $k\ge0$ on each edge of a tetrahedron. Take the difference of the two frequency vectors at the ends. Does the resulting wave integrate to zero over the unit ball when weighted by $(1-\|t\|^2)^k$? **Every choice of the six powers is possible.** You can approximate any target tetrahedron in all six distances after rescaling, although a right angle would force an impossible equation if attained exactly.
+
+In odd dimension $d\ge3$, the [exact criterion](projects/weighted-waves/Questions.lean) for directed tests is at most $d+1$ points and equal powers in both directions. Every solution is affinely independent. A common power gives ordinary orthogonality for a single measure. Varying the power gives a separate test for each pair.
+
+A fifth point in dimension three would force a nonzero polynomial relation among the distinct lengths. The paper proves joint algebraic independence across all orders, using OpenAI’s discrepancy theorem. [Binyamini, Kiro, Kozma and Pila](https://arxiv.org/abs/2610.28477v1) gave the earlier odd-dimensional unweighted argument under Schanuel’s conjecture. The mixed-order argument and the approximation of shapes are developed here. The disk is outside the result.
+
+The restriction to one power matters. In three dimensions take a line of frequencies spaced $2\pi$ apart. Each pair can pass a test with weight $1+c(1-\|t\|^2)^2$ for a suitable positive $c$ depending on the pair. Both this infinite example and the approximation construction use direct proofs without the arithmetic input.
+
+[Illustrated proof](projects/weighted-waves/Waves-on-a-ball.pdf) · [Lean conclusions](projects/weighted-waves/Proof.lean) · [Six-edge experiment](projects/weighted-waves/experiment/Waves.html) · [Rational interval check](projects/weighted-waves/examples.py) · [Combined check](projects/weighted-waves/checks/combined.txt)
 
 ### [Which numbers can two calculations share?](projects/overlap/)
 

@@ -1,0 +1,15 @@
+All 1446 slice settings checked. Worst absolute quadrature error 1.923964503339204e-11
+All 1608 mixture settings checked.
+Geometry checks {'count': 46656, 'err': 1.4210854715202004e-14, 'small': 7724.307147211849, 'dist': 98.28423429517862}
+1250 OK
+390 OK
+320 OK
+350 OK
+460 OK
+540 OK
+585 OK
+586 OK
+778 OK
+820 OK
+821 OK
+950 OK

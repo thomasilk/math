@@ -18,6 +18,7 @@ Counts include dependencies. A check of an implication keeps its hypotheses. The
 | [sparse-samples](sparse-samples.txt) | 10 | 19,094 |  |
 | [frequency-recovery](frequency-recovery.txt) | 25 | 42,306 |  |
 | [signed-prime-errors](signed-prime-errors.txt) | 10 | 28,599 |  |
+| [weighted-waves](weighted-waves.txt) | 41 | 52,265 | [181,020](quick-weighted-waves.txt) |
 | [overlap](overlap.txt) | 68 | 35,378 | [179,740](quick-overlap.txt) |
 | [log-digits](log-digits.txt) | 102 | 31,810 | [180,436](quick-log-digits.txt) |
 | [exponential-relations](exponential-relations.txt) | 153 | 34,914 | [180,845](quick-exponential-relations.txt) |

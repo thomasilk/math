@@ -217,6 +217,45 @@
     "declarations": 28599,
     "check": "checks/nanoda.txt"
   },
+  "weighted-waves": {
+    "entry": "Proof",
+    "targets": [
+      "Proof.slice",
+      "Proof.equation",
+      "Proof.spacing",
+      "Proof.approximation",
+      "Proof.every_pattern",
+      "Proof.three_powers",
+      "Proof.infinite_family",
+      "Proof.two_powers",
+      "Proof.twisted_roots",
+      "Proof.positive_roots",
+      "Proof.unique_power",
+      "Proof.upper",
+      "Proof.affinely_independent",
+      "Proof.exact_criterion",
+      "Proof.maximum"
+    ],
+    "replay": [
+      "MathLab",
+      "Proof",
+      "Questions"
+    ],
+    "modules": 41,
+    "manifest": "e95939edfe9f959f44b05ed4404f2372d19dd14ff00ae40ea0950a6a7706724e",
+    "declarations": 52265,
+    "check": "checks/standalone.txt",
+    "combined": 181020,
+    "applications": [
+      "Proof.twisted_roots",
+      "Proof.positive_roots",
+      "Proof.unique_power",
+      "Proof.upper",
+      "Proof.affinely_independent",
+      "Proof.exact_criterion",
+      "Proof.maximum"
+    ]
+  },
   "overlap": {
     "entry": "Proof",
     "targets": [

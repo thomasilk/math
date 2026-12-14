@@ -1,0 +1,794 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.89]{helvet}
+\usepackage{amsmath,amssymb,mathtools,microtype,booktabs,xcolor,tikz}
+\usepackage[top=27mm,bottom=26mm,left=26mm,right=26mm,headheight=24pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{fancyhdr,lastpage}
+\definecolor{ink}{HTML}{162D47}
+\definecolor{accent}{HTML}{075977}
+\definecolor{spot}{HTML}{A33E20}
+\definecolor{pale}{HTML}{E5F3F6}
+\definecolor{soft}{HTML}{93B1C4}
+\definecolor{warm}{HTML}{F9EADF}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Waves on a ball},
+pdfsubject={Pairwise powers, mixed half-integer zeros and sharp bounds in odd dimensions},
+pdfauthor={OpenAI Codex, study note},bookmarksopen=true]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{accent}\footnotesize WAVES ON A BALL}
+\fancyhead[R]{\sffamily\color{ink}\footnotesize FOURIER ANALYSIS\quad /\quad 14 DEC 2026}
+\fancyfoot[L]{\sffamily\color{ink}\footnotesize Study note\quad /\quad Lean 4.34.1\quad /\quad Mathlib d13f23b7}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\footnotesize \thepage\quad/\quad\pageref*{LastPage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.085}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{spot}\small #1}\par}
+\newcommand{\titleof}[1]{{\fontsize{20}{23}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\pg}[2]{\newpage\pdfbookmark[1]{#2}{pg\thepage}\kicker{#1}\titleof{#2}}
+\newcommand{\src}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\lean}[1]{{\small\ttfamily\color{accent}#1}}
+\newcommand{\step}[2]{\vspace{3pt}\key{#1}\quad #2\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Gl}[1]{\par\smallskip\begingroup\setlength\fboxsep{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\newcommand{\side}[1]{\par\medskip{\small\color{ink}\textsf{#1}}\par}
+\newcommand{\bkkp}{https://arxiv.org/abs/2610.28477v1}
+\newcommand{\oup}{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\oaile}{\oup/lean/OAI/NumberTheory/Transcendence/Schanuel/Discrepancy.lean}
+\newcommand{\oaipap}{\oup/preprints/Schanuels-conjecture-December-11-2026/build/main.tex}
+\newcommand{\stat}[1]{{\sffamily\color{spot}\bfseries #1}}
+\newcommand{\proofref}[1]{\par\vfill{\small\color{accent}\sffamily Lean\quad #1}\par}
+\newcommand{\V}{\mathcal V}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\ce}[1]{\lceil #1 \rceil}
+\begin{document}
+\pdfbookmark[1]{Waves on a ball}{intro}
+\kicker{START HERE \quad / \quad ONE QUESTION, TWO ANSWERS}
+\titleof{Waves on a ball}
+{\large\itshape Which tests let four waves fit? Which let infinitely many fit?}
+
+Think of a wave as an arrow. The arrow tells you which way the wave travels and how quickly it oscillates. A pair of waves gives a new arrow by subtraction. Average the new wave over a solid ball. Can you arrange for the answer to be zero for \emph{every} pair?
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\coordinate (A) at (.4,1.3);
+\coordinate (B) at (5,1.85);
+\coordinate (C) at (3.4,.15);
+\coordinate (D) at (3.05,4);
+\fill[pale] (A)--(D)--(C)--cycle;
+\fill[soft!50] (D)--(B)--(C)--cycle;
+\draw[accent,very thick] (A)--(C)--(B)--(D)--(A) (D)--(C);
+\draw[spot,ultra thick] (A)--(B) node[midway,sloped,above,fill=white,inner sep=2pt]{\small one pair};
+\foreach \p in {A,B,C,D}{\node[circle,fill=ink,inner sep=4pt,text=white] at (\p) {\small\sffamily\bfseries \p};}
+\node[anchor=west,text width=7.6cm,align=left] at (6.2,3.35){\key{One power per pair}\\[3pt] Four points fit. A fifth forces an impossible equation among the lengths.};
+
+\node[anchor=west,text width=7.6cm,align=left] at (6.2,.65){\key{Two powers mixed per pair}\\[3pt] Adjust the mix per pair and an infinite row of points can pass. The weight stays positive.};
+\end{tikzpicture}
+\end{center}
+
+\Gl{\key{The surprise.} Give every edge of a tetrahedron its own whole number $k\ge0$. Use the weight $(1-\rho^2)^k$, where $\rho$ is distance from the center of the unit ball. We can make all six tests return zero. We can even approximate any prescribed tetrahedral shape after rescaling.}
+
+The first answer extends to every odd dimension $d\ge3$, with maximum $d+1$. The upper bound uses OpenAI's differential independence theorem. The constructions work without that input.
+
+\step{Credit.}{Fuglede posed the original unweighted question. Binyamini, Kiro, Kozma and Pila gave the odd-dimensional argument conditional on Schanuel's conjecture. The present note develops the mixed powers, the shape result and the limits of the extension. See the sources at the end.}
+\side{AI-assisted research note by OpenAI Codex for thomasilk. No claim of historical priority or independent human review.}
+
+\pg{STATEMENTS \quad / \quad THE RULES}{What the test measures}
+
+For $u\in\R^d$ write $e_u(t)=\exp(\ii\langle u,t\rangle)$, with $\ii^2=-1$.
+Let $B$ be the open unit ball, $q(t)=1-\norm t^2$, and use ordinary volume. For $k\in\{0,1,\ldots\}$ put
+\[
+ T_k(u,v)=\int_B q(t)^k e_u(t)\overline{e_v(t)}\dd t
+          =\int_B q(t)^k e_{u-v}(t)\dd t .
+\]
+An edge passes when this complex number is zero. Its value depends only on the length $\norm{u-v}$. Using $2\pi\ii$ in the exponential just changes the units of the frequency vectors.
+
+\step{One common weight.}{If all pairs use the same $k$, this is ordinary orthogonality in the space of square integrable functions with measure $q^k\dd t$. With different powers on different pairs we have a list of tests. There need be no common inner product.}
+
+\Gl{\key{Exact criterion.} Fix $d=2m+1$ with $m\ge1$. Prescribe $k_{ij}$ for each ordered pair of distinct indices. Frequencies $z_i\in\R^d$ with $T_{k_{ij}}(z_i,z_j)=0$ for every such pair exist exactly when
+\[
+ \#\{\text{indices}\}\le d+1 \qquad\text{and}\qquad k_{ij}=k_{ji}.
+\]
+The bound also rules out infinite families. In any realization the points are affinely independent. Each length determines a unique power.}
+
+\step{Freedom of shape.}{For any permitted assignment, take target points $w_i$ in any real inner product space and choose $\varepsilon>0$. For every sufficiently large real $R$ we can realize the tests with}
+\[
+ \norm{w_i-w_j}<\frac{\norm{z_i-z_j}}{R}<\norm{w_i-w_j}+\varepsilon
+ \qquad(i\ne j).
+\]
+The target may be flat or have repeated points. The conclusion concerns distances and allows a small error. Prescribing an exact shape can fail.
+
+\proofref{Questions.lean gives every statement without importing the proof.}
+
+\pg{EXAMPLE \quad / \quad SIX INDEPENDENT CHOICES}{One tetrahedron you can build}
+
+Set $d=3$. On each of the six edges, choose an integer from 0 to 5. Take the corresponding length from this table. The displayed decimal $a$ means an exact admissible length \emph{somewhere} in $(a,a+10^{-18})$.
+
+\begin{center}
+\begin{tabular}{@{}clrl@{}}
+\toprule
+$k$ & Example edge & Left endpoint $a$ & Signs\\
+\midrule
+0 & AB & 42.387913568131919855 & $+,\,-$\\
+1 & AC & 40.767115821406804761 & $-,\,+$\\
+2 & AD & 42.269514977781161512 & $-,\,+$\\
+3 & BC & 40.594189653421178751 & $+,\,-$\\
+4 & BD & 42.054416412826826073 & $+,\,-$\\
+5 & CD & 40.318892509226400559 & $-,\,+$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The signs refer to a real continuous numerator derived below. They differ at the two endpoints, so the intermediate value theorem supplies a zero. The same row can be used on multiple edges.
+
+\step{Build from the lengths.}{Put A at the origin and use the three vectors to B, C and D. If $D_{ij}$ is the chosen length, the inner product of vectors $i,j$ has to be}
+\[
+        G_{ij}=\tfrac12(D_{\mathrm A i}^2+D_{\mathrm A j}^2-D_{ij}^2),
+        \qquad D_{ii}=0.
+\]
+A positive definite $G$ gives actual coordinates by a matrix factorization. The example in the browser performs this step one coordinate at a time.
+
+\Gl{\key{All $6^6=46{,}656$ assignments work.} Each squared length is between 1600 and 1799. The general estimate below applies with $a_{\rm cushion}=800$ and $h=199$, since $4\cdot199<800$. A second check in \lean{examples.py} bounds every leading minor of $2G$ using integer arithmetic.}
+
+\side{The table is a numerical certificate separate from Lean. The accompanying HTML uses rounded lengths to draw the picture.}
+
+\pg{GEOMETRY \quad / \quad THE OBSTRUCTION}{Why a fifth point would be special}
+
+Draw four arrows from a fifth point in three-dimensional space. At least one arrow is a linear combination of the others. Their matrix of inner products must therefore have determinant zero.
+
+Each entry of twice that matrix is a sum and difference of squared lengths. A fifth point thus requires a polynomial equation among its ten distances. This observation alone has a trap.
+
+\step{What if some edges tie?}{The expression $X-Y$ is nonzero as a polynomial, but assigning both slots the same label makes it disappear identically. We need an equation that survives \emph{every} possible pattern of ties.}
+
+\begin{center}
+\begin{tikzpicture}
+\node[anchor=west,text width=6.9cm] at (0,0){Give equal distances the same variable. Now try setting \emph{all} the variables to 1. This is just a test of the polynomial.};
+\node[anchor=west] at (7.4,0){$\displaystyle
+\begin{pmatrix}
+ 2&1&1&1\\1&2&1&1\\1&1&2&1\\1&1&1&2
+\end{pmatrix}$};
+\node[anchor=west] at (11.4,0){$\det=5$};
+\end{tikzpicture}
+\end{center}
+
+In general, $N$ arrows give the matrix $I+\mathbf1\mathbf1^{\mathsf T}$ at this test value. Its quadratic form is
+\[
+               \sum_i x_i^2 + \Big(\sum_i x_i\Big)^2 .
+\]
+This is positive for every nonzero $x$. The determinant polynomial cannot vanish identically, even after labels have been identified.
+
+\Gl{\key{The missing ingredient.} We must prove that \emph{distinct} allowed lengths from \emph{all} the powers together obey no nonzero polynomial equation with rational coefficients. This property is called algebraic independence.}
+
+The all-equal test is the idea in Binyamini, Kiro, Kozma and Pila, Proposition 8.3. We use a Gram matrix in place of their Cayley--Menger determinant.
+
+\proofref{WaveGram, WaveGeometry, WaveLimits.}
+
+
+\pg{ANALYSIS \quad / \quad REDUCING THE DIMENSION}{Slice the ball like a loaf of bread}
+
+Let $r=\norm{u-v}$. Rotate so the difference points along the first coordinate, writing $t=(s,y)$ with $y\in\R^{2m}$. The volume measure is unchanged. For $r=0$ any axis works.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[pale] (0,0) circle (1.95);
+\draw[accent,thick] (0,0) circle (1.95);
+\fill[soft!60] (.91,0) ellipse (.36 and 1.724);
+\draw[accent] (.91,0) ellipse (.36 and 1.724);
+\draw[->,ink] (-2.35,0)--(2.6,0)node[right]{$s$};
+\draw[very thick,spot] (.91,0)--(.91,1.724);
+\draw[dotted,ink] (0,0)--(.91,1.724);
+\node[below] at (-1.94,0){$-1$};
+\node[below] at (0,0){$0$};
+\node[below] at (1.99,0){$1$};
+\draw[thin,spot] (.98,1.22)--(3.2,1.22);
+\node[right,spot] at (3.2,1.22){radius $\sqrt{1-s^2}$};
+\node[anchor=west,text width=6.9cm] at (3.18,-.34){The wave is constant over a whole slice. The center slices are larger, so the center counts more even at $k=0$.};
+\end{tikzpicture}
+\end{center}
+
+Write $h=\sqrt{1-s^2}$ for $-1<s<1$ and substitute $y=h z$. The volume element contributes $h^{2m}$. The weight contributes $h^{2k}(1-\norm z^2)^k$. Therefore
+\[
+ \begin{split}
+ C_{m,k}&=\int_{\norm z<1,\ z\in\R^{2m}}(1-\norm z^2)^k\dd z>0,\\
+ F_n(r)&=\int_{-1}^1(1-s^2)^n e^{\ii r s}\dd s,\\
+ T_k(u,v)&=C_{m,k}\,F_{m+k}(r).
+ \end{split}
+\]
+The integrands on the original ball are continuous and bounded there. Fubini's theorem applies. At the endpoints one may use the open interval since two points have zero length measure.
+
+\Gl{\key{A useful substitution.} The real dimension of each slice is even. This makes $m+k$ an integer, so we are integrating a polynomial against a wave.}
+
+\proofref{WaveAxis, WaveMass, WaveBall, WaveDirect and Proof.slice.}
+
+\pg{ANALYSIS \quad / \quad A REPEATABLE CALCULATION}{An equation at both ends}
+
+Set $x=2\ii r$. It is convenient to move the phase so the two endpoints have values $1$ and $e^x$. Write $p_n(s)=(1-s^2)^n$ and
+\[
+ I_n=\int_{-1}^1 p_n(s)e^{(1+s)x/2}\dd s,\qquad
+ J_n=\int_{-1}^1 s p_n(s)e^{(1+s)x/2}\dd s.
+\]
+Then $I_n=e^{\ii r}F_n(r)$. Multiplication by this factor preserves zeros. For a polynomial $g$ write $M(g)$ for the same integral with $g$ in place of $p_n$. Integration by parts gives
+\[
+        xM(g)=2\big(g(1)e^x-g(-1)\big)-2M(g').
+\]
+Starting with $1$ and $s$ gives
+\[
+          x I_0=2(e^x-1),\qquad x J_0=2(e^x+1)-2I_0.
+\]
+For the later steps there are no boundary terms. Indeed,
+\[
+ \begin{aligned}
+ p_{n+1}'&=-2(n+1)s p_n,\\
+ (s p_{n+1})'&=(2n+3)p_{n+1}-2(n+1)p_n.
+ \end{aligned}
+\]
+We obtain the pair of identities
+\[
+ x I_{n+1}=4(n+1)J_n,\qquad
+ x J_{n+1}=4(n+1) I_n-(4n+6)I_{n+1}.
+\]
+\Gl{Eliminate $J_{n+1}$ and use $x^2=-4r^2$. The unshifted integrals obey
+\[
+    r^2 F_{n+2}=A_n F_{n+1}-B_n F_n,
+\]
+where $A_n=(n+2)(4n+6)$ and $B_n=4(n+2)(n+1)$. This also explains the examples where mixing powers destroys the bound.}
+
+\proofref{WaveInterval, WaveParts and WaveMixture.three\_terms.}
+
+\pg{ANALYSIS \quad / \quad AN EXACT ZERO TEST}{The exponential meets a polynomial}
+
+Define polynomials with integer coefficients by
+\[
+ P_0(X)=1,\quad P_1(X)=2+X,\qquad
+ P_{n+2}(X)=(4n+6)P_{n+1}(X)+X^2P_n(X).
+\]
+These are one normalization of the numerator polynomials for the diagonal Padé approximants of the exponential. We need only the recurrence. For instance $P_2=X^2+6X+12$.
+
+\Gl{\key{Exact test.} For $r>0$ and $x=2\ii r$,
+\[
+      F_n(r)=0 \quad\Longleftrightarrow\quad e^xP_n(-x)=P_n(x).
+\]
+The restriction $r>0$ is essential. The right side holds at zero, while $F_n(0)>0$.}
+
+\step{Proof.}{Put $H_n=e^xP_n(-x)-P_n(x)$. It obeys the same recurrence as $P_n$. We claim that for $x\ne0$ there is $K_n\ne0$ with}
+\[
+               I_n=K_n H_n,\qquad xJ_n=-K_n H_{n+1}.
+\]
+The two initial identities on the preceding page give $K_0=2/x$. Using the identity for $xI_{n+1}$ gives the next coefficient,
+\[
+                      K_{n+1}=-\frac{4(n+1)}{x^2}K_n .
+\]
+Then $xJ_{n+1}$ becomes
+\[
+ -K_{n+1}\big(x^2 H_n+(4n+6)H_{n+1}\big)=-K_{n+1}H_{n+2}.
+\]
+This proves the claim and hence the test.
+
+\step{Familiar special case.}{In dimension three with $k=0$, the equation is $\sin r-r\cos r=0$. In particular four points of a regular tetrahedron work whenever their common side is a positive solution.}
+
+\proofref{WavePade, WaveTransform and Proof.equation.}
+
+\pg{ANALYSIS \quad / \quad THE REAL VERSION}{Why usable lengths keep returning}
+
+We will need lengths at arbitrarily large scales. Define real functions
+\[
+ \begin{aligned}
+ y_0(t)&=\sin t,\qquad y_1(t)=2\sin t-2t\cos t,\\
+ y_{n+2}(t)&=(4n+6)y_{n+1}(t)-4t^2 y_n(t).
+ \end{aligned}
+\]
+The previous recurrence and the first two cases give
+$H_n(2\ii t)=2\ii e^{\ii t}y_n(t)$, writing $H_n(x)$ to show its argument. Thus $y_n(t)=0$ tests $F_n(t)=0$ for $t>0$.
+
+\step{Use Rolle's theorem.}{Differentiate the recurrence. The initial cases give $y'_1=2t y_0$ and $y'_2=2t y_1$. For the next case, insert $y'_{n+1}=2t y_n$ and $y'_n=2t y_{n-1}$ for $n\ge1$. The result is}
+\[
+  y'_{n+2}=2t\big((4n+2)y_n-4t^2 y_{n-1}\big)=2t y_{n+1}.
+\]
+Consequently $2t y'_n-(4n+2)y_n=-y_{n+1}$, also true directly for $n=0$, and
+\[
+       \frac{\mathrm d}{\mathrm dt}\frac{y_n(t)}{t^{2n+1}}
+        =-\frac{y_{n+1}(t)}{2t^{2n+2}}\qquad(t>0).
+\]
+Between two positive zeros at level $n$ there is a zero at level $n+1$.
+
+\Gl{Start at $r_{0,j}=(j+1)\pi$ for $j=0,1,\ldots$ and choose one new zero in every intervening gap. The lists are strictly increasing and
+\[
+               (j+1)\pi\le r_{n,j}\le (j+n+1)\pi .
+\]
+For $R\ge0$, take $j=\ce{R/\pi}$. This gives a zero of $F_n$ in
+$(R,R+(n+2)\pi]$. We do not need to count all the zeros.}
+
+\proofref{WaveOsc, WaveRolle and Proof.spacing.}
+
+
+\pg{CONSTRUCTION \quad / \quad KEEPING THE SHAPE REAL}{A little extra room}
+
+Suppose there are $N\le d+1$ target points $w_i$. Write $\ell_{ij}=\norm{w_i-w_j}$. Merely rounding the lengths of a triangle can break the triangle inequality. Here is a rule that protects all the higher-dimensional conditions at once.
+
+\Gl{\key{Rounding lemma.} Take $h\ge0$ and $a\ge Nh$. Choose any symmetric nonnegative lengths $D_{ij}$ with zero diagonal and
+\[
+  \ell_{ij}^2+2a\le D_{ij}^2\le\ell_{ij}^2+2a+h\quad(i\ne j).
+\]
+There are points in $\R^d$ with precisely these distances.}
+
+Assume $N>0$, the empty case being immediate. Choose one index $o$ as origin. Let $G$ be the Gram matrix of $w_i-w_o$ for the other indices. Form the proposed new Gram matrix $G'$ by taking
+\[
+                 G'_{ij}=(D_{io}^2+D_{jo}^2-D_{ij}^2)/2.
+\]
+Write $D_{ij}^2=\ell_{ij}^2+2a+e_{ij}$ off the diagonal, with $0\le e_{ij}\le h$. Denote by $J$ the all-ones matrix. Entry by entry,
+\[
+                     G'=G+aJ+aI+E.
+\]
+On the diagonal $E_{ii}=e_{io}$. Off it, $E_{ij}=(e_{io}+e_{jo}-e_{ij})/2$. In either case $|E_{ij}|\le h$.
+
+\step{Why this helps.}{The shift adds $a$ in every direction through $aI$. The matrix $aJ$ adds a further nonnegative term. So we only need to show that the error cannot subtract more than $a$ in a unit direction.}
+
+\proofref{WaveLift.model\_entry and WaveLift.rounded\_psd.}
+
+\pg{CONSTRUCTION \quad / \quad THE MATRIX CHECK}{From distances to points}
+
+For any real vector $x$ indexed by the $N-1$ non-origin points, the elementary inequality $2|uv|\le u^2+v^2$ gives
+\[
+ \begin{aligned}
+ x^{\mathsf T} E x
+   &\ge -\frac h2\sum_{i,j}(x_i^2+x_j^2)\\
+   &=-(N-1)h\sum_i x_i^2 .
+ \end{aligned}
+\]
+Since $a\ge Nh$, the matrix $aI+E$ is positive semidefinite. Adding $G$ and $aJ$ preserves this. If $h>0$ the lower bound is even strictly positive on nonzero vectors.
+
+\step{Build coordinates.}{A real symmetric positive semidefinite matrix has a factorization $G'=B^{\mathsf T}B$. For example, diagonalize it orthogonally and take the nonnegative square roots of its eigenvalues. Take the columns $v_i$ of $B$ and put $v_o=0$. We get}
+\[
+ \begin{aligned}
+       \norm{v_i}^2&=G'_{ii}=D_{io}^2,\\
+       \norm{v_i-v_j}^2&=G'_{ii}+G'_{jj}-2G'_{ij}=D_{ij}^2.
+ \end{aligned}
+\]
+The columns have $N-1\le d$ entries. Choosing $N-1$ orthonormal directions in the desired space puts the whole configuration there.
+
+\Gl{\key{Why bother with a cushion?} A flat target has a singular Gram matrix. An arbitrarily small change in the wrong direction can introduce a negative eigenvalue. Adding a regular simplex contribution to the squared lengths makes even those fragile directions safe to round.}
+
+The empty set and one point pose no difficulty. No generic position or separation of the target points was used.
+
+\proofref{WaveStability, WaveRealize, WaveLift.rounded.}
+
+\pg{CONSTRUCTION \quad / \quad SHARPNESS}{Any pattern, any target, any accuracy}
+
+Fix $\varepsilon>0$ and a symmetric assignment $k_{ij}$. Choose
+\[
+      h=\frac{\varepsilon^2}{2N+3},\qquad a=(N+1)h.
+\]
+Then $a\ge Nh$ and $2a+h=\varepsilon^2$. For each edge with target length $\ell$ and power $k$, put
+\[
+             u=\sqrt{\ell^2+2a},\qquad v=\sqrt{\ell^2+2a+h}.
+\]
+Thus $\ell<u<v\le \ell+\varepsilon$. In the actual frequency scale, the acceptable window is $(Ru,Rv)$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[pale] (2,.1) rectangle (11.4,1.04);
+\draw[ink,->] (.5,.1)--(13,.1);
+\foreach \x/\t in {2/Ru,11.4/Rv}{\draw[accent,very thick] (\x,-.06)--(\x,1.12);\node[below] at (\x,-.07){$\t$};}
+\foreach \x in {1.02,3.54,6.21,8.71,11.48}{\fill[ink] (\x,.1) circle (2pt);}
+\fill[spot] (3.54,.1) circle (3.8pt);
+\node[above,spot] at (3.54,.3){chosen zero};
+\node[above,ink] at (8.18,.3){window grows with $R$};
+\end{tikzpicture}
+\end{center}
+
+Page 8 gives a zero $r$ of $F_{m+k}$ in the window whenever
+\[
+                     R>\frac{(m+k+2)\pi}{v-u}.
+\]
+There are only finitely many edges, so a single threshold for $R$ suffices. Make identical choices for the two directions of each edge. Set $D_{ij}=r/R$ on each edge. Page 9 supplies points realizing those lengths. Multiply the points by $R$ to get the required frequencies.
+
+\Gl{This proves the approximation statement on page 2. In particular every assignment works for $d+1$ points. For a common power that gives $d+1$ mutually orthogonal waves for a single measure.}
+
+The construction itself works also for $d=1$ and at most two points. The upper bound will need $m\ge1$.
+
+\proofref{WaveRound, WaveShape, Proof.approximation and Proof.every\_pattern.}
+
+\pg{A BOUNDARY CASE \quad / \quad CHANGING THE TEST}{How three powers allow every long edge}
+
+A positive sum of weights gives the same positive combination of their integrals. This innocent observation changes the problem completely if the coefficients can vary from edge to edge.
+
+Use the recurrence on page 6 twice. At a fixed $r$, we have
+\[
+ \begin{aligned}
+ r^4 F_{m+3}
+    &= A_{m+1}r^2 F_{m+2}-B_{m+1}r^2 F_{m+1}\\
+    &=-A_{m+1}B_m F_m
+      +(A_{m+1}A_m-B_{m+1}r^2)F_{m+1}.
+ \end{aligned}
+\]
+Move the terms to the same side. All three coefficients are positive if
+\[
+ r^2>\frac{A_{m+1}A_m}{B_{m+1}}
+       =(2m+3)(2m+5)=(d+2)(d+4).
+\]
+The cross-sectional factors on page 5 depend on the power. Divide each coefficient by its own factor to give the weight
+\[
+ \boxed{\quad
+   \frac{A_{m+1} B_m}{C_{m,0}}
+  +\frac{B_{m+1} r^2-A_{m+1}A_m}{C_{m,1}}\,q
+  +\frac{r^4}{C_{m,3}}\,q^3 \quad}.
+\]
+The resulting integral is exactly zero. The weight is strictly positive on the whole closed ball. It decreases away from the center.
+
+\Gl{\key{Consequences.} In odd dimension $d\ge1$, take any set with pairwise distances greater than $\sqrt{(d+2)(d+4)}$. Every pair passes a test mixing the same three powers 0, 1 and 3. There is no upper bound on the number of points. For instance, use an infinite row with sufficiently large gaps.}
+
+This construction lets the coefficients vary with distance. It says nothing about an infinite orthogonal family for one common such measure.
+
+\proofref{WaveMixture, WaveBlend, Proof.three\_powers and Proof.infinite\_family.}
+
+\pg{A BOUNDARY CASE \quad / \quad DIMENSION THREE}{Two powers already suffice}
+
+Take a unit vector $e$ and frequencies $2\pi j e$, $j=0,1,2,\ldots$. Every distance between distinct frequencies is $r=2\pi n$ for some positive integer $n$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.6cm,y=1cm]
+\draw[ink,->] (-.25,0)--(8.55,0);
+\draw[spot,line width=2pt] (1,0)--(5,0);
+\foreach \j in {0,...,8}{\fill[ink] (\j,0) circle (2.5pt);\node[below] at (\j,-.1){\small $\j$};}
+\foreach \j in {1,5}{\fill[spot] (\j,0) circle (4pt);}
+\draw[spot] (1,.23)--(1,.5)--(5,.5)--(5,.23);
+\node[above,spot] at (3,.52){\small $r=8\pi$};
+\end{tikzpicture}
+\end{center}
+
+Since $F_0(r)=2\sin(r)/r=0$, the recurrence simplifies to
+\[
+ r^2 F_2=12F_1,\qquad
+ r^4 F_3=(360-24r^2)F_1 .
+\]
+Here $r>4$, so $24r^2-360>0$. This gives a positive combination of $F_1$ and $F_3$ equal to zero. In dimension three they correspond to powers 0 and 2. Divide by the constant coefficient to get $1+cq^2$, where
+\[
+      c=\frac{C_{1,0}}{C_{1,2}}\frac{r^4}{24r^2-360}.
+\]
+For the actual value used in the interactive page, polar coordinates give $C_{1,k}=2\pi\int_0^1 t(1-t^2)^k\dd t=\pi/(k+1)$. Thus
+\[
+                \boxed{\quad c=\frac{r^4}{8r^2-120}\quad}.
+\]
+
+\Gl{\key{The boundary.} With one power per pair the maximum is four. With two fixed powers and a positive coefficient chosen per pair, even this infinite line of frequencies passes. This distinguishes the two rule sets on the same unit ball.}
+
+Lean proves existence with the ratio of positive masses. The elementary polar-coordinate simplification is a calculation in this note.
+
+\proofref{WaveUnbounded.special\_cancel and Proof.two\_powers.}
+
+
+\pg{UPPER BOUND \quad / \quad WHAT HAS TO BE PROVED}{Can the lengths conspire?}
+
+Return to the rule allowing a single power on each edge. To see the difficulty, imagine every length in a collection is individually transcendental. This still permits $b=a^2$. Even two lists that separately have no polynomial relations can share such a relation across the lists.
+
+\Gl{\key{Joint result.} Let $\LL$ be the smallest subfield of $\C$ containing $\Q$ and closed under taking algebraic numbers over that field, exponentials and all complex logarithms. For each index $j$, let $n_j\ge1$ and choose a nonzero algebraic $\alpha_j$. Suppose $x_j\ne0$ and
+\[
+        e^{x_j}P_{n_j}(-x_j)=\alpha_j P_{n_j}(x_j).
+\]
+If $x_j\ne\pm x_k$ whenever $j\ne k$, the numbers $x_j$ are algebraically independent over $\LL$.}
+
+The orders $n_j$ can vary arbitrarily. For the ball integrals all $\alpha_j$ are 1. We can allow these extra factors because every derivation used below kills algebraic numbers. This extension concerns equations. It does not allow an arbitrary weight in the integral.
+
+\step{What the field means.}{The intersection of all subfields with the stated properties has those same properties. It can also be constructed by all finite sequences of the allowed operations. Every coefficient in an algebraic equation needs only finitely many earlier steps. In the Lean files this field of numbers is called \lean{Liouvillian}.}
+
+\step{Plan.}{First attach one number $G_j$ to each root. It describes the response of the root to a derivation. Then prove that distinct roots up to sign give distinct responses. Interpolation gives arbitrary responses on a finite list. Finally we keep the coefficients of a proposed equation fixed while varying a single root.}
+
+\proofref{Questions.TwistedRoots, WaveIndependent and CycleElementary.}
+
+\pg{UPPER BOUND \quad / \quad THE EXTERNAL INPUT}{What a derivation can detect}
+
+A field derivation $D$ is an additive operation satisfying the product rule
+\[
+    D(ab)=aD(b)+bD(a).
+\]
+It kills rational numbers. If $b$ is algebraic over a field killed by $D$, differentiating its minimal polynomial gives $p'(b)D(b)=0$. In characteristic zero $p'(b)\ne0$, so $D(b)=0$.
+
+No continuity is imposed on $D$. There is no reason to assume the usual exponential chain rule. Write
+\[
+       L_D(x)=\frac{D(e^x)}{e^x},\qquad W_D(x)=D(x)-L_D(x).
+\]
+Both functions are additive by the product rule and $e^{x+y}=e^xe^y$.
+
+\Gl{\key{OpenAI's differential independence theorem.} For every additive map $f:\C\to\C$ there exists a field derivation $D$ with
+\[
+                   W_D(x)=f(x)\qquad\text{for all }x\in\C .
+\]
+This theorem is the outside input to the upper bound. See
+\src{\oaipap\#L401}{Theorem 1.5} and the \src{\oaile\#L67}{precise Lean statement}.}
+
+\step{How to use it.}{On two rationally independent numbers $x,y$, we can prescribe $f(x)=1$ and $f(y)=0$. Extend $x,y$ to a vector-space basis over $\Q$ and set $f$ to zero on every other basis element. Another useful choice is $f(x)=x$ for every $x$.}
+
+We cannot freely prescribe $D(x)$ and $D(e^x)$ separately. The theorem supplies their indicated difference. At our roots the polynomial equation converts that difference into direct control of $D(x)$.
+
+\proofref{Questions.Discrepancy and the applied proof export in this project.}
+
+\pg{UPPER BOUND \quad / \quad THE POLYNOMIAL IDENTITIES}{Two identities remove the unknowns}
+
+Write $P_n^+=P_n(x)$ and $P_n^-=P_n(-x)$. The recurrence on page 7 implies
+\[
+       P_{n+1}^+ P_n^- - P_{n+1}^- P_n^+=2x(-x^2)^n.
+       \tag{1}
+\]
+Indeed the first value is $2x$, and moving one step multiplies the difference by $-x^2$. In particular when $x\ne0$ the two values $P_n^+$ and $P_n^-$ cannot both vanish.
+
+We also need
+\[
+ \begin{aligned}
+ 2xD(P_n^+)&=\big((x+4n+2)P_n^+-P_{n+1}^+\big)D(x),\\
+ 2D(P_{n+1}^+)&=(P_{n+1}^+-xP_n^+)D(x).
+ \end{aligned}\tag{2}
+\]
+Both hold directly for $n=0$. For the next first line multiply the old second line by $x$ and replace $x^2 P_n^+$ with $P_{n+2}^+-(4n+6)P_{n+1}^+$. For the next second line differentiate the recurrence. Substituting (2) gives
+\[
+ \begin{aligned}
+ 2D(P_{n+2}^+)={}&\big((4n+6)(P_{n+1}^+-xP_n^+)+4xP_n^+\\
+  &\quad +x((x+4n+2)P_n^+-P_{n+1}^+)\big)D(x)\\
+  ={}&(P_{n+2}^+-xP_{n+1}^+)D(x).
+ \end{aligned}
+\]
+Finally apply the second identity at $x$ and $-x$ and use (1) at index $n-1$. For $n\ge1$ this gives
+\[
+ P_n^- D(P_n^+) - P_n^+D(P_n^-)
+       =\big(P_n^+P_n^- - (-x^2)^n\big)D(x).
+       \tag{3}
+\]
+
+\step{The sign matters.}{In the calculation at $-x$ the input differential is $-D(x)$. The expression $D(P_n^-)$ already includes that sign.}
+
+\proofref{WavePade.adjacent, differential and det\_deriv.}
+
+\pg{UPPER BOUND \quad / \quad READING OFF THE RESPONSE}{One number for each root}
+
+Suppose $e^xP_n^-=\alpha P_n^+$, with $x,\alpha\ne0$, $\alpha$ algebraic and $n\ge1$. Vanishing on one side would force $P_n^+=P_n^-=0$, contrary to (1). The product rule and $D(\alpha)=0$ therefore give
+\[
+       L_D(x)=\frac{D(P_n^+)}{P_n^+}-\frac{D(P_n^-)}{P_n^-}.
+\]
+Substitute (3) and rearrange.
+
+\Gl{\[
+ D(x)=G_n(x)\,W_D(x),\qquad
+ G_n(x)=\frac{P_n(x)P_n(-x)}{(-x^2)^n}\ne0.
+\]
+For $n=1$, $G_1(x)=1-4/x^2$. A root with $x=2\ii r$ has response $1+1/r^2$.}
+
+Choose $W_D$ to be the identity function. Then $D(x)=G_n(x)x\ne0$. Thus $x$ is transcendental over $\Q$. Now reverse the polynomials, writing
+\[
+ Q_n(T)=T^nP_n(1/T),\qquad M_n(T)=Q_n(T)Q_n(-T).
+\]
+We have $Q_0=1$, $Q_1=1+2T$, and
+\[
+ Q_{n+2}=(4n+6)TQ_{n+1}+Q_n.
+\]
+The term of highest degree in the first summand survives. Thus $\deg Q_n=n$, $\deg M_n=2n$, and $G_n(x)=M_n(1/x)$.
+
+Since $1/x$ is transcendental, $G_n(x)\ne1$ and $M_n'(1/x)\ne0$. In particular, for \emph{every} derivation,
+\[
+       D(G_n(x))=0\quad\Longleftrightarrow\quad D(x)=0.
+\]
+Indeed differentiating the polynomial gives the nonzero factor $-M_n'(1/x)/x^2$ times $D(x)$.
+
+\proofref{WaveRatio, WaveReverse and WaveResponse.}
+
+\pg{UPPER BOUND \quad / \quad SEPARATING THE ORDERS}{Why two roots have different responses}
+
+Suppose $x,y$ are two roots at orders $n,m\ge1$, possibly with different algebraic multipliers, and
+\[
+                           G_n(x)=G_m(y).
+\]
+If $x,y$ were rationally independent, choose a discrepancy $W_D$ that is 1 at $x$ and 0 at $y$. Then $D(x)\ne0$ and $D(y)=0$. Page 17 would give different derivatives for two equal numbers.
+
+So $x=q y$ with some nonzero rational $q$. As $y^{-1}=q x^{-1}$, the equality of responses says
+\[
+                M_n(x^{-1})=M_m(q x^{-1}).
+\]
+Evaluation at the transcendental $x^{-1}$ is injective on polynomials with rational coefficients. We have an identity of polynomials,
+\[
+                          M_n(T)=M_m(qT).
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[rounded corners=3pt,fill=pale,draw=soft] (0,0) rectangle (6.7,1.9);
+\draw[rounded corners=3pt,fill=warm,draw=spot!45] (7.2,0) rectangle (13.9,1.9);
+\node at (3.35,1.43){\key{Compare degrees}};
+\node at (3.35,.67){$2n=2m\ \Longrightarrow\ n=m$};
+\node at (10.55,1.43){\key{Compare leading terms}};
+\node at (10.55,.67){$q^{2n}=1\ \Longrightarrow\ q=\pm1$};
+\end{tikzpicture}
+\end{center}
+
+\Gl{Equal responses force equal orders and $x=\pm y$. Consequently any list without sign duplicates has distinct responses, even with arbitrary mixtures of orders.}
+
+A root cannot have two positive orders. In fact, if $x$ is the same in both equations, take $W_D$ to be the identity again. From $D(x)=G_n(x)x=G_m(x)x$ and $x\ne0$ the responses agree. The degree argument now gives $n=m$.
+
+\proofref{WaveDirection.gain\_identifies and WaveIndependent.index\_unique.}
+
+
+\pg{UPPER BOUND \quad / \quad INTERPOLATION}{Move one root at a time}
+
+Take a finite list $x_1,\ldots,x_s$ as in the joint result on page 14. Write $G_i=G_{n_i}(x_i)$ and
+\[
+       b_i=1/G_i,\qquad c_i=1-b_i.
+\]
+All $b_i,c_i$ are nonzero and the $c_i$ are distinct. At every root we have
+\[
+        W_D(x_i)=b_i D(x_i),\qquad L_D(x_i)=c_i D(x_i).
+\]
+We want to prescribe all $D(x_i)$ at once. Let $\V\subset\C^s$ consist of the vectors $(D(x_i))_i$ for all derivations $D$. This is a complex vector space because linear combinations of derivations are derivations.
+
+\step{First observation.}{For any additive $f$, the vector $(f(x_i))_i$ lies in $B\V$, with $B=\operatorname{diag}(b_i)$. This is OpenAI's input. Every derivation is additive, so $\V\subset B\V$. The dimensions agree, hence $\V=B\V$. In particular the vector $(x_i)_i$ belongs to $\V$, by taking $f$ to be the identity.}
+
+\step{Second observation.}{Since $B\V=\V$, the diagonal map $I-B$ preserves $\V$. Repetition and addition show that for every polynomial $p\in\C[T]$,}
+\[
+                         (p(c_i)x_i)_i\in\V.
+\]
+For any desired vector $(v_i)_i$, use Lagrange interpolation to choose $p$ with $p(c_i)=v_i/x_i$. We have proved $\V=\C^s$.
+
+\Gl{In particular we can find a derivation sending one root to 1 and every other root on the list to 0. For a polynomial over the rationals, this is already enough. For the larger coefficient field we still have to keep the coefficients fixed.}
+
+\proofref{CycleLines.diagonal\_closed, diagonal\_poly and diagonal\_free.}
+
+\pg{UPPER BOUND \quad / \quad THE COEFFICIENT FIELD}{Keep the other numbers fixed}
+
+For the finite tuple on page 19 call a set $K$ of complex numbers \emph{good} if both of the following hold.
+
+\step{Rigidity.}{Whenever $W_D(t)=0$ for every $t$ with $t,e^t\in K$, the derivation $D$ kills every element of $K$.}
+
+\step{Freedom.}{Every prescribed vector of derivatives of the roots is realized by a derivation killing $K$.}
+
+The empty set is good. We can include rational constants and perform field operations on members of a good set. A derivation killing the old set must kill such new numbers. The same holds for a simple algebraic root once the coefficients of its defining polynomial are included. A minimal polynomial in characteristic zero supplies such a simple root.
+
+\Gl{\key{Append an exponential.} Suppose $t\in K$ and we want $e^t$ as well. Choose a derivation $E$ killing $K$ with $E(x_i)=b_i v_i$. Use the outside theorem with $f=E$ to obtain $W_D=E$. Rigidity kills the old set under $D$, and $W_D(t)=0$ now gives $D(e^t)=0$. Also $b_iD(x_i)=E(x_i)$ gives $D(x_i)=v_i$.}
+
+\step{Append a logarithm.}{Suppose $e^t\in K$. Choose $E$ killing $K$ with $E(x_i)=b_i v_i/c_i$. This time use the additive map $f=L_E$. For each old exponential pair its value is zero. Hence $D$ kills $K$. Since $W_D(t)=E(e^t)/e^t=0$, it kills $t$ too. On the roots $b_iD(x_i)=c_iE(x_i)=b_i v_i$. This works for every branch.}
+
+For both extensions rigidity is preserved. A derivation satisfying the chain rule on all the enlarged pairs first kills the old set. The one additional pair then forces it to kill the new element.
+
+\proofref{CycleConstants.append\_exp and append\_log under Coordinates.}
+
+\pg{UPPER BOUND \quad / \quad FINISHING INDEPENDENCE}{The smallest possible equation}
+
+Any finite collection of elements of $\LL$ fits in a good set. Indeed one can carry out their finite constructions in succession, using page 20. Equivalently consider the elements that can be included by extending \emph{any} good set. These elements form a field closed under exponentiation, logarithms and the algebraic step. They therefore include $\LL$.
+
+Suppose a nonzero polynomial $p$ over $\LL$ vanishes at our tuple of roots. Pick one of smallest total degree. Its degree is positive since a nonzero constant cannot vanish. Include all its coefficients in a good set. For each $j$ choose a derivation killing this set and satisfying
+\[
+                    D(x_i)=\begin{cases}
+                      1&i=j,\\0&i\ne j.
+                     \end{cases}
+\]
+Differentiate the proposed relation using only the sum and product rules. All coefficient derivatives vanish, giving
+\[
+                 0=D(p(x_1,\ldots,x_s))
+                   =(\partial_j p)(x_1,\ldots,x_s).
+\]
+Some $\partial_j p$ is a nonzero polynomial because the characteristic is zero. Its degree is smaller, a contradiction.
+
+\Gl{This proves the joint statement for every finite list, hence for any family. A polynomial always involves just finitely many variables.}
+
+\step{Back to lengths.}{If $r>0$ and $F_n(r)=0$ for $n\ge1$, take $x=2\ii r$ and $\alpha=1$ on page 14. Distinct positive lengths cannot be sign duplicates. The factor $2\ii$ is nonzero and algebraic, so scaling every variable by its inverse preserves algebraic independence over $\LL$.}
+
+Thus the set of all distinct positive zeros from \emph{all} the functions $F_1,F_2,\ldots$ is algebraically independent over $\LL$.
+
+\proofref{CycleElementary, CyclePartial, WaveIndependent, WaveUnscale and WaveDirect.mix.}
+
+\pg{UPPER BOUND \quad / \quad CONSEQUENCES}{Put the arrows back}
+
+If $T_k(u,v)=0$, then $u\ne v$ because the mass at zero frequency is strictly positive. For $d=2m+1\ge3$ the distance $r=\norm{u-v}$ is a zero of $F_{m+k}$ with $m+k\ge1$. The last page applies to the distinct distances of any finite subset.
+
+\step{Upper bound.}{The determinant polynomial from page 4 cannot vanish on those values. Hence the arrows from any one base point are linearly independent. This is precisely affine independence of the points. There are at most $d$ arrows, so at most $d+1$ points. An infinite family would contain a forbidden finite one.}
+
+\step{Symmetry.}{If both directions of an edge pass, they have the same length. The order is unique by page 18, so $m+k_{ij}=m+k_{ji}$. The powers agree. Conversely the construction on page 11 realizes every symmetric assignment on every permitted number of points. This proves both directions of the exact criterion.}
+
+\Gl{\key{An exact shape can be impossible.} Three points can approximate a right triangle to arbitrary accuracy after rescaling. They can never form an exact right triangle. The hypotenuse and legs would obey $c^2=a^2+b^2$, which still gives a nonzero polynomial if the legs coincide.}
+
+A regular simplex works. Its common edge can be any admissible length at a common power. Equal lengths are counted only once in the independence theorem.
+
+\step{Why odd dimension?}{For an even-dimensional ball the cross-sectional exponent is a half-integer. The polynomial integration by parts on pages 6--7 no longer terminates. In dimension one, $m=0$ and $F_0$ has all positive integer multiples of $\pi$ as zeros. The lower bound on $m$ in the upper-bound argument is essential.}
+
+\proofref{WaveLimits, Proof.upper, Proof.affinely\_independent, Proof.exact\_criterion and Proof.maximum.}
+
+
+\pg{EVIDENCE \quad / \quad THE SIX INTERVALS}{How to check the example}
+
+The decimal inputs on page 3 came from a numerical search. The proof of the brackets uses the rational arithmetic in \lean{examples.py}. It does not depend on the accuracy of the search software.
+
+\step{One endpoint.}{For a rational $t$ in the table or its right endpoint, compute the degree 192 Taylor polynomials for $\sin t$ and $\cos t$ about zero. Call their values $S,C$. The absolute error in either is at most}
+\[
+                         E=\frac{t^{193}}{193!}<10^{-40}.
+\]
+Indeed every derivative of sine or cosine is bounded in absolute value by 1. The script checks the displayed numerical inequality as a rational comparison.
+
+\step{Propagate the error.}{Use the recurrence on page 8 on the two coefficients in $y_n(t)=a\sin t+b\cos t$. They start as $(1,0)$ and $(2,-2t)$. The sign of $aS+bC$ is decisive when}
+\[
+                     |aS+bC|>(|a|+|b|)E.
+\]
+Every endpoint passes this strict inequality. The script checks opposite signs and disjointness of all six intervals.
+
+\step{Check the geometry twice.}{The rounding lemma already applies to the whole window. Separately, bound each entry of $2G$ by rational endpoints and check the three leading principal minors for each assignment. If its diagonal is $a,b,c$ and the three upper entries are $x,y,z$ in row order, the determinant is}
+\[
+                   abc+2xyz-az^2-by^2-cx^2.
+\]
+All entries are positive here. Use lower endpoints in the positive terms and upper endpoints in the subtracted terms. The least resulting lower bound exceeds $17{,}183{,}497{,}220$.
+
+\Gl{\key{Reproduce the example.} Run \lean{python3 examples.py} with assertions enabled. It needs only the Python standard library. The separate browser experiment uses floating-point arithmetic for drawing and numerical integration.}
+
+\pg{EVIDENCE \quad / \quad THE CHECKED STATEMENTS}{Read the statement before the proof}
+
+\lean{Questions.lean} imports Mathlib alone and fixes all definitions. The file \lean{Proof.lean} connects each statement to the supporting lemmas. Below are the names in the namespace \lean{Proof}.
+
+\begin{center}\small
+\begin{tabular}{@{}p{5.7cm}p{9.25cm}@{}}
+\toprule
+\key{Eight direct proofs} & \key{Where to look}\\
+\midrule
+\lean{slice}, \lean{equation} & Ball to integral to exact equation, pages 5--7.\\[4pt]
+\lean{spacing} & A zero in every indicated window, page 8.\\[4pt]
+\lean{approximation} & Every sufficiently large scale, pages 9--11.\\[4pt]
+\lean{every\_pattern} & Prescribed symmetric powers on at most $d+1$ points, page 11.\\[4pt]
+\lean{three\_powers} & Every sufficiently long edge, page 12.\\[4pt]
+\lean{infinite\_family} & An infinite family in every odd dimension for mixtures of powers 0, 1 and 3.\\[4pt]
+\lean{two\_powers} & The explicit line in dimension three, page 13.\\
+\midrule
+\key{Seven using OpenAI's input}&\key{Where to look}\\
+\midrule
+\lean{twisted\_roots} & Independent roots of mixed orders with algebraic multipliers, pages 14--21.\\[4pt]
+\lean{positive\_roots} & Actual positive zeros of all the $F_n$ for $n\ge1$, page 21.\\[4pt]
+\lean{unique\_power} & Equal passing lengths imply equal powers.\\[4pt]
+\lean{upper} & The bound for an arbitrary index set.\\[4pt]
+\lean{affinely\_independent} & No degeneracy in a passing configuration.\\[4pt]
+\lean{exact\_criterion} & Existence if and only if the size and symmetry conditions hold, pages 2 and 22.\\[4pt]
+\lean{maximum} & Sharp bound at any one fixed power, including power zero.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\Gl{The last seven statements are first proved as implications. The accompanying combined export applies those proofs to the existing proof of the precise input on page 15.}
+
+\pg{EVIDENCE \quad / \quad VERIFICATION}{What the checks establish}
+
+\step{Local proof.}{Lean 4.34.1 built all 41 local modules in a clean project using pinned dependencies. Lean's checker replayed them. The 15 named statements printed only propositional extensionality, classical choice and quotient soundness as axioms. The independent kernel Nanoda checked 52,265 declarations including dependencies.}
+
+\step{Supplying the outside proof.}{The published export from \src{https://math.mit.edu/~drew/schanuel/}{Andrew Sutherland's page at MIT} gives the OpenAI theorem in the additive form used here. That export checked separately with 179,254 declarations. Its original decompressed bytes are the prefix of the combined stream.}
+
+\step{Connecting the two.}{The accompanying Rust program reindexes the local proof objects, reuses common declarations and adds seven ordinary proof applications. It checks for incompatible declarations and rejects new axioms. A separate Python program checks structural digests and verifies the intended applications. It matched 50,219 local declaration records, including 48,498 shared records. One record can encode multiple declarations.}
+
+\Gl{\key{Combined kernel check.} Nanoda accepted all 181,020 declarations. This checks the seven conclusions with the outside proof supplied. The count includes the dependencies.}
+
+\step{A deliberate error.}{For a separate test, we replaced the last conclusion by a different one while keeping its proof. Nanoda rejected the altered application.}
+
+\step{Boundaries.}{A kernel checks the exact formal statements. People must still verify that the definitions express the intended mathematics. The prose, source attributions, geometric illustrations, Taylor calculation, floating-point interface and comparison with the Bessel literature are separate from that check.}
+
+The project README includes tool revisions, hashes, precise reproduction commands and links to the logs. Inspect the sources and compare the stated conclusions with \lean{Questions.lean}.
+
+\pg{SOURCES \quad / \quad CREDIT}{What came from where}
+
+\step{The question.}{Bent Fuglede's \src{https://doi.org/10.1016/S0723-0869(01)80005-0}{Orthogonal exponentials on the ball} (2001) discusses the unweighted problem. This question concerns the size of orthogonal sets on a ball. A statement about bases for general domains would be a different problem.}
+
+\step{Earlier conditional solution.}{Gal Binyamini, Avner Kiro, Gady Kozma and Jonathan Pila, \src{\bkkp}{Counting Bessel Zeros and Applications}, section 8, Propositions 8.2 and 8.3, use Schanuel's conjecture to obtain fixed-order independence and the odd-dimensional obstruction, including repeated lengths. The unweighted implication is theirs.}
+
+\step{The standard special functions.}{By the \src{https://dlmf.nist.gov/10.9\#E4}{NIST DLMF integral formula 10.9.4}, for real $r>0$,
+\[
+ F_n(r)=\sqrt\pi\,\Gamma(n+1)(2/r)^{n+1/2}J_{n+1/2}(r).
+\]
+See also \src{https://dlmf.nist.gov/10.49}{DLMF 10.49} and \src{https://dlmf.nist.gov/10.51}{10.51}. The Lean proof works directly with the integrals and polynomial recurrences. It needs no formal Bessel-function library.}
+
+\step{Related work.}{S.~Fischler and T.~Rivoal, \src{https://arxiv.org/abs/2503.20345v1}{Zeros of $E$-functions and of exponential polynomials defined over $\overline{\Q}$}, Theorem 1.9 and section 4, treat common zeros and divisibility under Schanuel's conjecture, including half-integer Bessel orders. The joint independence statement here has a different formulation.}
+
+\step{Arithmetic input.}{See OpenAI's \src{\oaipap\#L401}{Schanuel paper}, \src{\oaile\#L67}{formal theorem} and \src{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/SchanuelDiscrepancies.lean\#L25}{challenge statement}. The finite interpolation and coefficient arguments reuse the exponential-equations project in this collection. The example search used \src{https://mpmath.org/}{mpmath}. The project gives all software credits and notices.}
+
+\side{OpenAI Codex developed the derivations, formalization, text and examples at the account holder's request. The applied results are presented for review. Verification does not determine priority or imply endorsement by any cited author.}
+
+\end{document}

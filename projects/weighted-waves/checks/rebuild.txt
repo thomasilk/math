@@ -1,0 +1,46 @@
+ℹ [3080/3080] Replayed Proof
+info: Proof.lean:121:0: 'Proof.slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:122:0: 'Proof.equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:123:0: 'Proof.spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:124:0: 'Proof.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:125:0: 'Proof.every_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:126:0: 'Proof.three_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:127:0: 'Proof.infinite_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:128:0: 'Proof.two_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:129:0: 'Proof.twisted_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:130:0: 'Proof.positive_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:131:0: 'Proof.unique_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:132:0: 'Proof.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:133:0: 'Proof.affinely_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:134:0: 'Proof.exact_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:135:0: 'Proof.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3080 jobs).
+5d13ac0217598ea99262be0080c0387104255746d429d64b65efd4a2e671c8b1  clients.ndjson.zst (uncompressed)
+20719a7cfe5f267dfc5856f0c91e33168684784f7f94d06031997bb006ee3b54  discrepancy.ndjson.zst (uncompressed)
+   Compiling apply_export v0.1.0 (join)
+    Finished `release` profile [optimized] target(s) in 3.00s
+Original export: 1164148 names, 10871 levels, 36313773 expressions, 173164 declaration records
+Using theorem OAI.NumberTheory.Transcendence.Schanuel.exists_derivation_discrepancy_eq (name 1164145)
+Identical shared declaration records: 48498
+After client import: 1177314 names, 10884 levels, 36712329 expressions, 174885 declaration records
+Proof.twisted_roots.applied  type 36699073  proof 36712331
+Proof.positive_roots.applied  type 36702712  proof 36712333
+Proof.unique_power.applied  type 36703458  proof 36712335
+Proof.upper.applied  type 36710720  proof 36712336
+Proof.affinely_independent.applied  type 36711778  proof 36712338
+Proof.exact_criterion.applied  type 36712012  proof 36712340
+Proof.maximum.applied  type 36712166  proof 36712342
+Final export: 1177321 names, 10884 levels, 36712343 expressions, 174892 declaration records
+c9765a65fa3884b3286dc4dea9e6e0c23fb39b4629252630a5d2029b81c103f5  rebuilt.ndjson.zst (uncompressed)
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 181020 declarations with no errors
+
+real	9m38.976s
+user	12m6.484s
+sys	0m28.364s
+exit code 0

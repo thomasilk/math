@@ -1,0 +1,20 @@
+waves-release.ndjson.zst uncompressed SHA-256 5d13ac0217598ea99262be0080c0387104255746d429d64b65efd4a2e671c8b1
+6012720 expressions and 50219 declaration records so far
+discrepancy.ndjson.zst uncompressed SHA-256 20719a7cfe5f267dfc5856f0c91e33168684784f7f94d06031997bb006ee3b54
+36313773 expressions and 173164 declaration records so far
+applications.ndjson.zst uncompressed SHA-256 c9765a65fa3884b3286dc4dea9e6e0c23fb39b4629252630a5d2029b81c103f5
+36712343 expressions and 174892 declaration records so far
+All 50219 client records matched, including 48498 shared records.
+Proof.twisted_roots.applied conclusion c278ddf431da9ffff14793a6cf36a2eb1f4c134a82412803b4530d2fb432aa38
+Proof.positive_roots.applied conclusion e96ff127341ce9fcc894db5268349ff13c9882419ec2daa5176f07d7a04835a9
+Proof.unique_power.applied conclusion 166fad577259dec0a050be989f70feb38054052e47f08a7719dd82627e1992c5
+Proof.upper.applied conclusion 58f238197b19c11fa474649665f52d6aaeb58806151330a1ff6b58af5c12273a
+Proof.affinely_independent.applied conclusion 98103b96e230740f39d0f4d71dc06dec28d55c78f09265e41d42ca9a36a5b796
+Proof.exact_criterion.applied conclusion 8454b04ad6ae1c4af8da79f1a03c8eae98f32e167e979e8cdd10ae77b161c249
+Proof.maximum.applied conclusion 085fb8b374308923a67235b19bd1661cd256c44d15e5dc0ba9bd1f84e67c5203
+All 7 proof applications and conclusion types matched. No extra records.
+
+real	3m54.378s
+user	3m13.484s
+sys	0m13.152s
+exit code 0

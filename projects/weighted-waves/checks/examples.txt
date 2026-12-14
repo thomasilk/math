@@ -1,0 +1,9 @@
+k = 0, n = 1, left 42.387913568131919855, width 10^-18, signs +-
+k = 1, n = 2, left 40.767115821406804761, width 10^-18, signs -+
+k = 2, n = 3, left 42.269514977781161512, width 10^-18, signs -+
+k = 3, n = 4, left 40.594189653421178751, width 10^-18, signs +-
+k = 4, n = 5, left 42.054416412826826073, width 10^-18, signs +-
+k = 5, n = 6, left 40.318892509226400559, width 10^-18, signs -+
+Every interval lies inside the squared-distance window (1600, 1799).
+Positive leading minors in all 46656 labeled assignments.
+The determinant of twice the Gram matrix exceeds 17183497220

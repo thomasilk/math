@@ -1,0 +1,61 @@
+✔ [2765/2772] Built MathLab.CycleDerivative (2.3s)
+✔ [2767/2795] Built Questions (3.1s)
+✔ [2786/2796] Built MathLab.WavePade (2.7s)
+✔ [2788/2796] Built MathLab.CycleTraces (2.3s)
+✔ [2789/2803] Built MathLab.WaveReverse (2.6s)
+✔ [2792/2813] Built MathLab.WaveRatio (2.2s)
+✔ [2797/2813] Built MathLab.CycleInterpolation (2.0s)
+✔ [2799/2813] Built MathLab.CycleSlopes (2.9s)
+✔ [2801/2813] Built MathLab.CycleConstants (2.7s)
+✔ [2802/2813] Built MathLab.CycleEigen (2.7s)
+✔ [2803/2813] Built MathLab.CycleElementary (2.9s)
+✔ [2804/2825] Built MathLab.CycleSeparation (2.2s)
+✔ [2915/2933] Built MathLab.CyclePartial (3.2s)
+✔ [2916/2933] Built MathLab.WaveInterval (2.9s)
+✔ [2918/2933] Built MathLab.CycleLines (2.5s)
+✔ [2919/2933] Built MathLab.WaveParts (2.9s)
+✔ [2920/2933] Built MathLab.WaveResponse (1.0s)
+✔ [2921/2933] Built MathLab.WaveTransform (3.1s)
+✔ [2922/2933] Built MathLab.WaveDirection (2.6s)
+✔ [2923/2933] Built MathLab.WaveIndependent (2.4s)
+✔ [2924/2933] Built MathLab.WaveAxis (3.5s)
+✔ [2925/2933] Built MathLab.WaveGram (3.0s)
+✔ [2926/2933] Built MathLab.WaveMass (3.7s)
+✔ [2927/2939] Built MathLab.WaveGeometry (2.5s)
+✔ [2928/2995] Built MathLab.WaveBall (3.9s)
+✔ [3065/3080] Built MathLab.WaveDistances (2.0s)
+✔ [3066/3080] Built MathLab.WaveBound (3.2s)
+✔ [3067/3080] Built MathLab.WaveOsc (4.7s)
+✔ [3068/3080] Built MathLab.WaveUnscale (5.1s)
+✔ [3069/3080] Built MathLab.WaveDirect (3.4s)
+✔ [3070/3080] Built MathLab.WaveRolle (3.8s)
+✔ [3071/3080] Built MathLab.WaveRealize (3.4s)
+✔ [3072/3080] Built MathLab.WaveStability (3.0s)
+✔ [3073/3080] Built MathLab.WaveLift (3.5s)
+✔ [3074/3080] Built MathLab.WaveRound (3.1s)
+✔ [3075/3080] Built MathLab.WaveShape (2.7s)
+✔ [3076/3080] Built MathLab.WaveLimits (3.3s)
+✔ [3077/3080] Built MathLab.WaveMixture (2.5s)
+✔ [3078/3080] Built MathLab.WaveBlend (2.9s)
+✔ [3079/3080] Built MathLab.WaveUnbounded (2.7s)
+ℹ [3080/3080] Built Proof (2.8s)
+info: Proof.lean:121:0: 'Proof.slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:122:0: 'Proof.equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:123:0: 'Proof.spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:124:0: 'Proof.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:125:0: 'Proof.every_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:126:0: 'Proof.three_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:127:0: 'Proof.infinite_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:128:0: 'Proof.two_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:129:0: 'Proof.twisted_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:130:0: 'Proof.positive_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:131:0: 'Proof.unique_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:132:0: 'Proof.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:133:0: 'Proof.affinely_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:134:0: 'Proof.exact_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Proof.lean:135:0: 'Proof.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3080 jobs).
+
+real	1m24.180s
+user	1m45.382s
+sys	0m26.978s

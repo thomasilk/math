@@ -1,0 +1,7 @@
+Proof.twisted_roots
+Proof.positive_roots
+Proof.unique_power
+Proof.upper
+Proof.affinely_independent
+Proof.exact_criterion
+Proof.maximum
